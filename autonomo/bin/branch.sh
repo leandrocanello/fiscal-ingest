@@ -17,6 +17,12 @@ case "$1" in
       git checkout -q -b "auto/$ID" "origin/auto/$ID"
     else
       git checkout -q -b "auto/$ID" "origin/$BASE"
+    fi
+    # Branch sem commits próprios (só ancestral da base) é atualizada para a base atual. Sem isto, uma
+    # branch criada sobre uma main vermelha continua vermelha para sempre (E3-S08, E4-S03... em 16/11).
+    if git merge-base --is-ancestor HEAD "origin/$BASE" && [[ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BASE")" ]]; then
+      git reset -q --hard "origin/$BASE"
+      progresso "$ID: branch sem commits próprios atualizada para origin/$BASE"
     fi ;;
   backup)
     git push -q --force-with-lease -u origin "auto/$2" ;;

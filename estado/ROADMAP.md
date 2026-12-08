@@ -50,6 +50,7 @@
 - [x] E3-S07 | AUTO+    | deps: E3-S06,E2-S05 | processor de parse + ROTEAMENTO PELO CONTEÚDO + quarentena
 - [~] E3-S08 | AUTO     | deps: E3-S02..07 | ponta a ponta local: 1 CNPJ empresa + 1 CNPJ escritório (fake)
 - [ ] E3-S11 | AUTO+    | deps: E3-S08 | auditoria de NSU: recuperação automática de buracos no loop (GapCalculator + RecuperarGapUseCase via consNSU, respeitando o limite ~20/h e a inv. 1) + relatório de NSU por CNPJ consultado (faixa coletada, buracos abertos/recuperados, tentativas com erro, sem XML)
+- [ ] E3-S12 | AUTO+    | deps: E3-S07 | catálogo: nota de SAÍDA conhecida só pela chave (vem nos eventos de saída do AN, sem XML) vira documento SO_CHAVE da empresa emitente; quando o XML chegar (agente/upload) o MESMO documento ganha o arquivo (inv. 8); relatório "chaves de saída sem XML" por empresa
 
 ## Etapa 4 — Scheduler, cofre, consentimento (Fase 4)
 - [x] E4-S01 | AUTO     | deps: E3-S02 | claim SKIP LOCKED + lease + due_at + fairness por tenant
@@ -68,3 +69,17 @@
 - [ ] E5-S06 | AUTO+    | deps: E5-S05 | OAuth do integrador + autorização por empresa/escopo
 - [ ] E5-S07 | AUTO+    | deps: E5-S06 | webhooks: HMAC, retentativa, reenvio, log de entregas
 - [ ] E5-S08 | AUTO     | deps: E5-S07 | sandbox de integrador
+- [ ] E5-S09 | AUTO+    | deps: E5-S02,E3-S12 | API do agente: ativação por código de uso único + credencial revogável + GET chaves de saída pendentes da empresa (para a busca dirigida no ERP)
+
+## Etapa 6 — NFS-e nacional (ADN) — escopo de 08/12 (ADR-032)
+- [ ] E6-S01 | HUMANO   | deps: -      | autor entrega a pesquisa da distribuição do ADN (links oficiais: endpoints, autenticação, NSU, schemas, limites); o Claude registra em docs/FONTES-OFICIAIS.md
+- [ ] E6-S02 | AUTO+    | deps: E6-S01,E2-S08 | adapter NFS-e ADN (SourceAdapter): buscarLote por NSU com WireMock, mapeamento de retornos para Desfecho, contrato do SourceAdapter verde
+- [ ] E6-S03 | AUTO+    | deps: E6-S02,E3-S07 | extrator de metadados da NFS-e + roteamento pelo conteúdo (prestador = SAÍDA, tomador = ENTRADA) no catálogo
+- [ ] E6-S04 | HUMANO   | deps: E6-S02 | smoke da NFS-e ADN (fora do CI, flag explícita)
+
+## Etapa 7 — Agente local (fiscal-agent, Go, repositório separado)
+- [ ] E7-S01 | HUMANO   | deps: -      | criar o repositório fiscal-agent e decidir como o modo autônomo trabalha nele (mesmo motor ou outro)
+- [ ] E7-S02 | RASCUNHO | deps: E7-S01,E5-S09 | design do agente v1: varredura da pasta do ERP + BUSCA DIRIGIDA pelas chaves de saída pendentes + envio idempotente (banco do ERP depois, por perfil)
+
+## Fora do escopo por ora (ADR-032, 08/12)
+CT-e, canal de e-mail, conectores estaduais e municipais. A infraestrutura continua genérica para recebê-los depois.

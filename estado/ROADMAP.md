@@ -48,22 +48,22 @@
 - [x] E3-S05 | AUTO     | deps: E2-S04 | BlobStore S3 compatível com SeaweedFS nos testes (Testcontainers, tag fixa) + sha256 + idempotência + If-None-Match
 - [x] E3-S06 | AUTO+    | deps: E3-S01 | catálogo: documento/arquivo/proveniência/documento_empresa
 - [x] E3-S07 | AUTO+    | deps: E3-S06,E2-S05 | processor de parse + ROTEAMENTO PELO CONTEÚDO + quarentena
-- [!] E3-S08 | AUTO     | deps: E3-S02..07 | ponta a ponta local: 1 CNPJ empresa + 1 CNPJ escritório (fake)
+- [~] E3-S08 | AUTO     | deps: E3-S02..07 | ponta a ponta local: 1 CNPJ empresa + 1 CNPJ escritório (fake)
 - [ ] E3-S11 | AUTO+    | deps: E3-S08 | auditoria de NSU: recuperação automática de buracos no loop (GapCalculator + RecuperarGapUseCase via consNSU, respeitando o limite ~20/h e a inv. 1) + relatório de NSU por CNPJ consultado (faixa coletada, buracos abertos/recuperados, tentativas com erro, sem XML)
 
 ## Etapa 4 — Scheduler, cofre, consentimento (Fase 4)
 - [x] E4-S01 | AUTO     | deps: E3-S02 | claim SKIP LOCKED + lease + due_at + fairness por tenant
 - [x] E4-S02 | AUTO+    | deps: E2-S10 | CofreDeCertificados local (envelope encryption) — sem segredo em log
-- [!] E4-S03 | AUTO     | deps: E3-S01 | consentimento por finalidade + máquina de estados de estado_coleta
+- [~] E4-S03 | AUTO     | deps: E3-S01 | consentimento por finalidade + máquina de estados de estado_coleta
 - [x] E4-S04 | AUTO     | deps: E4-S02 | alertas de vencimento + rotação sem perder cursor
 - [ ] E4-S05 | AUTO     | deps: E4-S01..04 | simulação de N CNPJs sem nenhum 656
-- [h] E4-S06 | AUTO+    | deps: E4-S02,E3-S03 | persistência do cofre: tabela certificado (tenant/empresa) + JdbiRepositorioCertificados + RLS
+- [~] E4-S06 | AUTO+    | deps: E4-S02,E3-S03 | persistência do cofre: tabela certificado (tenant/empresa) + JdbiRepositorioCertificados + RLS
 
 ## Etapa 5 — Porta push + API de entrega (Fases 5 e 6)
 - [x] E5-S01 | DECISAO  | deps: -      | framework HTTP dos app-*: Spring Boot só nos app-* (ADR-027)
-- [h] E5-S02 | AUTO+    | deps: E3-S06,E5-S01 | POST /v1/ingestao/arquivos + parser seguro (XXE, zip bomb)
+- [~] E5-S02 | AUTO+    | deps: E3-S06,E5-S01 | POST /v1/ingestao/arquivos + parser seguro (XXE, zip bomb)
 - [ ] E5-S03 | AUTO+    | deps: E5-S02 | validação de assinatura + confiança + CNPJ do agente
-- [h] E5-S04 | AUTO+    | deps: E3-S04 | sequenciador do feed + teste de propriedade "sem buracos"
+- [~] E5-S04 | AUTO+    | deps: E3-S04 | sequenciador do feed + teste de propriedade "sem buracos"
 - [ ] E5-S05 | AUTO     | deps: E5-S04 | GET /v1/feed, /documentos, /xml + OpenAPI
 - [ ] E5-S06 | AUTO+    | deps: E5-S05 | OAuth do integrador + autorização por empresa/escopo
 - [ ] E5-S07 | AUTO+    | deps: E5-S06 | webhooks: HMAC, retentativa, reenvio, log de entregas

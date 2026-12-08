@@ -375,3 +375,7 @@ ou responda aqui, e troque o status no ROADMAP de `[!]` para `[~]`.
 - O plano da E5-S04 está pronto (`planos/E5-S04.md`, 8 passos; DA-76..78), mas a base é a mesma `main` c526332, que está vermelha também em `domain` e `infra-postgres`, os módulos que a subetapa toca (fixtures de CNPJ com DV inválido: mesma causa do `[HUMANO] E4-S06`). O 1º passo está marcado `[!]` para não gastar tentativas.
 - Para destravar: resolva o `[HUMANO] E4-S06` (recomendo a opção (a), subetapa curta de fixtures), troque o `[!]` do plano por `[ ]` e o status da E5-S04 no ROADMAP para `[~]`.
 - Para revisar à noite (sem bloquear): DA-77 troca o "worker único com lease" da §11.3 por um contador de linha única no Postgres (mesma garantia, comprovada por teste de propriedade e por um sequenciador ingênuo que falha). Se preferir o lease literal, diga antes do desenvolvimento.
+
+### [RESOLVIDO] 2026-12-08 — agente parado desde 17/11
+As 5 subetapas bloqueadas em 16/11 pela main vermelha (E3-S08, E4-S03, E4-S06, E5-S02, E5-S04) foram destravadas pelo Claude: a main ficou verde com o PR #47 (17/11). As branches delas apontavam para a main velha; o PR #49 faz o `branch.sh` atualizá-las sozinho.
+- Resposta: (Claude) destravado; nada a decidir.

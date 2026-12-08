@@ -952,3 +952,4 @@
 - 2026-11-16 09:44 · E5-S04: plano aguarda decisão (passo [!]) → [h]
 - 2026-11-17 08:00 · E3-S10: mergeado por você ✔
 - 2026-11-17 08:00 · E2-S18: mergeado por você ✔
+- 2026-12-08 15:20 · E3-S08/E4-S03/E4-S06/E5-S02/E5-S04: destravadas pelo Claude (main verde desde o PR #47); branches velhas atualizadas pelo PR #49

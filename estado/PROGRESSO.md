@@ -980,3 +980,6 @@
 - 2026-12-09 14:00 · E3-S08: DESENVOLVER ok
 - 2026-12-09 14:00 · E3-S08 (verificação): propriedades, contrato, integração, caos, arquitetura e suíte inteira verdes; sem migration nova, fixtures sintéticas · próximo: revisão
 - 2026-12-09 14:00 · E3-S08: VERIFICAR ok
+- 2026-12-09 14:03 · E3-S08: revisão — APROVAR PARA PR (1641 testes verdes; 5 achados de qualidade no 'Olhar com atenção', destaque DA-79/releitura após queda) · próximo: PR da E3-S08
+- 2026-12-09 14:03 · E3-S08: REVISAR ok
+- 2026-12-09 14:03 · E3-S08: PR aberto para revisão

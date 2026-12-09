@@ -964,3 +964,5 @@
 - 2026-12-09 13:26 · E3-S08: DESENVOLVER ok
 - 2026-12-09 13:29 · E3-S08: CodecDocsColetados (falha inicial: compileTestJava 'cannot find symbol' CodecDocsColetados/DocColetado; depois suíte verde) · próximo: FakeSourceAdapter paginação/blob/modo estrito
 - 2026-12-09 13:29 · E3-S08: DESENVOLVER ok
+- 2026-12-09 · E3-S08: FakeSourceAdapter com paginação, BlobStore, cursoresRecebidos e modo estrito (teste falhou por compilação: construtor/métodos inexistentes; suíte verde) · próximo: ColetorDeCnpj caminho Ok
+- 2026-12-09 13:42 · E3-S08: DESENVOLVER ok

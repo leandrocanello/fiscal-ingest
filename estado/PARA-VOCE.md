@@ -379,3 +379,6 @@ ou responda aqui, e troque o status no ROADMAP de `[!]` para `[~]`.
 ### [RESOLVIDO] 2026-12-08 — agente parado desde 17/11
 As 5 subetapas bloqueadas em 16/11 pela main vermelha (E3-S08, E4-S03, E4-S06, E5-S02, E5-S04) foram destravadas pelo Claude: a main ficou verde com o PR #47 (17/11). As branches delas apontavam para a main velha; o PR #49 faz o `branch.sh` atualizá-las sozinho.
 - Resposta: (Claude) destravado; nada a decidir.
+
+### [DUVIDA] E3-S08 — 2026-12-09 — reler o mesmo ultNSU após queda é seguro na SEFAZ?
+Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU já consumido gera 656. Se a SEFAZ considerar "consumido" o que foi *entregue* (não o que confirmamos), a releitura após queda pode bloquear o CNPJ. Preciso de validação em homologação/MOC. Recomendação: registrar em `FONTES-OFICIAIS.md` e, se for 656, guardar o lote bruto antes (já é o caso) e reprocessar do blob em vez de reconsultar.

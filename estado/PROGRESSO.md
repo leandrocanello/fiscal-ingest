@@ -974,3 +974,5 @@
 - 2026-12-09 13:50 · E3-S08: DESENVOLVER ok
 - 2026-12-09 · E3-S08: PontaAPontaLocalTest (8 testes, montagem em MontagemPontaAPonta) verde; sem defeito novo na integração · próximo: CaosPontaAPontaTest
 - 2026-12-09 13:54 · E3-S08: DESENVOLVER ok
+- 2026-12-09 13:56 · E3-S08: CaosPontaAPontaTest (4 testes; falhas vistas: LimiteAtingido do fake estrito na releitura e trigger do outbox impedindo desmarcar) verde, suíte inteira verde · próximo: PontaAPontaS3Test
+- 2026-12-09 13:57 · E3-S08: DESENVOLVER ok

@@ -480,3 +480,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) `V22__feed.sql` com coluna extra `origem_idempotencia unique` (chave da mensagem do outbox), FKs compostas por tenant, RLS forçada e trigger append-only, grants só `select, insert` (no contador, `select, update`); (b) sem idempotência no banco e checagem só no código.
 - **Escolha:** (a). O relay entrega pelo menos uma vez (DA-26), e o `unique` torna a gravação exatamente uma vez. O feed é a fonte da verdade do integrador (§11.4), então um item publicado não deve mudar: append-only como defesa em profundidade, igual à DA-25. Quem mesclar por último confere a ordem das versões (DA-74).
 - **Como desfazer:** renomear a migration antes do primeiro deploy real; migration nova que remova o trigger, se algum dia for preciso corrigir item.
+
+### DA-79 · 2026-12-09 · E3-S08
+- **Contexto:** no caos "queda entre buscar e confirmar", o próximo ciclo relê o mesmo cursor, mas o `FakeSourceAdapter` em modo estrito já tinha servido NSU 2 e devolveu `LimiteAtingido` (simula 656). Não sei se a SEFAZ real tolera reler o mesmo `ultNSU` depois de uma queda nossa ([VALIDAR]).
+- **Opções:** (a) desligar o modo estrito só nesse teste de caos; (b) mudar o fake para tolerar cursor igual ao último recebido.
+- **Escolha:** (a): não mexe no fake nem inventa regra da SEFAZ. Os testes de não-retrocesso continuam usando o modo estrito.
+- **Como desfazer:** remover `m.fake.modoEstrito(false)` em `CaosPontaAPontaTest` se a norma confirmar que reler é seguro e o fake passar a modelar isso.

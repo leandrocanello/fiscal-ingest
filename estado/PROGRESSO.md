@@ -970,3 +970,5 @@
 - 2026-12-09 13:45 · E3-S08: DESENVOLVER ok
 - 2026-12-09 13:48 · E3-S08: coletor trata todos os desfechos (testes viram falhar por tipos ausentes: 'cannot find symbol class Vazia'; suíte verde depois) · próximo: ConsumidorDocsColetados
 - 2026-12-09 13:48 · E3-S08: DESENVOLVER ok
+- 2026-12-09 13:50 · E3-S08: ConsumidorDocsColetados (Publicador) com testes; suíte verde (falha inicial: classe inexistente) · próximo: PontaAPontaLocalTest
+- 2026-12-09 13:50 · E3-S08: DESENVOLVER ok

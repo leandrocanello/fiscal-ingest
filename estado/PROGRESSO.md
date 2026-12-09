@@ -978,3 +978,5 @@
 - 2026-12-09 13:57 · E3-S08: DESENVOLVER ok
 - 2026-12-09 14:00 · E3-S08: PontaAPontaS3Test com SeaweedFS, base em testFixtures; suíte verde (teste novo passou de primeira: só infra de build, sem falha prévia observada) · próximo: verificação/revisão
 - 2026-12-09 14:00 · E3-S08: DESENVOLVER ok
+- 2026-12-09 14:00 · E3-S08 (verificação): propriedades, contrato, integração, caos, arquitetura e suíte inteira verdes; sem migration nova, fixtures sintéticas · próximo: revisão
+- 2026-12-09 14:00 · E3-S08: VERIFICAR ok

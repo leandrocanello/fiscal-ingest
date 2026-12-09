@@ -229,6 +229,71 @@ class FakeSourceAdapterTest {
 
     // --- Helpers ---
 
+    @Nested
+    @DisplayName("paginação, cursores e modo estrito")
+    class PaginacaoEEstrito {
+
+        @Test
+        @DisplayName("página com tamanho máximo marca temMais e avança só até o fim da página")
+        void paginaComTamanhoMaximoMarcaTemMais() {
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte, null, 2);
+            adapter.preCarregar(cnpj, List.of(documento(nsu(1), "X"), documento(nsu(2), "X"), documento(nsu(3), "X")));
+
+            BuscarLoteResultado p1 = adapter.buscarLote(new ContextoConsulta(fonte, cnpj), Cursor.inicial());
+            assertThat(p1.documentos()).hasSize(2);
+            assertThat(p1.temMais()).isTrue();
+            assertThat(p1.ultNsu()).isEqualTo(nsu(2));
+            assertThat(p1.proximoCursor().token()).isEqualTo("2");
+
+            BuscarLoteResultado p2 = adapter.buscarLote(new ContextoConsulta(fonte, cnpj), p1.proximoCursor());
+            assertThat(p2.documentos()).hasSize(1);
+            assertThat(p2.temMais()).isFalse();
+        }
+
+        @Test
+        @DisplayName("registra os cursores recebidos por CNPJ, em ordem")
+        void registraOsCursoresRecebidos() {
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
+            adapter.preCarregar(cnpj, List.of(documento(nsu(1), "X")));
+            ContextoConsulta ctx = new ContextoConsulta(fonte, cnpj);
+
+            BuscarLoteResultado r = adapter.buscarLote(ctx, Cursor.inicial());
+            adapter.buscarLote(ctx, r.proximoCursor());
+
+            assertThat(adapter.cursoresRecebidos(cnpj)).extracting(Cursor::token).containsExactly("", "1");
+        }
+
+        @Test
+        @DisplayName("modo estrito: cursor menor que o maior já servido devolve LimiteAtingido(1h), simulando o 656")
+        void modoEstritoDevolveLimiteSeCursorRecuar() {
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
+            adapter.modoEstrito(true);
+            adapter.preCarregar(cnpj, List.of(documento(nsu(1), "X"), documento(nsu(2), "X")));
+            ContextoConsulta ctx = new ContextoConsulta(fonte, cnpj);
+            adapter.buscarLote(ctx, Cursor.inicial());
+
+            BuscarLoteResultado r = adapter.buscarLote(ctx, new Cursor("1"));
+
+            assertThat(r.desfecho()).isEqualTo(new Desfecho.LimiteAtingido(java.time.Duration.ofHours(1)));
+            assertThat(r.documentos()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("pré-carregar com BlobStore grava os bytes antes de devolver, com blobRef e schema bruto")
+        void preCarregarComBlobGravaAntesDeDevolver() {
+            BlobStoreEmMemoria blobs = new BlobStoreEmMemoria();
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte, blobs, Integer.MAX_VALUE);
+            byte[] xml = "<a/>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            adapter.preCarregarXml(cnpj, nsu(5), "procNFe_v4.00", xml);
+
+            Documento d = adapter.buscarLote(new ContextoConsulta(fonte, cnpj), Cursor.inicial()).documentos().get(0);
+
+            assertThat(d.schema()).isEqualTo("procNFe_v4.00");
+            assertThat(d.statusNsu()).isEqualTo(StatusNsu.BAIXADO);
+            assertThat(blobs.ler(d.blobRef().orElseThrow())).hasValueSatisfying(b -> assertThat(b).isEqualTo(xml));
+        }
+    }
+
     private static Nsu nsu(long valor) {
         return new Nsu(valor);
     }

@@ -985,3 +985,5 @@
 - 2026-12-09 14:03 · E3-S08: PR aberto para revisão
 - 2026-12-09 · E4-S03: ConsentimentoTest + propriedades (falhou por símbolos inexistentes; depois verde, suíte inteira verde); Finalidade/Consentimento/Revogacao em domain.consentimento · próximo: MaquinaEstadosColeta
 - 2026-12-09 14:16 · E4-S03: DESENVOLVER ok
+- 2026-12-09 14:28 · E4-S03: máquina de estados do estado_coleta (domain.coleta) com testes de tabela e jqwik; teste falhou por compilação (classes ausentes), depois suíte verde · próximo: ConsentimentoEsquemaTest + V14
+- 2026-12-09 14:28 · E4-S03: DESENVOLVER ok

@@ -976,3 +976,5 @@
 - 2026-12-09 13:54 · E3-S08: DESENVOLVER ok
 - 2026-12-09 13:56 · E3-S08: CaosPontaAPontaTest (4 testes; falhas vistas: LimiteAtingido do fake estrito na releitura e trigger do outbox impedindo desmarcar) verde, suíte inteira verde · próximo: PontaAPontaS3Test
 - 2026-12-09 13:57 · E3-S08: DESENVOLVER ok
+- 2026-12-09 14:00 · E3-S08: PontaAPontaS3Test com SeaweedFS, base em testFixtures; suíte verde (teste novo passou de primeira: só infra de build, sem falha prévia observada) · próximo: verificação/revisão
+- 2026-12-09 14:00 · E3-S08: DESENVOLVER ok

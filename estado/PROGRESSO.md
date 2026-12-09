@@ -989,3 +989,5 @@
 - 2026-12-09 14:28 · E4-S03: DESENVOLVER ok
 - 2026-12-09 14:35 · E4-S03: V14 consentimento append-only+RLS; testes viram falhar (tabela inexistente: 'relation consentimento does not exist') e depois passar · próximo: JdbiConsentimentosTest
 - 2026-12-09 14:35 · E4-S03: DESENVOLVER ok
+- 2026-12-09 14:43 · E4-S03: JdbiConsentimentos + porta Consentimentos (falha vista: UnsupportedOperationException em 7 testes; depois suíte inteira verde) · próximo: ColetaConsentidaTest / V15
+- 2026-12-09 14:43 · E4-S03: DESENVOLVER ok

@@ -983,3 +983,5 @@
 - 2026-12-09 14:03 · E3-S08: revisão — APROVAR PARA PR (1641 testes verdes; 5 achados de qualidade no 'Olhar com atenção', destaque DA-79/releitura após queda) · próximo: PR da E3-S08
 - 2026-12-09 14:03 · E3-S08: REVISAR ok
 - 2026-12-09 14:03 · E3-S08: PR aberto para revisão
+- 2026-12-09 · E4-S03: ConsentimentoTest + propriedades (falhou por símbolos inexistentes; depois verde, suíte inteira verde); Finalidade/Consentimento/Revogacao em domain.consentimento · próximo: MaquinaEstadosColeta
+- 2026-12-09 14:16 · E4-S03: DESENVOLVER ok

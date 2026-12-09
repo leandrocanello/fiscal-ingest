@@ -958,3 +958,5 @@
 - 2026-12-09 13:06 · E3-S08: passo 1 — `./gradlew test --no-daemon` na base (main verde, BUILD SUCCESSFUL), sem alteração de código, sem commit · próximo: Documento carrega schema e statusNsu (fix(domain))
 - 2026-12-09 13:06 · E3-S08: passo concluído sem alteração de código (aceito)
 - 2026-12-09 13:06 · E3-S08: DESENVOLVER ok
+- 2026-12-09 13:13 · E3-S08: Documento ganha schema+statusNsu (teste falhou por construtor inexistente; suíte verde) · próximo: EntradaLedger com blob/schema + LocalizadorLedger
+- 2026-12-09 13:13 · E3-S08: DESENVOLVER ok

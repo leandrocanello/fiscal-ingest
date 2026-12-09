@@ -987,3 +987,5 @@
 - 2026-12-09 14:16 · E4-S03: DESENVOLVER ok
 - 2026-12-09 14:28 · E4-S03: máquina de estados do estado_coleta (domain.coleta) com testes de tabela e jqwik; teste falhou por compilação (classes ausentes), depois suíte verde · próximo: ConsentimentoEsquemaTest + V14
 - 2026-12-09 14:28 · E4-S03: DESENVOLVER ok
+- 2026-12-09 14:35 · E4-S03: V14 consentimento append-only+RLS; testes viram falhar (tabela inexistente: 'relation consentimento does not exist') e depois passar · próximo: JdbiConsentimentosTest
+- 2026-12-09 14:35 · E4-S03: DESENVOLVER ok

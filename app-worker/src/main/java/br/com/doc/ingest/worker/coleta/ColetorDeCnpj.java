@@ -16,6 +16,7 @@ import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.outbox.MensagemOutbox;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -60,8 +61,43 @@ public final class ColetorDeCnpj {
             Cursor cursor = posicao.cursor();
             BuscarLoteResultado lote = adapter.buscarLote(contexto, cursor);
 
-            if (!(lote.desfecho() instanceof Desfecho.Ok)) {
-                throw new UnsupportedOperationException("desfecho ainda não tratado: " + lote.desfecho());
+            Instant agora = clock.instant();
+            switch (lote.desfecho()) {
+                case Desfecho.Ok ok -> { }
+                case Desfecho.Vazio v -> {
+                    if (lote.ultNsu().ehMaiorQue(posicao.ultNsu())) {
+                        repositorio.confirmarLote(new ConfirmacaoLote(
+                                posicao, lote.proximoCursor(), lote.ultNsu(), List.of()));
+                    }
+                    Instant fim = agora.plus(politica.janelaVazio());
+                    fila.registrarBloqueio(chave, fim);
+                    fila.liberar(chave, dono, fim);
+                    return new ResultadoColeta.Vazia(fim);
+                }
+                case Desfecho.LimiteAtingido l -> {
+                    Instant fim = agora.plus(l.retryApos());
+                    fila.registrarBloqueio(chave, fim);
+                    fila.liberar(chave, dono, fim);
+                    return new ResultadoColeta.LimiteAtingido(fim);
+                }
+                case Desfecho.IndisponivelTemporario t -> {
+                    Instant quando = agora.plus(t.retryApos());
+                    fila.liberar(chave, dono, quando);
+                    return new ResultadoColeta.IndisponivelTemporario(quando);
+                }
+                case Desfecho.ServicoFora s -> {
+                    Instant quando = agora.plus(politica.pausaFalha());
+                    fila.liberar(chave, dono, quando);
+                    return new ResultadoColeta.ServicoFora(quando);
+                }
+                case Desfecho.ErroAutenticacao e -> {
+                    fila.liberar(chave, dono, agora.plus(politica.pausaFalha()));
+                    return new ResultadoColeta.ErroAutenticacao(e.motivo());
+                }
+                case Desfecho.IndisponivelDefinitivo d -> {
+                    fila.liberar(chave, dono, agora.plus(politica.pausaFalha()));
+                    return new ResultadoColeta.IndisponivelDefinitivo(d.motivo());
+                }
             }
 
             List<Documento> ordenados = lote.documentos().stream()
@@ -84,7 +120,14 @@ public final class ColetorDeCnpj {
             switch (cas) {
                 case ResultadoCas.Aplicado a ->
                         posicao = new PosicaoColeta(chave, lote.proximoCursor(), lote.ultNsu(), a.novaVersao());
-                default -> throw new UnsupportedOperationException("resultado do CAS ainda não tratado: " + cas);
+                case ResultadoCas.ConflitoDeVersao x -> {
+                    fila.liberar(chave, dono, clock.instant().plus(politica.pausaFalha()));
+                    return new ResultadoColeta.ConflitoDeVersao(x.versaoAtual());
+                }
+                case ResultadoCas.RetrocessoRecusado x -> {
+                    fila.liberar(chave, dono, clock.instant().plus(politica.pausaFalha()));
+                    return new ResultadoColeta.RetrocessoRecusado(x.ultNsuAtual());
+                }
             }
             paginas++;
             documentos += ordenados.size();

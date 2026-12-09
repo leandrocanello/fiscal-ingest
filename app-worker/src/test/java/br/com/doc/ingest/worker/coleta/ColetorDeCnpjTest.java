@@ -158,6 +158,104 @@ class ColetorDeCnpjTest {
         assertThat(repo.confirmacoes).isEmpty();
     }
 
+    private static BuscarLoteResultado falha(Desfecho d) {
+        return new BuscarLoteResultado(List.of(), Cursor.inicial(), new Nsu(0), false, d);
+    }
+
+    @Test
+    void vazioRegistraBloqueioEDueNoFimDaJanela() {
+        adapter.enfileirar(falha(new Desfecho.Vazio()));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        Instant fim = AGORA.plus(POLITICA.janelaVazio());
+        assertThat(r).isEqualTo(new ResultadoColeta.Vazia(fim));
+        assertThat(fila.bloqueios).containsExactly(fim);
+        assertThat(fila.liberacoes).containsExactly(fim);
+        assertThat(repo.confirmacoes).isEmpty();
+    }
+
+    @Test
+    void vazioConfirmaSemEntradasSeOUltNsuSubiu() {
+        adapter.enfileirar(new BuscarLoteResultado(List.of(), new Cursor("c7"), new Nsu(7), false, new Desfecho.Vazio()));
+
+        coletor.coletar(reivindicada());
+
+        assertThat(repo.confirmacoes).hasSize(1);
+        assertThat(repo.confirmacoes.get(0).entradas()).isEmpty();
+        assertThat(repo.confirmacoes.get(0).novoUltNsu()).isEqualTo(new Nsu(7));
+    }
+
+    @Test
+    void limiteAtingidoBloqueiaEAlertaCritico() {
+        adapter.enfileirar(falha(new Desfecho.LimiteAtingido(Duration.ofHours(1))));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        Instant fim = AGORA.plus(Duration.ofHours(1));
+        assertThat(r).isEqualTo(new ResultadoColeta.LimiteAtingido(fim));
+        assertThat(fila.bloqueios).containsExactly(fim);
+        assertThat(fila.liberacoes).containsExactly(fim);
+        assertThat(repo.confirmacoes).isEmpty();
+    }
+
+    @Test
+    void indisponivelTemporarioNaoAvancaEReagendaNoRetryApos() {
+        adapter.enfileirar(falha(new Desfecho.IndisponivelTemporario(Duration.ofMinutes(3))));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        Instant quando = AGORA.plus(Duration.ofMinutes(3));
+        assertThat(r).isEqualTo(new ResultadoColeta.IndisponivelTemporario(quando));
+        assertThat(fila.liberacoes).containsExactly(quando);
+        assertThat(repo.confirmacoes).isEmpty();
+    }
+
+    @Test
+    void servicoForaNaoAvancaEReagenda() {
+        adapter.enfileirar(falha(new Desfecho.ServicoFora("109")));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.ServicoFora(AGORA.plus(POLITICA.pausaFalha())));
+        assertThat(fila.liberacoes).containsExactly(AGORA.plus(POLITICA.pausaFalha()));
+        assertThat(repo.confirmacoes).isEmpty();
+    }
+
+    @Test
+    void erroAutenticacaoEDefinitivoNaoAvancamEDevolvemParaQuemChamou() {
+        adapter.enfileirar(falha(new Desfecho.ErroAutenticacao("cert")));
+        adapter.enfileirar(falha(new Desfecho.IndisponivelDefinitivo("schema")));
+
+        assertThat(coletor.coletar(reivindicada())).isEqualTo(new ResultadoColeta.ErroAutenticacao("cert"));
+        assertThat(coletor.coletar(reivindicada())).isEqualTo(new ResultadoColeta.IndisponivelDefinitivo("schema"));
+        assertThat(repo.confirmacoes).isEmpty();
+        assertThat(fila.liberacoes).hasSize(2);
+    }
+
+    @Test
+    void conflitoDeVersaoParaSemRepetirAConsulta() {
+        repo.proximoResultado = new ResultadoCas.ConflitoDeVersao(5);
+        adapter.enfileirar(ok(1, true, "c1", doc(1, true)));
+        adapter.enfileirar(ok(2, false, "c2", doc(2, true)));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.ConflitoDeVersao(5));
+        assertThat(adapter.cursoresRecebidos).hasSize(1);
+    }
+
+    @Test
+    void retrocessoRecusadoNaoConfirmaEAlerta() {
+        repo.proximoResultado = new ResultadoCas.RetrocessoRecusado(new Nsu(50));
+        adapter.enfileirar(ok(1, false, "c1", doc(1, true)));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.RetrocessoRecusado(new Nsu(50)));
+        assertThat(adapter.cursoresRecebidos).hasSize(1);
+    }
+
     // ---- dublês ----
 
     static final class AdapterRoteirizado implements SourceAdapter {
@@ -186,12 +284,16 @@ class ColetorDeCnpjTest {
     static final class RepositorioEmMemoria implements EstadoColetaRepositorio {
         final List<ConfirmacaoLote> confirmacoes = new ArrayList<>();
         long versao = 0;
+        ResultadoCas proximoResultado;
 
         @Override public void criarSeAusente(ChaveColeta chave) { }
         @Override public Optional<PosicaoColeta> carregar(ChaveColeta chave) { return Optional.empty(); }
 
         @Override
         public ResultadoCas confirmarLote(ConfirmacaoLote confirmacao) {
+            if (proximoResultado != null) {
+                return proximoResultado;
+            }
             confirmacoes.add(confirmacao);
             versao = confirmacao.lida().versao() + 1;
             return new ResultadoCas.Aplicado(versao);
@@ -212,6 +314,7 @@ class ColetorDeCnpjTest {
         int renovacoes = 0;
         boolean renovarRetorna = true;
         final List<Instant> liberacoes = new ArrayList<>();
+        final List<Instant> bloqueios = new ArrayList<>();
 
         @Override
         public List<ColetaReivindicada> reivindicar(PedidoReivindicacao pedido) {
@@ -232,7 +335,7 @@ class ColetorDeCnpjTest {
 
         @Override
         public void registrarBloqueio(ChaveColeta chave, Instant bloqueadoAte) {
-            throw new UnsupportedOperationException();
+            bloqueios.add(bloqueadoAte);
         }
     }
 }

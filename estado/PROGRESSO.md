@@ -972,3 +972,5 @@
 - 2026-12-09 13:48 · E3-S08: DESENVOLVER ok
 - 2026-12-09 13:50 · E3-S08: ConsumidorDocsColetados (Publicador) com testes; suíte verde (falha inicial: classe inexistente) · próximo: PontaAPontaLocalTest
 - 2026-12-09 13:50 · E3-S08: DESENVOLVER ok
+- 2026-12-09 · E3-S08: PontaAPontaLocalTest (8 testes, montagem em MontagemPontaAPonta) verde; sem defeito novo na integração · próximo: CaosPontaAPontaTest
+- 2026-12-09 13:54 · E3-S08: DESENVOLVER ok

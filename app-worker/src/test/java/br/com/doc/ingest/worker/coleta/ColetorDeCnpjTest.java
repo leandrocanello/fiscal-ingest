@@ -1,0 +1,238 @@
+package br.com.doc.ingest.worker.coleta;
+
+import br.com.doc.ingest.domain.adapter.AdapterDescriptor;
+import br.com.doc.ingest.domain.adapter.BuscarLoteResultado;
+import br.com.doc.ingest.domain.adapter.BuscarUmResultado;
+import br.com.doc.ingest.domain.adapter.ContextoConsulta;
+import br.com.doc.ingest.domain.adapter.Credencial;
+import br.com.doc.ingest.domain.adapter.Cursor;
+import br.com.doc.ingest.domain.adapter.Desfecho;
+import br.com.doc.ingest.domain.adapter.SourceAdapter;
+import br.com.doc.ingest.domain.blob.BlobRef;
+import br.com.doc.ingest.domain.coleta.ChaveColeta;
+import br.com.doc.ingest.domain.coleta.ColetaReivindicada;
+import br.com.doc.ingest.domain.coleta.ConfirmacaoLote;
+import br.com.doc.ingest.domain.coleta.EstadoColetaRepositorio;
+import br.com.doc.ingest.domain.coleta.FilaColeta;
+import br.com.doc.ingest.domain.coleta.PedidoReivindicacao;
+import br.com.doc.ingest.domain.coleta.PosicaoColeta;
+import br.com.doc.ingest.domain.coleta.ResultadoCas;
+import br.com.doc.ingest.domain.coleta.ResultadoTroca;
+import br.com.doc.ingest.domain.coleta.VinculoCertificado;
+import br.com.doc.ingest.domain.ledger.StatusNsu;
+import br.com.doc.ingest.domain.model.Ambiente;
+import br.com.doc.ingest.domain.model.Cnpj;
+import br.com.doc.ingest.domain.model.Documento;
+import br.com.doc.ingest.domain.model.FonteId;
+import br.com.doc.ingest.domain.model.Nsu;
+import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ColetorDeCnpjTest {
+
+    private static final Instant AGORA = Instant.parse("2026-12-01T12:00:00Z");
+    private static final Cnpj CNPJ = new Cnpj("11222333000181");
+    private static final FonteId FONTE = new FonteId("fake");
+    private static final ChaveColeta CHAVE = new ChaveColeta(FONTE, CNPJ, Ambiente.HOMOLOGACAO);
+    private static final String SHA = "b".repeat(64);
+    private static final PoliticaColeta POLITICA = new PoliticaColeta(
+            Duration.ofMinutes(5), Duration.ofHours(1), Duration.ofMinutes(2), 2, Duration.ofMinutes(10));
+
+    private final Clock clock = Clock.fixed(AGORA, ZoneOffset.UTC);
+    private final AdapterRoteirizado adapter = new AdapterRoteirizado();
+    private final RepositorioEmMemoria repo = new RepositorioEmMemoria();
+    private final FilaEmMemoria fila = new FilaEmMemoria();
+    private final ColetorDeCnpj coletor =
+            new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(), clock, POLITICA);
+
+    private static ColetaReivindicada reivindicada() {
+        PosicaoColeta p = new PosicaoColeta(CHAVE, Cursor.inicial(), new Nsu(0), 0);
+        return new ColetaReivindicada(p, "worker-1", AGORA.plusSeconds(120));
+    }
+
+    private static Documento doc(long nsu, boolean comBlob) {
+        Optional<BlobRef> blob = comBlob
+                ? Optional.of(new BlobRef("raw/pull/fake/" + nsu + ".xml", SHA)) : Optional.empty();
+        return new Documento(UUID.randomUUID(), FONTE, CNPJ, "55", new Nsu(nsu), AGORA, "COMPLETO",
+                "procNFe_v4.00", StatusNsu.BAIXADO, Optional.empty(), blob);
+    }
+
+    private static BuscarLoteResultado ok(long ultNsu, boolean temMais, String cursorOut, Documento... docs) {
+        return new BuscarLoteResultado(List.of(docs), new Cursor(cursorOut), new Nsu(ultNsu), temMais,
+                new Desfecho.Ok());
+    }
+
+    @Test
+    void okConfirmaEntradasEMensagensNaMesmaConfirmacao() {
+        adapter.enfileirar(ok(2, false, "c2", doc(1, true), doc(2, true)));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.Concluida(1, 2));
+        assertThat(repo.confirmacoes).hasSize(1);
+        ConfirmacaoLote c = repo.confirmacoes.get(0);
+        assertThat(c.entradas()).hasSize(2);
+        assertThat(c.mensagens()).hasSize(2);
+        assertThat(c.novoCursor()).isEqualTo(new Cursor("c2"));
+        assertThat(c.novoUltNsu()).isEqualTo(new Nsu(2));
+        assertThat(c.entradas().get(0).blob()).isPresent();
+        assertThat(c.entradas().get(0).schema()).contains("procNFe_v4.00");
+    }
+
+    @Test
+    void entradasVaoOrdenadasPorNsu() {
+        adapter.enfileirar(ok(9, false, "c9", doc(9, true), doc(3, true), doc(5, true)));
+
+        coletor.coletar(reivindicada());
+
+        assertThat(repo.confirmacoes.get(0).entradas()).extracting(e -> e.nsu().valor())
+                .containsExactly(3L, 5L, 9L);
+    }
+
+    @Test
+    void temMaisContinuaRenovandoOLease() {
+        adapter.enfileirar(ok(1, true, "c1", doc(1, true)));
+        adapter.enfileirar(ok(2, false, "c2", doc(2, true)));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.Concluida(2, 2));
+        assertThat(fila.renovacoes).isEqualTo(2);
+        assertThat(adapter.cursoresRecebidos).containsExactly(Cursor.inicial(), new Cursor("c1"));
+        assertThat(repo.confirmacoes.get(1).lida().versao()).isEqualTo(1);
+    }
+
+    @Test
+    void paraNoLimiteDePaginasEReagendaJa() {
+        adapter.enfileirar(ok(1, true, "c1", doc(1, true)));
+        adapter.enfileirar(ok(2, true, "c2", doc(2, true)));
+        adapter.enfileirar(ok(3, true, "c3", doc(3, true)));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.LimiteDePaginas(2, 2));
+        assertThat(adapter.cursoresRecebidos).hasSize(2);
+        assertThat(fila.liberacoes).containsExactly(AGORA);
+    }
+
+    @Test
+    void semMaisLiberaComPausaPadrao() {
+        adapter.enfileirar(ok(1, false, "c1", doc(1, true)));
+
+        coletor.coletar(reivindicada());
+
+        assertThat(fila.liberacoes).containsExactly(AGORA.plus(POLITICA.pausaPadrao()));
+    }
+
+    @Test
+    void documentoSemBlobNaoConfirma() {
+        adapter.enfileirar(ok(2, false, "c2", doc(1, true), doc(2, false)));
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.FalhaGravacao(new Nsu(2)));
+        assertThat(repo.confirmacoes).isEmpty();
+        assertThat(fila.liberacoes).containsExactly(AGORA.plus(POLITICA.pausaFalha()));
+    }
+
+    @Test
+    void perdeuOLeaseParaAntesDeConsultar() {
+        fila.renovarRetorna = false;
+
+        ResultadoColeta r = coletor.coletar(reivindicada());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.PerdeuLease());
+        assertThat(adapter.cursoresRecebidos).isEmpty();
+        assertThat(repo.confirmacoes).isEmpty();
+    }
+
+    // ---- dublês ----
+
+    static final class AdapterRoteirizado implements SourceAdapter {
+        final Queue<BuscarLoteResultado> respostas = new ArrayDeque<>();
+        final List<Cursor> cursoresRecebidos = new ArrayList<>();
+
+        void enfileirar(BuscarLoteResultado r) {
+            respostas.add(r);
+        }
+
+        @Override public AdapterDescriptor descritor() { throw new UnsupportedOperationException(); }
+        @Override public void autenticar(Credencial credencial) { }
+
+        @Override
+        public BuscarLoteResultado buscarLote(ContextoConsulta contexto, Cursor cursor) {
+            cursoresRecebidos.add(cursor);
+            return respostas.remove();
+        }
+
+        @Override
+        public BuscarUmResultado buscarUm(FonteId fonte, Cnpj cnpj, Nsu nsu) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    static final class RepositorioEmMemoria implements EstadoColetaRepositorio {
+        final List<ConfirmacaoLote> confirmacoes = new ArrayList<>();
+        long versao = 0;
+
+        @Override public void criarSeAusente(ChaveColeta chave) { }
+        @Override public Optional<PosicaoColeta> carregar(ChaveColeta chave) { return Optional.empty(); }
+
+        @Override
+        public ResultadoCas confirmarLote(ConfirmacaoLote confirmacao) {
+            confirmacoes.add(confirmacao);
+            versao = confirmacao.lida().versao() + 1;
+            return new ResultadoCas.Aplicado(versao);
+        }
+
+        @Override
+        public ResultadoTroca trocarCertificado(ChaveColeta chave, Long esperado, long novo) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<VinculoCertificado> certificadosDoCnpj(Cnpj cnpj) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    static final class FilaEmMemoria implements FilaColeta {
+        int renovacoes = 0;
+        boolean renovarRetorna = true;
+        final List<Instant> liberacoes = new ArrayList<>();
+
+        @Override
+        public List<ColetaReivindicada> reivindicar(PedidoReivindicacao pedido) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean renovar(ChaveColeta chave, String dono, Duration lease) {
+            renovacoes++;
+            return renovarRetorna;
+        }
+
+        @Override
+        public boolean liberar(ChaveColeta chave, String dono, Instant proximoDue) {
+            liberacoes.add(proximoDue);
+            return true;
+        }
+
+        @Override
+        public void registrarBloqueio(ChaveColeta chave, Instant bloqueadoAte) {
+            throw new UnsupportedOperationException();
+        }
+    }
+}

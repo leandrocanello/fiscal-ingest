@@ -960,3 +960,5 @@
 - 2026-12-09 13:06 · E3-S08: DESENVOLVER ok
 - 2026-12-09 13:13 · E3-S08: Documento ganha schema+statusNsu (teste falhou por construtor inexistente; suíte verde) · próximo: EntradaLedger com blob/schema + LocalizadorLedger
 - 2026-12-09 13:13 · E3-S08: DESENVOLVER ok
+- 2026-12-09 13:26 · E3-S08: EntradaLedger com blob/schema + LocalizadorLedger (falha inicial: erro de compilação nos testes novos); suíte verde · próximo: CodecDocsColetados
+- 2026-12-09 13:26 · E3-S08: DESENVOLVER ok

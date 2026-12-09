@@ -1,6 +1,7 @@
 package br.com.doc.ingest.infra.postgres;
 
 import br.com.doc.ingest.domain.adapter.Cursor;
+import br.com.doc.ingest.domain.blob.BlobRef;
 import br.com.doc.ingest.domain.coleta.ChaveColeta;
 import br.com.doc.ingest.domain.coleta.ConfirmacaoLote;
 import br.com.doc.ingest.domain.coleta.PosicaoColeta;
@@ -19,6 +20,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -193,6 +195,21 @@ class JdbiEstadoColetaTest extends PostgresTestBase {
                 List.of(new EntradaLedger(new Nsu(1), StatusNsu.RESUMO)))))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(ledgerDe(CHAVE)).isEmpty();
+    }
+
+    @Test
+    void confirmarGravaBlobDasEntradas() {
+        repositorio.criarSeAusente(CHAVE);
+        var lida = repositorio.carregar(CHAVE).orElseThrow();
+        var sha = "c".repeat(64);
+
+        repositorio.confirmarLote(new ConfirmacaoLote(lida, new Cursor("1"), new Nsu(1), List.of(
+                new EntradaLedger(new Nsu(1), StatusNsu.BAIXADO,
+                        Optional.of(new BlobRef("raw/1.xml", sha)), Optional.of("procNFe_v4.00")))));
+
+        var linha = jdbi.withHandle(h -> h.createQuery("select blob_ref || '|' || sha256 || '|' || schema_doc from ledger_nsu")
+                .mapTo(String.class).one());
+        assertThat(linha).isEqualTo("raw/1.xml|" + sha + "|procNFe_v4.00");
     }
 
     private List<EntradaLedger> ledgerDe(ChaveColeta chave) {

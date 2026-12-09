@@ -1,6 +1,8 @@
 package br.com.doc.ingest.infra.postgres;
 
 import br.com.doc.ingest.domain.ledger.EntradaLedger;
+import br.com.doc.ingest.domain.coleta.ChaveColeta;
+import br.com.doc.ingest.domain.ledger.LocalizadorLedger;
 import br.com.doc.ingest.domain.ledger.NsuLedger;
 import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.Ambiente;
@@ -11,12 +13,13 @@ import org.jdbi.v3.core.Jdbi;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.OptionalLong;
 
 /**
  * {@link NsuLedger} em Postgres. Append-only e idempotente: reinserir o mesmo NSU é no-op
  * e o primeiro status registrado prevalece (ADR-005, invariantes 5 e 6).
  */
-public final class JdbiNsuLedger implements NsuLedger {
+public final class JdbiNsuLedger implements NsuLedger, LocalizadorLedger {
 
     private final Jdbi jdbi;
     private final Ambiente ambiente;
@@ -46,5 +49,21 @@ public final class JdbiNsuLedger implements NsuLedger {
                 .map((rs, ctx) -> new EntradaLedger(
                         new Nsu(rs.getLong("nsu")), StatusNsu.valueOf(rs.getString("status"))))
                 .list());
+    }
+
+    @Override
+    public OptionalLong idDoNsu(ChaveColeta chave, Nsu nsu) {
+        return jdbi.withHandle(h -> h.createQuery("""
+                        select id from ledger_nsu
+                        where fonte = :fonte and cnpj_consultado = :cnpj and ambiente = :ambiente and nsu = :nsu
+                        """)
+                .bind("fonte", chave.fonte().id())
+                .bind("cnpj", chave.cnpj().valor())
+                .bind("ambiente", chave.ambiente().name())
+                .bind("nsu", nsu.valor())
+                .mapTo(Long.class)
+                .findOne()
+                .map(OptionalLong::of)
+                .orElseGet(OptionalLong::empty));
     }
 }

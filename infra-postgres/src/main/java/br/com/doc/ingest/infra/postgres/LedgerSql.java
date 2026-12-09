@@ -21,8 +21,10 @@ final class LedgerSql {
     static void inserir(Handle h, FonteId fonte, Cnpj cnpj, Ambiente ambiente,
                         EntradaLedger entrada, Instant recebidoEm) {
         h.createUpdate("""
-                        insert into ledger_nsu (fonte, cnpj_consultado, ambiente, nsu, status, recebido_em)
-                        values (:fonte, :cnpj, :ambiente, :nsu, :status, :recebidoEm)
+                        insert into ledger_nsu (fonte, cnpj_consultado, ambiente, nsu, status, schema_doc,
+                                               blob_ref, sha256, recebido_em)
+                        values (:fonte, :cnpj, :ambiente, :nsu, :status, :schema,
+                                :blobRef, :sha256, :recebidoEm)
                         on conflict (fonte, cnpj_consultado, ambiente, nsu) do nothing
                         """)
                 .bind("fonte", fonte.id())
@@ -30,6 +32,9 @@ final class LedgerSql {
                 .bind("ambiente", ambiente.name())
                 .bind("nsu", entrada.nsu().valor())
                 .bind("status", entrada.status().name())
+                .bind("schema", entrada.schema().orElse(null))
+                .bind("blobRef", entrada.blob().map(b -> b.chave()).orElse(null))
+                .bind("sha256", entrada.blob().map(b -> b.sha256()).orElse(null))
                 .bind("recebidoEm", Timestamp.from(recebidoEm))
                 .execute();
     }

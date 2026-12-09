@@ -77,6 +77,7 @@ final class MontagemPontaAPonta {
     final Catalogo catalogo;
     final ColetorDeCnpj coletor;
     final RelayOutbox relay;
+    final ConsumidorDocsColetados consumidor;
 
     MontagemPontaAPonta(BlobStore blobs) {
         this(blobs, null);
@@ -103,7 +104,7 @@ final class MontagemPontaAPonta {
         coletor = new ColetorDeCnpj(fake, repositorio, fila, codec, clock, POLITICA);
         var processador = new ProcessadorColetado(blobs, new ParserDfeNfe(), catalogo,
                 new JdbiCadastroEmpresas(app), new JdbiQuarentena(app, clock));
-        var consumidor = new ConsumidorDocsColetados(codec, new JdbiNsuLedger(admin, AMBIENTE, clock), processador);
+        consumidor = new ConsumidorDocsColetados(codec, new JdbiNsuLedger(admin, AMBIENTE, clock), processador);
         relay = new RelayOutbox(admin, clock, consumidor, 100);
     }
 

@@ -30,6 +30,7 @@ import br.com.doc.ingest.domain.adapter.TipoManifestacao;
 import br.com.doc.ingest.domain.blob.BlobRef;
 import br.com.doc.ingest.domain.blob.BlobStore;
 import br.com.doc.ingest.domain.blob.Sha256;
+import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
@@ -209,8 +210,10 @@ public final class NfeNacionalAdapter implements SourceAdapter {
         BlobRef ref = blobs.gravar(ChavesBlobPull.documento(fonte, ambiente, cnpj, decodificado.nsu(), sha),
                 decodificado.xml(), sha);
         return new Documento(idDe(cnpj, decodificado.nsu()), fonte, cnpj, MODELO_NFE,
-                decodificado.nsu(), agora, decodificado.tipo().name(), Optional.empty(),
-                Optional.of(ref));
+                decodificado.nsu(), agora, decodificado.tipo().name(),
+                Objects.toString(decodificado.schemaBruto(), ""),
+                decodificado.tipo().statusSugerido().orElse(StatusNsu.DESCARTADO),
+                Optional.empty(), Optional.of(ref));
     }
 
     /** Nenhum documento, cursor e ultNSU de entrada (inv. 1 e 5). */
@@ -236,7 +239,7 @@ public final class NfeNacionalAdapter implements SourceAdapter {
                 cnpj, EnvelopeDistDfe.soap12ConsChNFe(ambiente, cnpj, chave.valor()), Optional.empty());
         // a chave pedida identifica o documento devolvido
         return new BuscarUmResultado(r.documento().map(d -> new Documento(d.id(), d.fonte(), d.cnpjDestinatario(),
-                d.modelo(), d.nsu(), d.recebidoEm(), d.tipoConteudo(), Optional.of(chave.valor()), d.blobRef())),
+                d.modelo(), d.nsu(), d.recebidoEm(), d.tipoConteudo(), d.schema(), d.statusNsu(), Optional.of(chave.valor()), d.blobRef())),
                 r.desfecho());
     }
 

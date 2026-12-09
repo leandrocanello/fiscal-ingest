@@ -2,6 +2,7 @@ package br.com.doc.ingest.adapter.fake;
 
 import br.com.doc.ingest.domain.adapter.*;
 import br.com.doc.ingest.domain.blob.BlobRef;
+import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -129,7 +130,7 @@ class FakeSourceAdapterTest {
             FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
             BlobRef ref = new BlobRef("fake/7.xml", "a".repeat(64));
             Documento doc = new Documento(UUID.randomUUID(), fonte, cnpj, "55", nsu(7), Instant.EPOCH,
-                    "COMPLETO", Optional.empty(), Optional.of(ref));
+                    "COMPLETO", "COMPLETO", StatusNsu.BAIXADO, Optional.empty(), Optional.of(ref));
             adapter.preCarregar(cnpj, List.of(doc));
 
             Optional<BlobRef> doLote = adapter.buscarLote(new ContextoConsulta(fonte, cnpj), Cursor.inicial())
@@ -241,6 +242,8 @@ class FakeSourceAdapterTest {
                 nsu,
                 Instant.now(),
                 tipoConteudo,
+                tipoConteudo,
+                StatusNsu.BAIXADO,
                 Optional.empty(),
                 Optional.empty()
         );

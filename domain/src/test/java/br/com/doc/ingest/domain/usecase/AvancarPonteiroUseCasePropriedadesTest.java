@@ -137,7 +137,7 @@ class AvancarPonteiroUseCasePropriedadesTest {
         for (int i = 0; i < qtdDocumentos; i++) {
             long nsu = Math.max(0L, ultNsu - i);
             documentos.add(new Documento(UUID.randomUUID(), FONTE, CNPJ, "55", new Nsu(nsu),
-                    Instant.EPOCH, "COMPLETO", Optional.empty(), Optional.empty()));
+                    Instant.EPOCH, "COMPLETO", "COMPLETO", StatusNsu.BAIXADO, Optional.empty(), Optional.empty()));
         }
         return new BuscarLoteResultado(documentos, new Cursor("token-" + ultNsu), new Nsu(ultNsu), false, desfecho);
     }

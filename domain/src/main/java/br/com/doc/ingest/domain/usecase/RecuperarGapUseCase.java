@@ -65,10 +65,9 @@ public class RecuperarGapUseCase {
 
             switch (resultado.desfecho()) {
                 case Desfecho.Ok ok -> {
-                    String tipoConteudo = resultado.documento()
-                            .map(d -> d.tipoConteudo())
-                            .orElse("COMPLETO");
-                    StatusNsu status = mapearStatus(tipoConteudo);
+                    StatusNsu status = resultado.documento()
+                            .map(d -> d.statusNsu())
+                            .orElse(StatusNsu.BAIXADO);
                     ledger.registrar(fonte, cnpj, new EntradaLedger(nsu, status));
                     recuperados.add(nsu);
                 }
@@ -104,14 +103,5 @@ public class RecuperarGapUseCase {
                 List.copyOf(pendentes),
                 List.copyOf(foraDoPrazo)
         );
-    }
-
-    private StatusNsu mapearStatus(String tipoConteudo) {
-        return switch (tipoConteudo) {
-            case "RESUMO" -> StatusNsu.RESUMO;
-            case "COMPLETO" -> StatusNsu.BAIXADO;
-            case "EVENTO" -> StatusNsu.EVENTO;
-            default -> StatusNsu.DESCARTADO;
-        };
     }
 }

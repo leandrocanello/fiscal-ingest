@@ -140,6 +140,8 @@ class RecuperarGapUseCaseTest {
                         nsu,
                         java.time.Instant.now(),
                         "COMPLETO",
+                        "COMPLETO",
+                        br.com.doc.ingest.domain.ledger.StatusNsu.BAIXADO,
                         java.util.Optional.empty(),
                         java.util.Optional.empty()
                 )),

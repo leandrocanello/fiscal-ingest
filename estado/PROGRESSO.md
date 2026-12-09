@@ -954,3 +954,4 @@
 - 2026-11-17 08:00 · E2-S18: mergeado por você ✔
 - 2026-12-08 15:20 · E3-S08/E4-S03/E4-S06/E5-S02/E5-S04: destravadas pelo Claude (main verde desde o PR #47); branches velhas atualizadas pelo PR #49
 - 2026-12-08 16:20 · escopo reduzido pelo autor (ADR-032): NF-e nacional + NFS-e ADN + agente com busca dirigida por chave; criadas E3-S12, E5-S09, Etapa 6 (NFS-e) e Etapa 7 (agente)
+- 2026-12-09 08:00 · E3-S08: revertido — limite de uso no meio da chamada

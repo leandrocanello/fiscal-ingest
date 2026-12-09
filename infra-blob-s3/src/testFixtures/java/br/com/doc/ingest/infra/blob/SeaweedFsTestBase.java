@@ -15,14 +15,14 @@ import java.net.URI;
 import java.util.UUID;
 
 /** Base dos testes de integração: um único SeaweedFS (S3, com autenticação) compartilhado pela JVM de testes. */
-abstract class SeaweedFsTestBase {
+public abstract class SeaweedFsTestBase {
 
     // Imagem fixada num único lugar (DA-11).
     private static final String IMAGEM = "chrislusf/seaweedfs:4.53";
 
     // Identidade sintética, só existe dentro do container (src/test/resources/s3.json).
-    static final String ACCESS_KEY = "chave-so-de-teste";
-    static final String SECRET_KEY = "segredo-so-de-teste";
+    public static final String ACCESS_KEY = "chave-so-de-teste";
+    public static final String SECRET_KEY = "segredo-so-de-teste";
 
     private static final GenericContainer<?> SEAWEEDFS = new GenericContainer<>(IMAGEM)
             .withCommand("server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-dir=/data")
@@ -34,11 +34,11 @@ abstract class SeaweedFsTestBase {
         SEAWEEDFS.start();
     }
 
-    static URI endpoint() {
+    public static URI endpoint() {
         return URI.create("http://" + SEAWEEDFS.getHost() + ":" + SEAWEEDFS.getMappedPort(8333));
     }
 
-    static S3Client novoCliente() {
+    public static S3Client novoCliente() {
         return S3Client.builder()
                 .endpointOverride(endpoint())
                 .region(Region.US_EAST_1)
@@ -48,7 +48,7 @@ abstract class SeaweedFsTestBase {
                 .build();
     }
 
-    static String novoBucket(S3Client s3) {
+    public static String novoBucket(S3Client s3) {
         String bucket = "teste-" + UUID.randomUUID();
         s3.createBucket(CreateBucketRequest.builder().bucket(bucket).build());
         return bucket;

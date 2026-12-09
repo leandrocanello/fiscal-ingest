@@ -968,3 +968,5 @@
 - 2026-12-09 13:42 · E3-S08: DESENVOLVER ok
 - 2026-12-09 12:00 · E3-S08: ColetorDeCnpj caminho Ok (7 testes; antes falhava por compilação: classes ausentes) · próximo: demais desfechos do coletor
 - 2026-12-09 13:45 · E3-S08: DESENVOLVER ok
+- 2026-12-09 13:48 · E3-S08: coletor trata todos os desfechos (testes viram falhar por tipos ausentes: 'cannot find symbol class Vazia'; suíte verde depois) · próximo: ConsumidorDocsColetados
+- 2026-12-09 13:48 · E3-S08: DESENVOLVER ok

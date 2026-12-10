@@ -1023,3 +1023,6 @@
 - 2026-12-10 · E4-S06 passo 5 — falha vista: `compileTestJava` — `cannot find symbol` `FalhaRepositorioCertificadosException` e `JdbiRepositorioCertificados` (JdbiRepositorioCertificadosTest:4/33, ContratoTest:36). Depois 4 falhas só da fixture (empresa com CNPJ repetido, `empresa_tenant_id_cnpj_key`), corrigida com CNPJ por titular. Contrato (12) + falha sem vazamento verdes; suíte inteira verde.
 - 2026-12-10 10:25 · E4-S06: JdbiRepositorioCertificados + FalhaRepositorioCertificadosException + contrato no Postgres · próximo: CofrePersistenteIntegracaoTest (app-worker)
 - 2026-12-10 10:03 · E4-S06: DESENVOLVER ok
+- 2026-12-10 · E4-S06 passo 6 — falha vista: `compileTestJava` — `package br.com.doc.ingest.certvault does not exist` (CofrePersistenteIntegracaoTest:4-8). Com as dependências de teste do cert-vault no app-worker, os 5 cenários passaram sem código de produção novo (esperado: teste de integração). Suíte inteira verde.
+- 2026-12-10 10:40 · E4-S06: CofrePersistenteIntegracaoTest (app-worker) + deps de teste do cert-vault · próximo: Verificação do plano (provas por mutação, ls-files de .pfx) e revisão. Sugestão futura: persistir RegistroAlertasVencimento em tabela com tenant_id.
+- 2026-12-10 10:07 · E4-S06: DESENVOLVER ok

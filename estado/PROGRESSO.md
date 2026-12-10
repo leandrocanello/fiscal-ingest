@@ -1032,3 +1032,6 @@
 - 2026-12-10 10:14 · E4-S06: REVISAR — APROVAR PARA PR (suíte inteira verde; parecer + E4-S06-pr.md) · próximo: abrir PR e o autor revisar
 - 2026-12-10 10:14 · E4-S06: REVISAR ok
 - 2026-12-10 10:14 · E4-S06: PR aberto para revisão
+- 2026-12-10 10:14 · E5-S02: branch sem commits próprios atualizada para origin/main
+- 2026-12-10 10:24 · E5-S02: passo 1 (ClassificadorPushTest) — falha vista: "22 tests completed, 22 failed" / "java.lang.UnsupportedOperationException at ClassificadorPushTest.java:156" (stub); módulo ingest-push + XmlPushSeguro + ClassificadorPush, suíte inteira verde, commit feito · próximo: DescompactadorZipTest (LimitesPush, DescompactadorZip, ConteudoPush)
+- 2026-12-10 10:24 · E5-S02: DESENVOLVER ok

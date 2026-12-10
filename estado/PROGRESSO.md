@@ -1050,3 +1050,6 @@
 - 2026-12-10 · E5-S02 falha vista: `ReceberArquivoUseCaseTest > chaveDoBlobTemTenantDataESha256() FAILED` / `java.lang.UnsupportedOperationException at ReceberArquivoUseCaseTest.java:127` (9 de 9 falharam com o stub)
 - 2026-12-10 13:39 · E5-S02: ReceberArquivoUseCase + PedidoRecebimento + Sha256DivergenteException (blob antes do registro, chave UTC); passo do controller dividido (DA-83); suíte verde · próximo: IngestaoControllerTest (app-api, Spring Boot)
 - 2026-12-10 13:39 · E5-S02: DESENVOLVER ok
+- 2026-12-10 · E5-S02 falha vista: `IngestaoControllerTest > primeiroEnvioDa202ComIdSha256EStatusELocation() FAILED` / `java.lang.AssertionError: Status expected:<202> but was:<404>` (8 de 8 falharam com o controller vazio)
+- 2026-12-10 14:10 · E5-S02: módulo app-api (Spring Boot 3.5.16, threads virtuais), IngestaoController (202/200 idêntico, Location, cabeçalhos RFC 3986, sha256 opcional), filtro Bearer mínimo, ArquiteturaApiTest; suíte verde · próximo: IngestaoControllerTest (erros: 401/413/415/400/503, problem+json)
+- 2026-12-10 13:43 · E5-S02: DESENVOLVER ok

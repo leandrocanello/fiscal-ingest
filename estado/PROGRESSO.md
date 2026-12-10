@@ -1020,3 +1020,6 @@
 - 2026-12-10 · E4-S06 passo 4 — falha vista: `CertificadosVencendoEntreTenantsTest` 5 falhas — `devolveDeTodosOsTenantsAteOLimiteInclusive` `PSQLException` (função inexistente); `funcaoNaoEhExecutavelPorPublic`/`funcaoSecurityDefiner...`/`papelVigiaSoLeAsColunasNecessarias` `IllegalStateException` (sem linha em pg_proc/pg_roles). Depois verdes e suíte inteira verde.
 - 2026-12-10 10:05 · E4-S06: V15 certificados_vencendo_ate (papel fiscal_vigia_certificado, grant por coluna, security definer) + CertificadosVencendoEntreTenantsTest · próximo: JdbiRepositorioCertificados + contrato no Postgres
 - 2026-12-10 09:53 · E4-S06: DESENVOLVER ok
+- 2026-12-10 · E4-S06 passo 5 — falha vista: `compileTestJava` — `cannot find symbol` `FalhaRepositorioCertificadosException` e `JdbiRepositorioCertificados` (JdbiRepositorioCertificadosTest:4/33, ContratoTest:36). Depois 4 falhas só da fixture (empresa com CNPJ repetido, `empresa_tenant_id_cnpj_key`), corrigida com CNPJ por titular. Contrato (12) + falha sem vazamento verdes; suíte inteira verde.
+- 2026-12-10 10:25 · E4-S06: JdbiRepositorioCertificados + FalhaRepositorioCertificadosException + contrato no Postgres · próximo: CofrePersistenteIntegracaoTest (app-worker)
+- 2026-12-10 10:03 · E4-S06: DESENVOLVER ok

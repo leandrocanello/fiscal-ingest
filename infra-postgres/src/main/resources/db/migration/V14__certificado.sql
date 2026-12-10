@@ -26,10 +26,24 @@ create table certificado (
 
 create index certificado_valido_ate_idx on certificado (valido_ate);
 
--- RLS já aqui (política igual à da V5/V9): nenhuma tabela com tenant_id nasce sem ela
--- (TodaTabelaComTenantIdTemRlsTest). Trigger append-only e grants vêm no passo seguinte da E4-S06.
+-- RLS (política igual à da V5/V9): nenhuma tabela com tenant_id nasce sem ela (TodaTabelaComTenantIdTemRlsTest).
 alter table certificado enable row level security;
 alter table certificado force row level security;
 create policy certificado_isolamento on certificado
     using (tenant_id = nullif(current_setting('app.tenant_id', true), '')::bigint)
     with check (tenant_id = nullif(current_setting('app.tenant_id', true), '')::bigint);
+
+-- Append-only (inv. 6 por escolha da DA-68): UPDATE/DELETE recusados até para o dono; TRUNCATE fica fora do
+-- trigger, como na V2, e o papel da aplicação não tem esse grant.
+create trigger certificado_append_only
+    before update or delete on certificado
+    for each row execute function recusar_alteracao_ledger();
+
+-- Condicional, como na V9. A sequência da identity não precisa de grant próprio.
+do $$
+begin
+    if exists (select 1 from pg_roles where rolname = 'fiscal_app') then
+        grant select, insert on certificado to fiscal_app;
+    end if;
+end
+$$;

@@ -1004,3 +1004,6 @@
 - 2026-12-10 09:06 · E4-S03: DESENVOLVER ok
 - 2026-12-10 09:13 · E4-S03 verificação: caos, propriedades, RLS, ArchUnit e suíte inteira (--rerun, 7min) verdes; nenhum teste novo necessário · próximo: revisão
 - 2026-12-10 09:14 · E4-S03: VERIFICAR ok
+- 2026-12-10 09:23 · E4-S03: REVISAR — APROVAR PARA PR (build verde; 4 achados de qualidade não bloqueantes, ex.: vigenteEm lança com revogado_em < concedido_em) · próximo: PR/merge pelo autor
+- 2026-12-10 09:23 · E4-S03: REVISAR ok
+- 2026-12-10 09:23 · E4-S03: PR aberto para revisão

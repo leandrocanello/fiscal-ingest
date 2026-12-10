@@ -111,7 +111,8 @@ pare e resuma. Incrementos pequenos. Na dúvida entre "avançar" e "perguntar", 
 
 ### 1.6 Fora de escopo por enquanto
 
-Análise de crédito, front-end completo (no começo, só o mínimo necessário: ativação de agente,
+**Escopo do primeiro produto (ADR-032):** NF-e nacional, NFS-e nacional (ADN) e agente local. CT-e, e-mail em cópia,
+estaduais e municipais ficam para depois. Também fora: análise de crédito, front-end completo (no começo, só o mínimo necessário: ativação de agente,
 autorização de integrador), deploy em nuvem/k8s, NFS-e municipal, robôs de scraping/RPA em portais,
 estaduais. Não desenhe nada que impeça esses itens, mas **não os implemente**.
 
@@ -185,8 +186,9 @@ estaduais. Não desenhe nada que impeça esses itens, mas **não os implemente**
 - **Atores atendidos pela distribuição** (NT 2014.002): destinatário, transportador, terceiros
   autorizados no `autXML` e outros previstos na NT. **[VALIDAR]** a lista vigente e se o **emitente**
   recebe os eventos das próprias notas (por exemplo, a manifestação feita pelo destinatário).
-- O **XML da nota emitida pela própria empresa não volta para ela** por esse canal **[VALIDAR]**. Por isso
-  existem o agente e o `autXML`.
+- O **XML da nota emitida pela própria empresa não volta para ela** (consulta por chave dá `641`), mas o XML dos
+  **eventos** das saídas volta, e com ele a **chave** da nota (constatado pelo autor; ADR-032). A nota vira `SO_CHAVE`
+  no catálogo e o agente faz a busca dirigida por essa chave no ERP; o `autXML` continua como canal complementar.
 
 ### 3.2 Consumo e bloqueio (o centro do rate-limit)
 - **Não retroceder NSU.** Pedir NSU já consumido → `cStat 656` (Consumo Indevido) → bloqueio.

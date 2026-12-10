@@ -295,6 +295,16 @@
 
 ---
 
+## ADR-032 — Escopo inicial: NF-e nacional + NFS-e nacional (ADN) + agente com busca dirigida
+
+**Data:** 2026-12-08
+**Contexto:** O autor reduziu o escopo do primeiro produto. Constatou também que a distribuição do AN entrega à empresa emitente o XML dos **eventos** das suas notas de saída (de onde vem a chave), mas **não** o XML da nota (`641` na consulta por chave).
+**Decisão:** As fontes do primeiro produto são a NF-e do Ambiente Nacional, a NFS-e do Ambiente de Dados Nacional (ADN) e o agente local. A nota de saída conhecida só pela chave vira documento `SO_CHAVE` no catálogo. O agente recebe as chaves pendentes da empresa e procura **essas** notas na pasta do ERP (busca dirigida), além da varredura normal; o banco do ERP vem depois, por perfil. A auditoria de saídas passa a ser "chave conhecida pela SEFAZ sem XML", e não só lacuna de numeração.
+**Fora por ora:** CT-e, e-mail em cópia, conectores estaduais e municipais. A infraestrutura (coleta, ledger, catálogo, S3, fila, cofre, API, webhooks) não muda e continua genérica.
+**Consequências:** Novas subetapas E3-S12 (`SO_CHAVE`), E5-S09 (API do agente com chaves pendentes), Etapa 6 (NFS-e ADN) e Etapa 7 (agente).
+
+---
+
 ## Pendências de decisão (a confirmar)
 
 - [x] **Credencial/certificado** → bytes do `.pfx` + senha, só em memória, entregues pelo `CofreDeCertificados`; nunca caminho de disco no domínio. Cache de `SSLContext` por certificado no adapter (LRU/TTL). *(2026-10-21)*

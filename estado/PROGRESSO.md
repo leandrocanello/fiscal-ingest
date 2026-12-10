@@ -998,3 +998,5 @@
 - 2026-12-10 08:28 · E4-S03: DESENVOLVER ok
 - 2026-12-10 08:34 · E4-S03: CaosTransicaoConcorrenteTest passou de primeira; mutação (sem 'where estado = :de') falhou 30/62 (duas transições aplicadas); suíte verde · próximo: ReavaliarColetaUseCase
 - 2026-12-10 08:34 · E4-S03: DESENVOLVER ok
+- 2026-12-10 08:50 · E4-S03: ReavaliarColetaUseCase (teste falhou por símbolo ausente: cannot find symbol ReavaliarColetaUseCase/estadoAtual; depois verde, suíte inteira verde) · próximo: TransicoesColetaPropriedadesTest
+- 2026-12-10 09:00 · E4-S03: DESENVOLVER ok

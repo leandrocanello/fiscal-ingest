@@ -1007,3 +1007,7 @@
 - 2026-12-10 09:23 · E4-S03: REVISAR — APROVAR PARA PR (build verde; 4 achados de qualidade não bloqueantes, ex.: vigenteEm lança com revogado_em < concedido_em) · próximo: PR/merge pelo autor
 - 2026-12-10 09:23 · E4-S03: REVISAR ok
 - 2026-12-10 09:23 · E4-S03: PR aberto para revisão
+- 2026-12-10 09:23 · E4-S06: branch sem commits próprios atualizada para origin/main
+- 2026-12-10 · E4-S06 passo 1 — falha vista: `RepositorioCertificadosContrato.java:9: error: package org.junit.jupiter.api does not exist` / `:21: package org.assertj.core.api does not exist` (testFixtures sem junit/assertj/FixturesFiscais); depois 12/12 verdes na memória e suíte inteira verde
+- 2026-12-10 · E4-S06: suíte de contrato do RepositorioCertificados em testFixtures (+8 casos, ganchos tenant/titular para FK composta) · próximo: V14 tabela certificado (CertificadoEsquemaTest)
+- 2026-12-10 09:31 · E4-S06: DESENVOLVER ok

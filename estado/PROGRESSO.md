@@ -1038,3 +1038,6 @@
 - 2026-12-10 · E5-S02 falha vista (compilação, classes ausentes): `DescompactadorZipTest.java:23: error: cannot find symbol` (DescompactadorZip/LimitesPush/ConteudoPush/ItemPush)
 - 2026-12-10 11:00 · E5-S02: DescompactadorZip + LimitesPush (DA-73) + ConteudoPush/ItemPush, 12 testes (bomba 300 MiB gerada no teste, total, razão, aninhado, inválido, entradas); suíte verde · próximo: RecebimentoEsquemaTest/RlsTest/JdbiRecebimentosTest + V20
 - 2026-12-10 13:02 · E5-S02: DESENVOLVER ok
+- 2026-12-10 · E5-S02 falha vista: `RecebimentoEsquemaTest > aceitaRecebimentoDeAgenteComResultado() FAILED` / `PSQLException: ERROR: relation "agente" does not exist` (13 testes falharam)
+- 2026-12-10 13:40 · E5-S02: passo 3 dividido; V20 (agente, recebimento imutável, recebimento_resultado append-only, RLS, grants) + RecebimentoEsquemaTest/RecebimentoRlsTest, suíte verde, commit 7b45720 (DA-81) · próximo: JdbiRecebimentosTest + porta Recebimentos
+- 2026-12-10 13:11 · E5-S02: DESENVOLVER ok

@@ -1035,3 +1035,6 @@
 - 2026-12-10 10:14 · E5-S02: branch sem commits próprios atualizada para origin/main
 - 2026-12-10 10:24 · E5-S02: passo 1 (ClassificadorPushTest) — falha vista: "22 tests completed, 22 failed" / "java.lang.UnsupportedOperationException at ClassificadorPushTest.java:156" (stub); módulo ingest-push + XmlPushSeguro + ClassificadorPush, suíte inteira verde, commit feito · próximo: DescompactadorZipTest (LimitesPush, DescompactadorZip, ConteudoPush)
 - 2026-12-10 10:24 · E5-S02: DESENVOLVER ok
+- 2026-12-10 · E5-S02 falha vista (compilação, classes ausentes): `DescompactadorZipTest.java:23: error: cannot find symbol` (DescompactadorZip/LimitesPush/ConteudoPush/ItemPush)
+- 2026-12-10 11:00 · E5-S02: DescompactadorZip + LimitesPush (DA-73) + ConteudoPush/ItemPush, 12 testes (bomba 300 MiB gerada no teste, total, razão, aninhado, inválido, entradas); suíte verde · próximo: RecebimentoEsquemaTest/RlsTest/JdbiRecebimentosTest + V20
+- 2026-12-10 13:02 · E5-S02: DESENVOLVER ok

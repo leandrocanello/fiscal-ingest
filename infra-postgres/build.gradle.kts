@@ -17,6 +17,8 @@ dependencies {
 
     // Testcontainers 2.x: compatível com Docker Engine 29 (DA-11)
     testImplementation(testFixtures(project(":domain")))
+    // suíte de contrato RepositorioCertificadosContrato (E4-S06)
+    testImplementation(testFixtures(project(":cert-vault")))
     testImplementation("org.testcontainers:testcontainers-postgresql:2.0.2")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.2")
     testFixturesApi("org.testcontainers:testcontainers-postgresql:2.0.2")

@@ -844,7 +844,7 @@ fiscal-ingest/                         (este repositório)
 ├── cert-vault/              # CofreDeCertificados (local cifrado + plugáveis)
 ├── infra-postgres/          # ledger, estado_coleta, catálogo, feed, outbox, RLS, Flyway
 ├── infra-blob-s3/            # S3 compatível (SeaweedFS nos testes; ADR-030)
-├── infra-stream-kafka/      # (fase 10, se medido)
+├── infra-messaging-rabbitmq/ # opcional (ADR-033; E5-S10) — Kafka descartado por ora
 ├── infra-ratelimit-redis/   # (fase 10, se medido)
 ├── app-scheduler/           # control plane
 ├── app-worker/              # fetcher + processor (+ sequenciador do feed, + despachante de webhook)

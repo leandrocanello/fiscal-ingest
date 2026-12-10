@@ -10,5 +10,13 @@ public enum MotivoRejeicaoPush {
     /** Sintaxe ou codificação inválida. */
     XML_MALFORMADO,
     /** Aninhamento de elementos acima do limite de profundidade. */
-    XML_PROFUNDO
+    XML_PROFUNDO,
+    /** ZIP com mais entradas que o limite. */
+    ZIP_ENTRADAS,
+    /** ZIP que descompacta além do total permitido ou com razão de compressão suspeita. */
+    ZIP_BOMBA,
+    /** ZIP dentro de ZIP (DA-73: o agente já abre os ZIPs locais). */
+    ZIP_ANINHADO,
+    /** ZIP corrompido ou truncado. */
+    ZIP_INVALIDO
 }

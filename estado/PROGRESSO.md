@@ -994,3 +994,5 @@
 - 2026-12-10 08:00 · E3-S08: mergeado por você ✔
 - 2026-12-10 08:50 · E4-S03: ColetaConsentidaTest falhou (função inexistente; depois 42501 por falta de grant em consentimento.id e RLS de tenant) → V15 com coleta_consentida (security definer, fiscal_roteador, políticas de leitura em empresa/tenant/consentimento), porta ConsentimentoColeta + JdbiConsentimentoColeta; suíte verde · próximo: TransicaoColetaEsquemaTest/JdbiTransicoesColetaTest (estado_coleta_transicao)
 - 2026-12-10 08:20 · E4-S03: DESENVOLVER ok
+- 2026-12-10 08:28 · E4-S03: transições auditadas (V16 estado_coleta_transicao, TransicoesColeta/JdbiTransicoesColeta); falha vista: compilação (ResultadoTransicao/JdbiTransicoesColeta inexistentes); suíte verde · próximo: CaosTransicaoConcorrenteTest
+- 2026-12-10 08:28 · E4-S03: DESENVOLVER ok

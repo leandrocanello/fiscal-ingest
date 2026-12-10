@@ -1056,3 +1056,5 @@
 - 2026-12-10 · E5-S02 falha vista (erros do controller): `semCredencialDa401() | Response header 'WWW-Authenticate' expected:<Bearer> but was:<null>` / `acimaDoLimiteDa413() | Content type not set` / `sha256DivergenteDa400() | ServletException: Request processing failed: Sha256DivergenteException` / `blobIndisponivelDa503ComRetryAfter() | ServletException: ... BlobIndisponivelException` (8 de 22 falharam)
 - 2026-12-10 14:40 · E5-S02: erros do POST /v1/ingestao/arquivos em problem+json (401 com WWW-Authenticate, 413 com pré-checagem de Content-Length, 415, 400 sha256/corpo vazio, 503 com Retry-After também para FalhaRecebimentoException), PropriedadesIngestao, teste de log sem token/corpo/caminho; suíte verde · próximo: ProcessadorRecebimentoTest (app-worker)
 - 2026-12-10 13:46 · E5-S02: DESENVOLVER ok
+- 2026-12-10 17:50 · E4-S03: mergeado por você ✔
+- 2026-12-10 17:50 · E4-S06: mergeado por você ✔

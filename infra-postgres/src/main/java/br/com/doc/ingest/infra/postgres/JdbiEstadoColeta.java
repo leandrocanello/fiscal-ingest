@@ -3,6 +3,7 @@ package br.com.doc.ingest.infra.postgres;
 import br.com.doc.ingest.domain.adapter.Cursor;
 import br.com.doc.ingest.domain.coleta.ChaveColeta;
 import br.com.doc.ingest.domain.coleta.ConfirmacaoLote;
+import br.com.doc.ingest.domain.coleta.EstadoColeta;
 import br.com.doc.ingest.domain.coleta.EstadoColetaRepositorio;
 import br.com.doc.ingest.domain.coleta.PosicaoColeta;
 import br.com.doc.ingest.domain.coleta.ResultadoCas;
@@ -63,6 +64,19 @@ public final class JdbiEstadoColeta implements EstadoColetaRepositorio {
                         new Cursor(rs.getString("cursor_token")),
                         new Nsu(rs.getLong("ult_nsu")),
                         rs.getLong("versao")))
+                .findOne());
+    }
+
+    @Override
+    public Optional<EstadoColeta> estadoAtual(ChaveColeta chave) {
+        return jdbi.withHandle(h -> h.createQuery("""
+                        select estado from estado_coleta
+                        where fonte = :fonte and cnpj_consultado = :cnpj and ambiente = :ambiente
+                        """)
+                .bind("fonte", chave.fonte().id())
+                .bind("cnpj", chave.cnpj().valor())
+                .bind("ambiente", chave.ambiente().name())
+                .map((rs, ctx) -> EstadoColeta.valueOf(rs.getString("estado")))
                 .findOne());
     }
 

@@ -16,6 +16,9 @@ public interface EstadoColetaRepositorio {
 
     Optional<PosicaoColeta> carregar(ChaveColeta chave);
 
+    /** Estado gravado da chave (vazio se ela não existe). Leitura à parte de {@link #carregar}, que não o traz. */
+    Optional<EstadoColeta> estadoAtual(ChaveColeta chave);
+
     /**
      * Registra as entradas e avança o cursor se a versão lida ainda for a atual e o NSU não
      * retroceder. Em conflito ou retrocesso, nada é gravado.

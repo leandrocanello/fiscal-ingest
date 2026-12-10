@@ -1047,3 +1047,6 @@
 - 2026-12-10 · E5-S02 falha vista: `JdbiAutenticadorIngestaoTest > tokenValidoDeAgenteAtivoDevolveAOrigem() FAILED` / `java.lang.UnsupportedOperationException at JdbiAutenticadorIngestaoTest.java:67` (8 de 10 falharam com o stub; `CredencialAgenteTest` idem)
 - 2026-12-10 13:30 · E5-S02: AutenticadorIngestao + CredencialAgente + V21 autenticar_agente (security definer, só ids) + JdbiAutenticadorIngestao; suíte verde, commit 7ef2303 (DA-82) · próximo: IngestaoControllerTest (app-api, Spring Boot)
 - 2026-12-10 13:30 · E5-S02: DESENVOLVER ok
+- 2026-12-10 · E5-S02 falha vista: `ReceberArquivoUseCaseTest > chaveDoBlobTemTenantDataESha256() FAILED` / `java.lang.UnsupportedOperationException at ReceberArquivoUseCaseTest.java:127` (9 de 9 falharam com o stub)
+- 2026-12-10 13:39 · E5-S02: ReceberArquivoUseCase + PedidoRecebimento + Sha256DivergenteException (blob antes do registro, chave UTC); passo do controller dividido (DA-83); suíte verde · próximo: IngestaoControllerTest (app-api, Spring Boot)
+- 2026-12-10 13:39 · E5-S02: DESENVOLVER ok

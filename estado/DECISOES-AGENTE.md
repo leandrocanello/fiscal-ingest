@@ -504,3 +504,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) `V21__autenticar_agente.sql` com papel próprio `fiscal_autenticador` (molde da V11) e `FalhaAutenticacaoException(codigo)` sem causa no domínio; (b) alterar a V20 já commitada e devolver vazio quando o banco falha.
 - **Escolha:** (a). Não se reescreve migração commitada; e "banco fora" não pode virar 401 (o controller vai mapear a exceção para 503).
 - **Como desfazer:** migration nova que derrube a função/papel; trocar a exceção por vazio no `JdbiAutenticadorIngestao`.
+
+### DA-83 · 2026-12-10 · E5-S02
+- **Contexto:** o passo do `IngestaoControllerTest` pressupõe um `ReceberArquivoUseCase` e um `PedidoRecebimento` que nenhum passo anterior criou (os testes `ReceberArquivoUseCaseTest.*` estão só nas "Invariantes tocadas"). A Verificação proíbe `byte[]` em tipo do pacote `push`.
+- **Opções:** (a) passo próprio antes do controller: caso de uso no pacote `usecase` com `receber(PedidoRecebimento, byte[])`, pedido só com metadado no `push`; `sha256` declarado conferido no caso de uso (`Sha256DivergenteException`, sem hashes na mensagem); data da chave em UTC (igual a `ChavesBlobPull`); sem consulta prévia ao existente; (b) tudo junto com o controller.
+- **Escolha:** (a). A consulta prévia sugerida na DA-75 exigiria nova operação na porta `Recebimentos` e no `JdbiRecebimentos`; o órfão de reenvio em outro dia já foi aceito como inofensivo na própria DA-75.
+- **Como desfazer:** acrescentar `Recebimentos.buscar(tenant, sha256)` e consultar antes de `gravar`; mover a checagem de hash para o controller.

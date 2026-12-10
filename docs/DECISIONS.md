@@ -305,6 +305,15 @@
 
 ---
 
+## ADR-033 — Mensageria futura: RabbitMQ (opcional) em vez de Kafka
+
+**Data:** 2026-12-10
+**Contexto:** O ADR-021 adiou Kafka e Redis. O perfil do sistema é de **fila de tarefas** (coletar um CNPJ, processar um recebimento, entregar um webhook), com ordem por CNPJ e retentativa; a releitura do histórico já existe no feed sequencial (Postgres) e no bruto (S3). O autor quer estudar mensageria.
+**Decisão:** Quando a mensageria entrar, será **RabbitMQ**, num módulo **opcional** `infra-messaging-rabbitmq` (relay da outbox para filas quorum, DLQ, retentativa com atraso, ordem por CNPJ com *single active consumer*), ligado por configuração. O Postgres continua a fonte da verdade (ADR-010): com o RabbitMQ fora do ar o sistema para de andar, mas não perde nada. Kafka fica descartado por ora.
+**Consequências:** Subetapa E5-S10. Desligado, o comportamento é o atual (outbox + `SKIP LOCKED`).
+
+---
+
 ## Pendências de decisão (a confirmar)
 
 - [x] **Credencial/certificado** → bytes do `.pfx` + senha, só em memória, entregues pelo `CofreDeCertificados`; nunca caminho de disco no domínio. Cache de `SSLContext` por certificado no adapter (LRU/TTL). *(2026-10-21)*

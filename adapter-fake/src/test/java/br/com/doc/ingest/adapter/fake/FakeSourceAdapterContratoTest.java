@@ -7,6 +7,7 @@ import br.com.doc.ingest.domain.adapter.SourceAdapter;
 import br.com.doc.ingest.domain.blob.BlobRef;
 import br.com.doc.ingest.domain.blob.BlobStore;
 import br.com.doc.ingest.domain.blob.Sha256;
+import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
@@ -57,7 +58,7 @@ class FakeSourceAdapterContratoTest extends SourceAdapterContrato {
             byte[] bytes = ("<doc>sintetico " + i + "</doc>").getBytes(StandardCharsets.UTF_8);
             BlobRef ref = blobs.gravar("fake/" + i + ".xml", bytes, Sha256.hex(bytes));
             docs.add(new Documento(UUID.randomUUID(), fonte, cnpj, "55", new Nsu(i), Instant.EPOCH,
-                    "procNFe", Optional.empty(), Optional.of(ref)));
+                    "procNFe", "procNFe_v4.00.xsd", StatusNsu.BAIXADO, Optional.empty(), Optional.of(ref)));
         }
         adapter.preCarregar(cnpj, docs);
     }

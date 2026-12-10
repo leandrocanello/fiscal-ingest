@@ -1,5 +1,6 @@
 package br.com.doc.ingest.infra.postgres;
 
+import br.com.doc.ingest.domain.blob.BlobRef;
 import br.com.doc.ingest.domain.ledger.EntradaLedger;
 import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.Ambiente;
@@ -14,6 +15,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,5 +80,70 @@ class JdbiNsuLedgerTest extends PostgresTestBase {
         ledger.registrar(FONTE, CNPJ, e(1, StatusNsu.BAIXADO));
 
         assertThat(ledger.listarEntradas(FONTE, CNPJ)).isEqualTo(List.of(e(1, StatusNsu.RESUMO)));
+    }
+
+    private static final String SHA = "a".repeat(64);
+
+    private record LinhaBlob(String blobRef, String sha256, String schema, String chave, Long tentativa) {
+    }
+
+    private LinhaBlob linha(long nsu) {
+        return jdbi.withHandle(h -> h.createQuery(
+                        "select blob_ref, sha256, schema_doc, chave_acesso, tentativa_id from ledger_nsu where nsu = :n")
+                .bind("n", nsu)
+                .map((rs, c) -> new LinhaBlob(rs.getString(1), rs.getString(2), rs.getString(3),
+                        rs.getString(4), (Long) rs.getObject(5)))
+                .one());
+    }
+
+    @Test
+    void gravaBlobShaESchema() {
+        var entrada = new EntradaLedger(new Nsu(1), StatusNsu.BAIXADO,
+                Optional.of(new BlobRef("raw/pull/x.xml", SHA)), Optional.of("procNFe_v4.00"));
+        ledger.registrar(FONTE, CNPJ, entrada);
+
+        assertThat(linha(1)).isEqualTo(new LinhaBlob("raw/pull/x.xml", SHA, "procNFe_v4.00", null, null));
+    }
+
+    @Test
+    void entradaSemBlobGravaNulos() {
+        ledger.registrar(FONTE, CNPJ, e(1, StatusNsu.GAP));
+
+        assertThat(linha(1)).isEqualTo(new LinhaBlob(null, null, null, null, null));
+    }
+
+    @Test
+    void reinserirMesmoNsuEhNoOp() {
+        ledger.registrar(FONTE, CNPJ, new EntradaLedger(new Nsu(1), StatusNsu.BAIXADO,
+                Optional.of(new BlobRef("a.xml", SHA)), Optional.of("s1")));
+        ledger.registrar(FONTE, CNPJ, new EntradaLedger(new Nsu(1), StatusNsu.RESUMO,
+                Optional.of(new BlobRef("b.xml", "b".repeat(64))), Optional.of("s2")));
+
+        assertThat(linha(1)).isEqualTo(new LinhaBlob("a.xml", SHA, "s1", null, null));
+    }
+
+    @Test
+    void idDoNsuDevolveALinha() {
+        ledger.registrar(FONTE, CNPJ, e(5, StatusNsu.BAIXADO));
+        var esperado = jdbi.withHandle(h -> h.createQuery("select id from ledger_nsu where nsu = 5")
+                .mapTo(Long.class).one());
+
+        assertThat(ledger.idDoNsu(chave(Ambiente.PRODUCAO), new Nsu(5))).hasValue(esperado);
+    }
+
+    @Test
+    void idDoNsuAusenteDevolveVazio() {
+        assertThat(ledger.idDoNsu(chave(Ambiente.PRODUCAO), new Nsu(9))).isEmpty();
+    }
+
+    @Test
+    void idDoNsuSeparaAmbiente() {
+        ledger.registrar(FONTE, CNPJ, e(5, StatusNsu.BAIXADO));
+
+        assertThat(ledger.idDoNsu(chave(Ambiente.HOMOLOGACAO), new Nsu(5))).isEmpty();
+    }
+
+    private static br.com.doc.ingest.domain.coleta.ChaveColeta chave(Ambiente a) {
+        return new br.com.doc.ingest.domain.coleta.ChaveColeta(FONTE, CNPJ, a);
     }
 }

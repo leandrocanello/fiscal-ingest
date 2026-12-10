@@ -1,12 +1,19 @@
 package br.com.doc.ingest.adapter.fake;
 
 import br.com.doc.ingest.domain.adapter.*;
+import br.com.doc.ingest.domain.blob.BlobRef;
+import br.com.doc.ingest.domain.blob.BlobStore;
+import br.com.doc.ingest.domain.blob.Sha256;
+import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
 import br.com.doc.ingest.domain.model.Nsu;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -31,8 +38,55 @@ public class FakeSourceAdapter implements SourceAdapter {
 
     private final Map<Cnpj, Desfecho> desfechosProgramados = new ConcurrentHashMap<>();
 
+    private final BlobStore blobStore;
+    private final int tamanhoPagina;
+    private final Map<Cnpj, List<Cursor>> cursoresPorCnpj = new ConcurrentHashMap<>();
+    private final Map<Cnpj, Long> maiorServido = new ConcurrentHashMap<>();
+    private volatile boolean estrito;
+
     public FakeSourceAdapter(FonteId fonteId) {
+        this(fonteId, null, Integer.MAX_VALUE);
+    }
+
+    /** @param blobStore opcional (null = sem bruto); @param tamanhoPagina maximo de documentos por lote */
+    public FakeSourceAdapter(FonteId fonteId, BlobStore blobStore, int tamanhoPagina) {
+        if (tamanhoPagina < 1) {
+            throw new IllegalArgumentException("tamanhoPagina deve ser >= 1");
+        }
         this.fonteId = fonteId;
+        this.blobStore = blobStore;
+        this.tamanhoPagina = tamanhoPagina;
+    }
+
+    /** Modo estrito: cursor menor que o maior ja servido para o CNPJ devolve LimiteAtingido(1h) (simula o 656). */
+    public void modoEstrito(boolean ligado) {
+        this.estrito = ligado;
+    }
+
+    /** Cursores recebidos por buscarLote para o CNPJ, na ordem das chamadas. */
+    public List<Cursor> cursoresRecebidos(Cnpj cnpj) {
+        return List.copyOf(cursoresPorCnpj.getOrDefault(cnpj, List.of()));
+    }
+
+    /**
+     * Grava o XML sintetico no blob store (grave primeiro) e pre-carrega o documento com o schema bruto.
+     * Status do NSU: schema com "res" no inicio = RESUMO; com "Evento" = EVENTO; o resto = BAIXADO.
+     */
+    public void preCarregarXml(Cnpj cnpj, Nsu nsu, String schema, byte[] xml) {
+        if (blobStore == null) {
+            throw new IllegalStateException("preCarregarXml exige BlobStore");
+        }
+        String sha = Sha256.hex(xml);
+        BlobRef ref = blobStore.gravar("fake/" + cnpj.valor() + "/" + nsu.valor() + "-" + sha + ".xml", xml, sha);
+        StatusNsu status = schema.startsWith("res") && !schema.contains("Evento") ? StatusNsu.RESUMO
+                : schema.contains("Evento") ? StatusNsu.EVENTO : StatusNsu.BAIXADO;
+        Documento doc = new Documento(UUID.randomUUID(), fonteId, cnpj, "55", nsu, Instant.EPOCH,
+                schema, schema, status, Optional.empty(), Optional.of(ref));
+        documentosPorCnpj.compute(cnpj, (k, atual) -> {
+            List<Documento> lista = atual == null ? new ArrayList<>() : new ArrayList<>(atual);
+            lista.add(doc);
+            return lista;
+        });
     }
 
     /**
@@ -73,24 +127,35 @@ public class FakeSourceAdapter implements SourceAdapter {
     @Override
     public BuscarLoteResultado buscarLote(ContextoConsulta contexto, Cursor cursor) {
         long entrada = nsuDoCursor(cursor);
+        cursoresPorCnpj.computeIfAbsent(contexto.cnpj(), k -> new CopyOnWriteArrayList<>()).add(cursor);
+        if (estrito && entrada < maiorServido.getOrDefault(contexto.cnpj(), 0L)) {
+            return new BuscarLoteResultado(List.of(), cursor, new Nsu(entrada), false,
+                    new Desfecho.LimiteAtingido(Duration.ofHours(1)));
+        }
         Desfecho programado = desfechosProgramados.get(contexto.cnpj());
         if (programado != null) {
             return new BuscarLoteResultado(List.of(), cursor, new Nsu(entrada), false, programado);
         }
         List<Documento> novos = documentosPorCnpj.getOrDefault(contexto.cnpj(), List.of()).stream()
                 .filter(d -> d.nsu().valor() > entrada)
+                .sorted(Comparator.comparing(Documento::nsu))
                 .toList();
+        boolean temMais = novos.size() > tamanhoPagina;
+        if (temMais) {
+            novos = novos.subList(0, tamanhoPagina);
+        }
 
         if (novos.isEmpty()) {
             return new BuscarLoteResultado(List.of(), cursor, new Nsu(entrada), false, new Desfecho.Vazio());
         }
 
         Nsu ultNsu = novos.stream().map(Documento::nsu).max(Comparator.naturalOrder()).orElseThrow();
+        maiorServido.merge(contexto.cnpj(), ultNsu.valor(), Math::max);
         return new BuscarLoteResultado(
                 novos,
                 new Cursor(Long.toString(ultNsu.valor())),
                 ultNsu,
-                false,
+                temMais,
                 new Desfecho.Ok()
         );
     }

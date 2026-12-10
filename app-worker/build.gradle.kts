@@ -4,11 +4,15 @@
 
 dependencies {
     implementation(project(":domain"))
+    // Payload JSON de docs.coletados (DA-65): só aqui, o domínio fica sem Jackson.
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
 
     testImplementation(project(":adapter-fake"))
     // Integração de ponta a ponta (E3-S07): parser real, Postgres real (Testcontainers) e as bases de teste.
     testImplementation(project(":adapter-nfe-nacional"))
     testImplementation(project(":infra-postgres"))
     testImplementation(testFixtures(project(":infra-postgres")))
+    testImplementation(project(":infra-blob-s3"))
+    testImplementation(testFixtures(project(":infra-blob-s3")))
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 }

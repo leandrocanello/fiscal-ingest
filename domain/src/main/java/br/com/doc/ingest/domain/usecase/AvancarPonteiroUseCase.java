@@ -5,7 +5,6 @@ import br.com.doc.ingest.domain.adapter.Cursor;
 import br.com.doc.ingest.domain.adapter.Desfecho;
 import br.com.doc.ingest.domain.ledger.EntradaLedger;
 import br.com.doc.ingest.domain.ledger.NsuLedger;
-import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
@@ -69,18 +68,8 @@ public class AvancarPonteiroUseCase {
 
     private void registrarDocumentos(FonteId fonte, Cnpj cnpj, BuscarLoteResultado resultado) {
         for (Documento doc : resultado.documentos()) {
-            StatusNsu status = mapearStatus(doc.tipoConteudo());
-            EntradaLedger entrada = new EntradaLedger(doc.nsu(), status);
+            EntradaLedger entrada = new EntradaLedger(doc.nsu(), doc.statusNsu());
             ledger.registrar(fonte, cnpj, entrada);
         }
-    }
-
-    private StatusNsu mapearStatus(String tipoConteudo) {
-        return switch (tipoConteudo) {
-            case "RESUMO" -> StatusNsu.RESUMO;
-            case "COMPLETO" -> StatusNsu.BAIXADO;
-            case "EVENTO" -> StatusNsu.EVENTO;
-            default -> StatusNsu.DESCARTADO;
-        };
     }
 }

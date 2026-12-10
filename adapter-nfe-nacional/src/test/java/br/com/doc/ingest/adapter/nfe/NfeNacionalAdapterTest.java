@@ -25,6 +25,7 @@ import br.com.doc.ingest.domain.adapter.Desfecho;
 import br.com.doc.ingest.domain.blob.BlobRef;
 import br.com.doc.ingest.domain.blob.BlobStore;
 import br.com.doc.ingest.domain.blob.Sha256;
+import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
@@ -242,6 +243,24 @@ class NfeNacionalAdapterTest {
             assertThat(espiao.conteudosGravados.get(i + 1)).isEqualTo(descompactado);
             assertThat(devolvido.sha256()).isEqualTo(Sha256.hex(descompactado));
         }
+    }
+
+    @Test
+    @DisplayName("documento traz o schema bruto e o status do NSU conforme o tipo; o blob segue gravado")
+    void documentoTrazSchemaBrutoEStatusDoTipo() {
+        responder(resposta("138", 4, 4,
+                docZip(1, "resNFe_v1.01.xsd", XML_RES)
+                        + docZip(2, "procNFe_v4.00.xsd", XML_PROC)
+                        + docZip(3, "procEventoNFe_v1.00.xsd", XML_EVT)
+                        + docZip(4, "xyzNFe_v9.99.xsd", "<xyzNFe xmlns=\"" + NFE_NS + "\"/>")));
+
+        List<Documento> docs = adapter.buscarLote(new ContextoConsulta(FONTE, CNPJ), Cursor.inicial()).documentos();
+
+        assertThat(docs).extracting(Documento::schema).containsExactly(
+                "resNFe_v1.01.xsd", "procNFe_v4.00.xsd", "procEventoNFe_v1.00.xsd", "xyzNFe_v9.99.xsd");
+        assertThat(docs).extracting(Documento::statusNsu).containsExactly(
+                StatusNsu.RESUMO, StatusNsu.BAIXADO, StatusNsu.EVENTO, StatusNsu.DESCARTADO);
+        assertThat(docs).allSatisfy(d -> assertThat(blobs.ler(d.blobRef().orElseThrow())).isPresent());
     }
 
     @Test

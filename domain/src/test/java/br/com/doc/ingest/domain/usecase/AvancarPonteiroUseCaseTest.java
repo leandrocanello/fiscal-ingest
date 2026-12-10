@@ -297,6 +297,24 @@ class AvancarPonteiroUseCaseTest {
         }
 
         @Test
+        @DisplayName("o status do NSU vem do documento, não do tipoConteudo")
+        void statusVemDoDocumento() {
+            NsuLedgerFake ledger = new NsuLedgerFake();
+            AvancarPonteiroUseCase useCase = new AvancarPonteiroUseCase(ledger);
+            List<Documento> docs = List.of(
+                    docComStatus(1, "RES_NFE", StatusNsu.RESUMO),
+                    docComStatus(2, "PROC_NFE", StatusNsu.BAIXADO),
+                    docComStatus(3, "PROC_EVENTO_NFE", StatusNsu.EVENTO),
+                    docComStatus(4, "DESCONHECIDO", StatusNsu.DESCARTADO));
+
+            useCase.executar(fonte, cnpj, Cursor.inicial(), new Nsu(0),
+                    new BuscarLoteResultado(docs, new Cursor("4"), new Nsu(4), false, new Desfecho.Ok()));
+
+            assertThat(ledger.registrados).extracting(EntradaLedger::status)
+                    .containsExactly(StatusNsu.RESUMO, StatusNsu.BAIXADO, StatusNsu.EVENTO, StatusNsu.DESCARTADO);
+        }
+
+        @Test
         @DisplayName("NÃO deve registrar nada no ledger quando LimiteAtingido")
         void naoDeveRegistrarEmLimiteAtingido() {
             NsuLedgerFake ledger = new NsuLedgerFake();
@@ -335,9 +353,25 @@ class AvancarPonteiroUseCaseTest {
                 new Nsu(nsu),
                 Instant.now(),
                 tipoConteudo,
+                tipoConteudo,
+                statusDaTabelaAntiga(tipoConteudo),
                 Optional.empty(),
                 Optional.empty()
         );
+    }
+
+    private static StatusNsu statusDaTabelaAntiga(String tipo) {
+        return switch (tipo) {
+            case "RESUMO" -> StatusNsu.RESUMO;
+            case "COMPLETO" -> StatusNsu.BAIXADO;
+            case "EVENTO" -> StatusNsu.EVENTO;
+            default -> StatusNsu.DESCARTADO;
+        };
+    }
+
+    private static Documento docComStatus(long nsu, String tipo, StatusNsu status) {
+        return new Documento(java.util.UUID.randomUUID(), null, null, null, new Nsu(nsu), Instant.now(),
+                tipo, tipo + "_v1.01", status, Optional.empty(), Optional.empty());
     }
 
     /** Implementação fake do NsuLedger para testes do core. */

@@ -1041,3 +1041,6 @@
 - 2026-12-10 · E5-S02 falha vista: `RecebimentoEsquemaTest > aceitaRecebimentoDeAgenteComResultado() FAILED` / `PSQLException: ERROR: relation "agente" does not exist` (13 testes falharam)
 - 2026-12-10 13:40 · E5-S02: passo 3 dividido; V20 (agente, recebimento imutável, recebimento_resultado append-only, RLS, grants) + RecebimentoEsquemaTest/RecebimentoRlsTest, suíte verde, commit 7b45720 (DA-81) · próximo: JdbiRecebimentosTest + porta Recebimentos
 - 2026-12-10 13:11 · E5-S02: DESENVOLVER ok
+- 2026-12-10 · E5-S02 falha vista: `JdbiRecebimentosTest > registraRecebimentoEMensagemNaMesmaTransacao() FAILED` / `java.lang.UnsupportedOperationException at JdbiRecebimentosTest.java:80` (4 testes falharam com o stub)
+- 2026-12-10 14:10 · E5-S02: porta Recebimentos (domínio/push) + JdbiRecebimentos (recebimento + outbox push.recebidos na mesma TX, reenvio idempotente, 8 threads → 1 linha/1 mensagem, falha sem causa); suíte verde · próximo: JdbiAutenticadorIngestaoTest + CredencialAgente
+- 2026-12-10 13:20 · E5-S02: DESENVOLVER ok

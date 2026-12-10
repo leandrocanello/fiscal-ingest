@@ -498,3 +498,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** status (a) `PENDENTE|ATIVO|REVOGADO` × (b) só `ATIVO|REVOGADO`; motivo (a) código `^[A-Z][A-Z0-9_]{0,63}$` × (b) texto livre; `agente` (a) só `SELECT` para `fiscal_app` × (b) `INSERT/UPDATE` já agora.
 - **Escolha:** (a) nos três. `PENDENTE` serve à ativação da Fase 7; motivo codificado impede eco de conteúdo (inv. 13); provisão de agente por SQL até a Fase 7. `recebimento_resultado` não aceita `RECEBIDO` (sem linha = recebido). Limites de tamanho em `nome_original` (255) e `caminho_origem` (1024). Passo dividido em dois no plano (esquema/RLS feito; `JdbiRecebimentosTest` a seguir).
 - **Como desfazer:** migration nova trocando os checks/grants (ou editar a V20 antes do primeiro deploy real).
+
+### DA-82 · 2026-12-10 · E5-S02
+- **Contexto:** passo do `JdbiAutenticadorIngestao`: onde pôr a função `autenticar_agente` e como sinalizar banco fora.
+- **Opções:** (a) `V21__autenticar_agente.sql` com papel próprio `fiscal_autenticador` (molde da V11) e `FalhaAutenticacaoException(codigo)` sem causa no domínio; (b) alterar a V20 já commitada e devolver vazio quando o banco falha.
+- **Escolha:** (a). Não se reescreve migração commitada; e "banco fora" não pode virar 401 (o controller vai mapear a exceção para 503).
+- **Como desfazer:** migration nova que derrube a função/papel; trocar a exceção por vazio no `JdbiAutenticadorIngestao`.

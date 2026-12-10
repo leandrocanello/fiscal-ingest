@@ -992,3 +992,5 @@
 - 2026-12-09 14:43 · E4-S03: JdbiConsentimentos + porta Consentimentos (falha vista: UnsupportedOperationException em 7 testes; depois suíte inteira verde) · próximo: ColetaConsentidaTest / V15
 - 2026-12-09 14:43 · E4-S03: DESENVOLVER ok
 - 2026-12-10 08:00 · E3-S08: mergeado por você ✔
+- 2026-12-10 08:50 · E4-S03: ColetaConsentidaTest falhou (função inexistente; depois 42501 por falta de grant em consentimento.id e RLS de tenant) → V15 com coleta_consentida (security definer, fiscal_roteador, políticas de leitura em empresa/tenant/consentimento), porta ConsentimentoColeta + JdbiConsentimentoColeta; suíte verde · próximo: TransicaoColetaEsquemaTest/JdbiTransicoesColetaTest (estado_coleta_transicao)
+- 2026-12-10 08:20 · E4-S03: DESENVOLVER ok

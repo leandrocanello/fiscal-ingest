@@ -1058,3 +1058,4 @@
 - 2026-12-10 13:46 · E5-S02: DESENVOLVER ok
 - 2026-12-10 17:50 · E4-S03: mergeado por você ✔
 - 2026-12-10 17:50 · E4-S06: mergeado por você ✔
+- 2026-12-10 20:40 · E5-S10 criada a pedido do autor: RabbitMQ opcional (estudo + escala futura), no lugar do Kafka (ADR-033)

@@ -70,6 +70,7 @@
 - [ ] E5-S07 | AUTO+    | deps: E5-S06 | webhooks: HMAC, retentativa, reenvio, log de entregas
 - [ ] E5-S08 | AUTO     | deps: E5-S07 | sandbox de integrador
 - [ ] E5-S09 | AUTO+    | deps: E5-S02,E3-S12 | API do agente: ativação por código de uso único + credencial revogável + GET chaves de saída pendentes da empresa (para a busca dirigida no ERP)
+- [ ] E5-S10 | AUTO     | deps: E5-S08 | módulo OPCIONAL infra-messaging-rabbitmq (ADR-033): relay outbox → RabbitMQ (quorum queues, DLQ, retentativa com atraso, ordem por CNPJ com single active consumer), Testcontainers, ligado por configuração; Postgres segue fonte da verdade (ADR-010); desligado = comportamento atual
 
 ## Etapa 6 — NFS-e nacional (ADN) — escopo de 08/12 (ADR-032)
 - [ ] E6-S01 | HUMANO   | deps: -      | autor entrega a pesquisa da distribuição do ADN (links oficiais: endpoints, autenticação, NSU, schemas, limites); o Claude registra em docs/FONTES-OFICIAIS.md

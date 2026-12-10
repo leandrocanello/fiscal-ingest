@@ -5,7 +5,6 @@ import br.com.doc.ingest.domain.push.PedidoRecebimento;
 import br.com.doc.ingest.domain.push.RecebimentoRegistrado;
 import br.com.doc.ingest.domain.usecase.ReceberArquivoUseCase;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,15 +27,13 @@ import java.nio.charset.StandardCharsets;
 public class IngestaoController {
 
     static final String CAMINHO = "/v1/ingestao/arquivos";
-    static final long LIMITE_PADRAO = 50L * 1024 * 1024;
 
     private final ReceberArquivoUseCase receber;
     private final long limiteBytes;
 
-    public IngestaoController(ReceberArquivoUseCase receber,
-                              @Value("${ingestao.limite-bytes:" + LIMITE_PADRAO + "}") long limiteBytes) {
+    public IngestaoController(ReceberArquivoUseCase receber, PropriedadesIngestao propriedades) {
         this.receber = receber;
-        this.limiteBytes = limiteBytes;
+        this.limiteBytes = propriedades.limiteBytes();
     }
 
     @PostMapping(path = CAMINHO,
@@ -48,7 +45,13 @@ public class IngestaoController {
             @RequestHeader(name = "X-Caminho-Origem", required = false) String caminhoOrigem,
             @RequestHeader(name = "X-Conteudo-Sha256", required = false) String sha256Declarado,
             HttpServletRequest request) throws IOException {
+        if (request.getContentLengthLong() > limiteBytes) {
+            throw new CorpoAcimaDoLimiteException();
+        }
         byte[] corpo = lerComTeto(request.getInputStream());
+        if (corpo.length == 0) {
+            throw new CorpoVazioException();
+        }
         PedidoRecebimento pedido = new PedidoRecebimento(origem, decodificar(nomeOriginal),
                 decodificar(caminhoOrigem), sha256Declarado);
         RecebimentoRegistrado r = receber.receber(pedido, corpo);
@@ -59,7 +62,7 @@ public class IngestaoController {
 
     /** Lê no máximo {@code limite + 1} bytes: nunca carrega em memória um corpo maior que o limite. */
     private byte[] lerComTeto(InputStream entrada) throws IOException {
-        byte[] corpo = entrada.readNBytes((int) Math.min(Integer.MAX_VALUE - 8, limiteBytes + 1));
+        byte[] corpo = entrada.readNBytes((int) (limiteBytes + 1));
         if (corpo.length > limiteBytes) {
             throw new CorpoAcimaDoLimiteException();
         }

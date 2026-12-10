@@ -7,10 +7,12 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -18,14 +20,16 @@ import java.util.Optional;
  * Autentica as requisições de {@code /v1/ingestao/**} pelo token {@code Bearer} do agente (DA-70), sem
  * Spring Security. A origem autenticada vai para o atributo {@link #ATRIBUTO_ORIGEM}; o token é copiado para
  * um {@code char[]} zerado depois do uso e nunca é registrado (inv. 13).
- *
- * <p>A resposta 401 problem+json com {@code WWW-Authenticate} é do próximo passo da E5-S02.
+ * Sem credencial válida, responde 401 problem+json (RFC 9457) com {@code WWW-Authenticate: Bearer} e um
+ * corpo fixo, que não ecoa nada da requisição.
  */
 @Component
 public class AutenticacaoIngestaoFilter extends OncePerRequestFilter {
 
     public static final String ATRIBUTO_ORIGEM = "br.com.doc.ingest.api.ingestao.origem";
     private static final String PREFIXO_BEARER = "Bearer ";
+    static final String CORPO_401 = "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,"
+            + "\"detail\":\"Credencial ausente ou inválida.\"}";
 
     private final AutenticadorIngestao autenticador;
 
@@ -43,11 +47,19 @@ public class AutenticacaoIngestaoFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Optional<OrigemAutenticada> origem = autenticar(request.getHeader(HttpHeaders.AUTHORIZATION));
         if (origem.isEmpty()) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            naoAutorizado(response);
             return;
         }
         request.setAttribute(ATRIBUTO_ORIGEM, origem.get());
         chain.doFilter(request, response);
+    }
+
+    private static void naoAutorizado(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write(CORPO_401);
     }
 
     private Optional<OrigemAutenticada> autenticar(String cabecalho) {

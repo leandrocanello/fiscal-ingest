@@ -1014,3 +1014,6 @@
 - 2026-12-10 · E4-S06 passo 2 — falha vista: `CertificadoEsquemaTest` 7/7 falhando com `PSQLException: ERROR: relation "certificado" does not exist`; depois 7/7 verdes e suíte inteira verde
 - 2026-12-10 · E4-S06: V14 tabela certificado + CertificadoEsquemaTest (RLS já na V14, DA-80) · próximo: trigger append-only e grants (CertificadoRlsTest/CertificadoAppendOnlyTest)
 - 2026-12-10 09:38 · E4-S06: DESENVOLVER ok
+- 2026-12-10 · E4-S06 passo 3 — falha vista: `CertificadoRlsTest` 4 falhas `PSQLException: ERROR: permission denied for table certificado`; `CertificadoAppendOnlyTest.papelAppLeEInsere` "Expecting value to be true but was false"; `updateEDeleteRecusadosAteParaODono` "Expecting code to raise a throwable". Depois verdes e suíte inteira verde. Obs. p/ verificação: no Postgres, sem `with check` a política usa o `using` no insert — a mutação "tirar o with check" não derruba teste; `force` coberto por `rlsHabilitadaEForcadaAteParaODono` (pg_class).
+- 2026-12-10 · E4-S06: trigger append-only + grant select/insert ao fiscal_app na V14 (CertificadoRlsTest, CertificadoAppendOnlyTest) · próximo: V15 certificados_vencendo_ate (CertificadosVencendoEntreTenantsTest)
+- 2026-12-10 09:46 · E4-S06: DESENVOLVER ok

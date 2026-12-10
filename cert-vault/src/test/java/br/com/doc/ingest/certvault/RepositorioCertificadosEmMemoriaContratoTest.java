@@ -4,7 +4,7 @@ import br.com.doc.ingest.domain.cofre.RepositorioCertificados;
 import org.junit.jupiter.api.DisplayName;
 
 @DisplayName("RepositorioCertificadosEmMemoria cumpre o contrato de RepositorioCertificados")
-class RepositorioCertificadosEmMemoriaContratoTest extends RepositorioCertificadosContratoTest {
+class RepositorioCertificadosEmMemoriaContratoTest extends RepositorioCertificadosContrato {
 
     @Override
     protected RepositorioCertificados novoRepositorio() {

@@ -14,5 +14,8 @@ dependencies {
     testImplementation(testFixtures(project(":infra-postgres")))
     testImplementation(project(":infra-blob-s3"))
     testImplementation(testFixtures(project(":infra-blob-s3")))
+    // Cofre persistente de ponta a ponta (E4-S06): CofreLocal real + JdbiRepositorioCertificados.
+    testImplementation(project(":cert-vault"))
+    testImplementation(testFixtures(project(":cert-vault")))
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 }

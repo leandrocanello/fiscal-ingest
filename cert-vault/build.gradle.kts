@@ -12,6 +12,10 @@ dependencies {
     testFixturesApi(project(":domain"))
     // BouncyCastle só para gerar certificados e .pfx sintéticos; fica fora do código de produção
     testFixturesImplementation("org.bouncycastle:bcpkix-jdk18on:1.79")
+    // suíte de contrato RepositorioCertificadosContrato, reusada pelo infra-postgres (E4-S06)
+    testFixturesImplementation(testFixtures(project(":domain")))
+    testFixturesImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testFixturesImplementation("org.assertj:assertj-core:3.26.0")
 
     testImplementation(testFixtures(project(":domain")))
     testImplementation(project(":adapter-fake"))

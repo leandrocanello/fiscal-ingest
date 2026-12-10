@@ -1000,3 +1000,5 @@
 - 2026-12-10 08:34 · E4-S03: DESENVOLVER ok
 - 2026-12-10 08:50 · E4-S03: ReavaliarColetaUseCase (teste falhou por símbolo ausente: cannot find symbol ReavaliarColetaUseCase/estadoAtual; depois verde, suíte inteira verde) · próximo: TransicoesColetaPropriedadesTest
 - 2026-12-10 09:00 · E4-S03: DESENVOLVER ok
+- 2026-12-10 09:06 · E4-S03: TransicoesColetaPropriedadesTest (4 propriedades) passou de primeira; mutação (reavaliar sempre no-op) fez semConsentimentoVigenteNuncaFicaAtivo falhar; suíte verde · próximo: verificação/revisão
+- 2026-12-10 09:06 · E4-S03: DESENVOLVER ok

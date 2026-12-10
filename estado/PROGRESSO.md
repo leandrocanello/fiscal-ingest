@@ -991,3 +991,4 @@
 - 2026-12-09 14:35 · E4-S03: DESENVOLVER ok
 - 2026-12-09 14:43 · E4-S03: JdbiConsentimentos + porta Consentimentos (falha vista: UnsupportedOperationException em 7 testes; depois suíte inteira verde) · próximo: ColetaConsentidaTest / V15
 - 2026-12-09 14:43 · E4-S03: DESENVOLVER ok
+- 2026-12-10 08:00 · E3-S08: mergeado por você ✔

@@ -486,3 +486,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) desligar o modo estrito só nesse teste de caos; (b) mudar o fake para tolerar cursor igual ao último recebido.
 - **Escolha:** (a): não mexe no fake nem inventa regra da SEFAZ. Os testes de não-retrocesso continuam usando o modo estrito.
 - **Como desfazer:** remover `m.fake.modoEstrito(false)` em `CaosPontaAPontaTest` se a norma confirmar que reler é seguro e o fake passar a modelar isso.
+
+### DA-80 · 2026-12-10 · E4-S06
+- **Contexto:** o passo 2 do plano cria a V14 sem RLS (a RLS viria no passo 3), mas `TodaTabelaComTenantIdTemRlsTest` exige RLS forçada em toda tabela com `tenant_id`; sem ela, a suíte ficaria vermelha neste commit.
+- **Opções:** (a) pôr `enable`/`force` + política na V14 já no passo 2, deixando trigger e grants para o passo 3; (b) commit com a suíte vermelha.
+- **Escolha:** (a). A V14 ainda não saiu da branch, então editá-la no passo 3 é seguro. O `CertificadoRlsTest` do passo 3 vai passar de primeira na parte de RLS; a prova por mutação (já pedida na Verificação) substitui o "ver falhar".
+- **Como desfazer:** mover o bloco de RLS da V14 para o passo 3 (antes do merge).

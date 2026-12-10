@@ -1029,3 +1029,6 @@
 - 2026-12-10 · E4-S06 verificação — mutação: sem `force row level security` → `CertificadoRlsTest.rlsHabilitadaEForcadaAteParaODono` falha; sem `on conflict` → contrato do Postgres falha (`reenvioConcorrenteDevolveOMesmoId` e `reenvioDoMesmoFingerprintDevolveOMesmoId`); sem `with check` → nada falha, pois a política `for all` sem WITH CHECK aplica o USING ao INSERT (mutação equivalente; `insertComTenantDiferenteDoFixadoRecusado` segue cobrindo o efeito). Todos os arquivos restaurados. ArquiteturaInfra/Cofre, IsolamentoTenantPropriedades, `ls-files` de .pfx/.p12/.jks/.pem (vazio) e `./gradlew test` inteira verdes.
 - 2026-12-10 11:00 · E4-S06: VERIFICAR ok (sem alteração de código; árvore limpa) · próximo: revisão
 - 2026-12-10 10:13 · E4-S06: VERIFICAR ok
+- 2026-12-10 10:14 · E4-S06: REVISAR — APROVAR PARA PR (suíte inteira verde; parecer + E4-S06-pr.md) · próximo: abrir PR e o autor revisar
+- 2026-12-10 10:14 · E4-S06: REVISAR ok
+- 2026-12-10 10:14 · E4-S06: PR aberto para revisão

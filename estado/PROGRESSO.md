@@ -1002,3 +1002,5 @@
 - 2026-12-10 09:00 · E4-S03: DESENVOLVER ok
 - 2026-12-10 09:06 · E4-S03: TransicoesColetaPropriedadesTest (4 propriedades) passou de primeira; mutação (reavaliar sempre no-op) fez semConsentimentoVigenteNuncaFicaAtivo falhar; suíte verde · próximo: verificação/revisão
 - 2026-12-10 09:06 · E4-S03: DESENVOLVER ok
+- 2026-12-10 09:13 · E4-S03 verificação: caos, propriedades, RLS, ArchUnit e suíte inteira (--rerun, 7min) verdes; nenhum teste novo necessário · próximo: revisão
+- 2026-12-10 09:14 · E4-S03: VERIFICAR ok

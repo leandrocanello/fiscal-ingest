@@ -8,7 +8,7 @@ include(
     "cert-vault",
     "infra-blob-s3",
     "app-worker",
+    "ingest-push",
     // Módulos previstos (CLAUDE.md §19) — habilitar quando o diretório for criado:
-    // "ingest-push",
     // "app-api",
 )

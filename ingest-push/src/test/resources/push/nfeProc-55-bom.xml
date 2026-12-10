@@ -1,0 +1,2 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00"><NFe><infNFe Id="NFe00000000000000000000000000000000000000000000" versao="4.00"><ide><cUF>35</cUF><mod>55</mod><serie>1</serie><nNF>1</nNF></ide><emit><CNPJ>11222333000181</CNPJ><xNome>EMPRESA SINTETICA LTDA</xNome></emit></infNFe></NFe><protNFe versao="4.00"><infProt><cStat>100</cStat></infProt></protNFe></nfeProc>

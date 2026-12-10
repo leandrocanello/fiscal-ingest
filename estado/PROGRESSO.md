@@ -1059,3 +1059,4 @@
 - 2026-12-10 17:50 · E4-S03: mergeado por você ✔
 - 2026-12-10 17:50 · E4-S06: mergeado por você ✔
 - 2026-12-10 20:40 · E5-S10 criada a pedido do autor: RabbitMQ opcional (estudo + escala futura), no lugar do Kafka (ADR-033)
+- 2026-12-10 20:55 · E4-S07 (app-worker executável) e E4-S08 (docker-compose + CLI) criadas a pedido do autor, na frente das pendentes, para testar a coleta de entradas de verdade

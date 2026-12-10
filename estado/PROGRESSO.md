@@ -996,3 +996,5 @@
 - 2026-12-10 08:20 · E4-S03: DESENVOLVER ok
 - 2026-12-10 08:28 · E4-S03: transições auditadas (V16 estado_coleta_transicao, TransicoesColeta/JdbiTransicoesColeta); falha vista: compilação (ResultadoTransicao/JdbiTransicoesColeta inexistentes); suíte verde · próximo: CaosTransicaoConcorrenteTest
 - 2026-12-10 08:28 · E4-S03: DESENVOLVER ok
+- 2026-12-10 08:34 · E4-S03: CaosTransicaoConcorrenteTest passou de primeira; mutação (sem 'where estado = :de') falhou 30/62 (duas transições aplicadas); suíte verde · próximo: ReavaliarColetaUseCase
+- 2026-12-10 08:34 · E4-S03: DESENVOLVER ok

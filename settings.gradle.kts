@@ -9,6 +9,7 @@ include(
     "infra-blob-s3",
     "app-worker",
     "ingest-push",
-    // Módulos previstos (CLAUDE.md §19) — habilitar quando o diretório for criado:
-    // "app-api",
+    "app-api",
+    // Módulos previstos (CLAUDE.md §19) — habilitar quando o diretório for criado.
+    // api-contract/openapi.yaml não é módulo Gradle: o teste do app-api lê o arquivo pelo caminho.
 )

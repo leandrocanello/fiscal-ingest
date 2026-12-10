@@ -1,0 +1,16 @@
+# app-api (E5-S02). Limites da porta push: DA-73.
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      enabled: false
+
+server:
+  tomcat:
+    # Não engolir corpos grandes depois de recusar (413): fecha a conexão.
+    max-swallow-size: 2MB
+
+ingestao:
+  limite-bytes: 52428800 # 50 MiB

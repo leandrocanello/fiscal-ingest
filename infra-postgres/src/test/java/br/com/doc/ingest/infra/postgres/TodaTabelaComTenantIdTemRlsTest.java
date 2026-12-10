@@ -21,9 +21,11 @@ class TodaTabelaComTenantIdTemRlsTest extends PostgresTestBase {
     // - tenant: é a própria raiz; a RLS dela usa a coluna id (V5).
     // - estado_coleta, ledger_nsu, ledger_tentativa: a coleta é por (fonte, cnpj_consultado, ambiente), e um CNPJ
     //   que serve a dois tenants é coletado uma vez só (§8.1, DA-24). O tenant entra no catálogo.
+    // - estado_coleta_transicao: auditoria append-only das transições do estado_coleta, sem tenant pelo mesmo motivo
+    //   (E4-S03, D3 (a), decisão do autor em 2026-11-09).
     // - flyway_schema_history: controle das migrations, fora do negócio.
     private static final Set<String> TABELAS_SEM_TENANT =
-            Set.of("tenant", "estado_coleta", "ledger_nsu", "ledger_tentativa", "flyway_schema_history",
+            Set.of("tenant", "estado_coleta", "estado_coleta_transicao", "ledger_nsu", "ledger_tentativa", "flyway_schema_history",
                     "outbox", "outbox_consumo"); // fila técnica sem tenant (CLAUDE.md §8); payload só com metadados
 
     private static Jdbi admin;

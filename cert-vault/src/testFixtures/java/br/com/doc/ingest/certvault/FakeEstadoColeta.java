@@ -3,6 +3,7 @@ package br.com.doc.ingest.certvault;
 import br.com.doc.ingest.domain.adapter.Cursor;
 import br.com.doc.ingest.domain.coleta.ChaveColeta;
 import br.com.doc.ingest.domain.coleta.ConfirmacaoLote;
+import br.com.doc.ingest.domain.coleta.EstadoColeta;
 import br.com.doc.ingest.domain.coleta.EstadoColetaRepositorio;
 import br.com.doc.ingest.domain.coleta.PosicaoColeta;
 import br.com.doc.ingest.domain.coleta.ResultadoCas;
@@ -27,6 +28,7 @@ public final class FakeEstadoColeta implements EstadoColetaRepositorio {
         Nsu ultNsu = new Nsu(0);
         long versao;
         Long certificadoId;
+        EstadoColeta estado = EstadoColeta.ATIVO;
     }
 
     private final Map<ChaveColeta, Estado> estados = new LinkedHashMap<>();
@@ -51,6 +53,12 @@ public final class FakeEstadoColeta implements EstadoColetaRepositorio {
     public synchronized Optional<PosicaoColeta> carregar(ChaveColeta chave) {
         Estado e = estados.get(chave);
         return e == null ? Optional.empty() : Optional.of(new PosicaoColeta(chave, e.cursor, e.ultNsu, e.versao));
+    }
+
+    @Override
+    public synchronized Optional<EstadoColeta> estadoAtual(ChaveColeta chave) {
+        Estado e = estados.get(chave);
+        return e == null ? Optional.empty() : Optional.of(e.estado);
     }
 
     @Override

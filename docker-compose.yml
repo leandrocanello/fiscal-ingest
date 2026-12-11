@@ -96,13 +96,19 @@ services:
       dockerfile: app-cli/Dockerfile
     environment:
       FISCAL_POSTGRES_URL: jdbc:postgresql://postgres:5432/fiscal
-      FISCAL_POSTGRES_USUARIO: ${FISCAL_POSTGRES_USUARIO:?defina no .env}
-      FISCAL_POSTGRES_SENHA: ${FISCAL_POSTGRES_SENHA:?defina no .env}
+      FISCAL_POSTGRES_DONO_USUARIO: ${FISCAL_POSTGRES_DONO_USUARIO:?defina no .env}
+      FISCAL_POSTGRES_DONO_SENHA: ${FISCAL_POSTGRES_DONO_SENHA:?defina no .env}
+      FISCAL_S3_ENDPOINT: http://seaweedfs:8333
+      FISCAL_S3_BUCKET: ${FISCAL_S3_BUCKET:?defina no .env}
+      FISCAL_S3_ACCESS_KEY: ${FISCAL_S3_ACCESS_KEY:?defina no .env}
+      FISCAL_S3_SECRET_KEY: ${FISCAL_S3_SECRET_KEY:?defina no .env}
       FISCAL_COFRE_KEK_ID: ${FISCAL_COFRE_KEK_ID:?defina no .env}
       FISCAL_COFRE_KEK_BASE64: ${FISCAL_COFRE_KEK_BASE64:?defina no .env}
       FISCAL_CLI_PFX_SENHA: ${FISCAL_CLI_PFX_SENHA:-}
     depends_on:
       postgres:
+        condition: service_healthy
+      seaweedfs:
         condition: service_healthy
 
 volumes:

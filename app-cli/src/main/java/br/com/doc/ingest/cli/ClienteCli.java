@@ -18,8 +18,8 @@ public final class ClienteCli {
     }
 
     public static void main(String[] args) {
-        // Os comandos reais entram nos passos seguintes da E4-S08.
-        System.exit(new ClienteCli(Map.of(), System.out, System.err).executar(args));
+        System.exit(new ClienteCli(Composicao.comandos(System.getenv(), System.out, System.err), System.out,
+                System.err).executar(args));
     }
 
     public int executar(String... args) {

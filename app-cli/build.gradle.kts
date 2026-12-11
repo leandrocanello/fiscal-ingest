@@ -30,3 +30,8 @@ dependencies {
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
     testImplementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.2")
 }
+
+// DA-101: as ACs raiz ICP-Brasil vêm do diretório do adapter como RECURSO (sem depender do código do adapter).
+tasks.processResources {
+    from(rootProject.file("adapter-nfe-nacional/src/main/resources/icp-brasil")) { into("icp-brasil") }
+}

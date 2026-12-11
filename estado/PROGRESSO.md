@@ -1165,3 +1165,5 @@
 - 2026-12-11 19:13 · E3-S12: DESENVOLVER ok
 - 2026-12-11 19:35 · E3-S12: passo 2 — ChaveAcesso.serie()/numero(); falha vista: "ChaveAcessoTest.java:124: error: cannot find symbol"; suíte inteira verde · próximo: passo 3 (CatalogoEsquemaTest SO_CHAVE + ficha)
 - 2026-12-11 19:23 · E3-S12: DESENVOLVER ok
+- 2026-12-11 19:30 · E3-S12: passo 3 — testes CatalogoEsquemaTest.situacaoAceitaSoChave + JdbiCatalogoTest.registroSoChaveVoltaNaFicha (V25 já existia, DA-105); falha vista com a V25 retirada: "situacaoAceitaSoChave() FAILED" / "violates check constraint" / "FalhaCatalogoException at JdbiCatalogoTest.java:217"; suíte inteira verde · próximo: passo 4 (SituacaoNfe.doEvento → SO_CHAVE)
+- 2026-12-11 19:30 · E3-S12: DESENVOLVER ok

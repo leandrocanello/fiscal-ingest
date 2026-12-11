@@ -415,3 +415,8 @@ Resposta:
 - O que é: `ParserDfeNfe.cnpj` exige `\d{14}`; no evento, o emitente é lido da chave, que desde a E1-S07 aceita letras. Uma nota de emitente alfanumérico viraria `DocZipInvalidoException`.
 - Opções: (a) subetapa curta para trocar a checagem pelo construtor de `Cnpj` (que já valida o alfanumérico) com teste × (b) esperar o smoke.
 - Recomendação: (a), antes da produção. Fica fora da E3-S12 para não crescer.
+
+### [HUMANO] E3-S12 — 2026-12-11 — branch traz o conserto da main da E5-S04 (cherry-pick)
+- O que é preciso: a `main` segue quebrada (V14/V15 duplicadas + dublês sem `estadoAtual`). Para a suíte ficar verde, a `auto/E3-S12` recebeu o commit `ada18e3` = cherry-pick de `2d3bc93` (E5-S04) (DA-106).
+- Opções: (a) mesclar a E5-S04 primeiro (o patch idêntico some no merge da E3-S12) × (b) mesclar a E3-S12 primeiro (aí a E5-S04 mescla limpa também).
+- Recomendação: tanto faz entre E5-S04 e E3-S12; só a `auto/E4-S07` tem versão diferente dos dublês (`134c232`) → conflito trivial, resolver ficando com uma das duas.

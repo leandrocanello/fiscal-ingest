@@ -642,3 +642,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - Opções: antecipar a V25 para o passo 1 × deixar o teste vermelho até o passo 3.
 - Escolha: antecipar a V25 (mesmo conteúdo do plano); o passo 3 fica só com os testes novos.
 - Como desfazer: mover `V25__situacao_so_chave.sql` para o commit do passo 3.
+
+### DA-106 · 2026-12-11 · E3-S12
+- **Contexto:** a `main` está quebrada (V14/V15 duplicadas → Flyway recusa; dublês do `app-worker` sem `estadoAtual`). Com isso a suíte inteira fica vermelha e o script reverteu a 1ª tentativa do passo 1, embora o código da E3-S12 estivesse verde.
+- **Opções:** (a) cherry-pick do conserto já feito na `auto/E5-S04` (`2d3bc93`, DA-86) × (b) escrever outro conserto × (c) parar a E3-S12 até a `main` ser consertada.
+- **Escolha:** (a) — commit `ada18e3` (cherry-pick `-x`), mesmo patch da E5-S04: quando esta mesclar, o git vê mudança idêntica. Atenção: a `auto/E4-S07` traz um conserto **ligeiramente diferente** (`134c232`); a 2ª dessas branches a mesclar terá conflito trivial nos dublês.
+- **Como desfazer:** `git revert ada18e3` na branch, depois que a `main` já tiver o conserto.

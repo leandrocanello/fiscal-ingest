@@ -1139,3 +1139,5 @@
 - 2026-12-11 18:23 · E4-S08: DESENVOLVER ok
 - 2026-12-11 · E4-S08: PrepararBancoTest (falhou: classe PrepararBanco inexistente, erro de compilação) → PrepararBanco (migrations + login do worker via format %I/%L) verde, suíte inteira verde · próximo: PrepararBucketTest
 - 2026-12-11 18:24 · E4-S08: DESENVOLVER ok
+- 2026-12-11 18:25 · E4-S08: PrepararBucket (cria bucket S3 idempotente; falha só com tipo da exceção). Falha inicial: compilação, símbolo PrepararBucket inexistente · próximo: CadastroTenantEmpresaCliTest
+- 2026-12-11 18:26 · E4-S08: DESENVOLVER ok

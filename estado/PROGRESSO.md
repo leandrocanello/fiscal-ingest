@@ -1110,3 +1110,5 @@
 - 2026-12-11 13:13 · E4-S07: DESENVOLVER ok
 - 2026-12-11 13:18 · E4-S07: passo 2 — PropriedadesWorkerTest/SemUrlDeSefazNoWorkerTest/ArquiteturaWorkerTest ampliado; falha vista: 'PropriedadesWorkerTest.java:25: error: cannot find symbol' (PropriedadesWorker/PropriedadesNfe inexistentes); app-worker vira Spring Boot (AplicacaoWorker, PropriedadesNfe + PropriedadesWorker, application.yml só com FISCAL_NFE_*), suíte inteira verde, commit feat · próximo: CertificadoDaColetaTest (V24 + JdbiCertificadoDaColeta, DA-90)
 - 2026-12-11 13:18 · E4-S07: DESENVOLVER ok
+- 2026-12-11 13:27 · E4-S07: passo 3 — CertificadoDaColetaTest; falha vista: 'CertificadoDaColetaTest.java:65: error: cannot find symbol' / 'package JdbiCertificadoDaColeta does not exist'; V24__certificado_da_coleta.sql (security definer do fiscal_vigia_certificado, grant por coluna em estado_coleta) + JdbiCertificadoDaColeta, suíte inteira verde, commit feat · próximo: ColetaAutenticadaTest (app-worker, dublês)
+- 2026-12-11 13:28 · E4-S07: DESENVOLVER ok

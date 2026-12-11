@@ -1169,3 +1169,5 @@
 - 2026-12-11 19:30 · E3-S12: DESENVOLVER ok
 - 2026-12-11 19:42 · E3-S12: passo 4 — SituacaoNfe.doEvento → SO_CHAVE (teste antigo mudado primeiro + eventoQueNaoCancelaIndicaSoChave); falha vista: "expected: SO_CHAVE / but was: SO_RESUMO at ParserDfeNfeTest.java:174"; dublê do ProcessadorColetadoTest ajustado; suíte inteira verde · próximo: passo 5 (ProcessadorColetadoIntegracaoTest evento de saída → SO_CHAVE)
 - 2026-12-11 19:36 · E3-S12: DESENVOLVER ok
+- 2026-12-11 19:55 · E3-S12: passo 5 — ProcessadorColetadoIntegracaoTest (evento de saída → SO_CHAVE da emitente, cancelamento, sem quarentena); passou de primeira, falha vista com doEvento revertido p/ SO_RESUMO: "eventoDeSaidaSemXmlViraSoChaveDaEmitente() FAILED" / "AssertionFailedError at ProcessadorColetadoIntegracaoTest.java:288" / "eventoDeSaidaNaoAbreQuarentena() FAILED"; sem código de produção novo; suíte inteira verde · próximo: passo 6 (JdbiCatalogoTest xml push depois da chave de saída)
+- 2026-12-11 19:40 · E3-S12: DESENVOLVER ok

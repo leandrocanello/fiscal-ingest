@@ -1101,3 +1101,4 @@
 - 2026-12-11 10:05 · E5-S04: REVISAR — APROVAR PARA PR (inv. 11/5/6/8 com teste; atenção a renumeração V14/V15→V17/V18 e V22 após V23) · próximo: abrir PR
 - 2026-12-11 10:05 · E5-S04: REVISAR ok
 - 2026-12-11 10:05 · E5-S04: PR aberto para revisão
+- 2026-12-11 10:06 · E4-S07: revertido — chamada terminou com ERRO

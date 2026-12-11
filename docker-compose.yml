@@ -1,0 +1,110 @@
+# Plataforma local (E4-S08, ADR-008): Postgres + SeaweedFS + preparar (migrations, login do worker, bucket) + worker.
+# Segredo só por variável do .env (cópia de .env.example; nunca commitar). Sem URL do AN: a coleta em
+# homologação é ligada por FISCAL_NFE_HOMOLOGACAO_LIGADO; produção fica sempre desligada (inv. 13 e 14).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fiscal
+      POSTGRES_USER: ${FISCAL_POSTGRES_DONO_USUARIO:?defina no .env}
+      POSTGRES_PASSWORD: ${FISCAL_POSTGRES_DONO_SENHA:?defina no .env}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d fiscal"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.53
+    environment:
+      S3_ACCESS_KEY: ${FISCAL_S3_ACCESS_KEY:?defina no .env}
+      S3_SECRET_KEY: ${FISCAL_S3_SECRET_KEY:?defina no .env}
+    # s3.json gerado aqui a partir das variáveis (DA-100); nada de credencial no repositório.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '{"identities":[{"name":"fiscal","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY" > /tmp/s3.json
+        exec /usr/bin/weed server -s3 -s3.config=/tmp/s3.json -dir=/data
+    volumes:
+      - dados-seaweedfs:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9333/cluster/status || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  preparar:
+    build:
+      context: .
+      dockerfile: app-cli/Dockerfile
+    command: ["preparar"]
+    restart: "no"
+    environment:
+      FISCAL_POSTGRES_URL: jdbc:postgresql://postgres:5432/fiscal
+      FISCAL_POSTGRES_DONO_USUARIO: ${FISCAL_POSTGRES_DONO_USUARIO:?defina no .env}
+      FISCAL_POSTGRES_DONO_SENHA: ${FISCAL_POSTGRES_DONO_SENHA:?defina no .env}
+      FISCAL_POSTGRES_USUARIO: ${FISCAL_POSTGRES_USUARIO:?defina no .env}
+      FISCAL_POSTGRES_SENHA: ${FISCAL_POSTGRES_SENHA:?defina no .env}
+      FISCAL_S3_ENDPOINT: http://seaweedfs:8333
+      FISCAL_S3_BUCKET: ${FISCAL_S3_BUCKET:?defina no .env}
+      FISCAL_S3_ACCESS_KEY: ${FISCAL_S3_ACCESS_KEY:?defina no .env}
+      FISCAL_S3_SECRET_KEY: ${FISCAL_S3_SECRET_KEY:?defina no .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: app-worker/Dockerfile
+    environment:
+      FISCAL_POSTGRES_URL: jdbc:postgresql://postgres:5432/fiscal
+      FISCAL_POSTGRES_USUARIO: ${FISCAL_POSTGRES_USUARIO:?defina no .env}
+      FISCAL_POSTGRES_SENHA: ${FISCAL_POSTGRES_SENHA:?defina no .env}
+      FISCAL_S3_ENDPOINT: http://seaweedfs:8333
+      FISCAL_S3_BUCKET: ${FISCAL_S3_BUCKET:?defina no .env}
+      FISCAL_S3_ACCESS_KEY: ${FISCAL_S3_ACCESS_KEY:?defina no .env}
+      FISCAL_S3_SECRET_KEY: ${FISCAL_S3_SECRET_KEY:?defina no .env}
+      FISCAL_COFRE_KEK_ID: ${FISCAL_COFRE_KEK_ID:?defina no .env}
+      FISCAL_COFRE_KEK_BASE64: ${FISCAL_COFRE_KEK_BASE64:?defina no .env}
+      FISCAL_NFE_HOMOLOGACAO_LIGADO: ${FISCAL_NFE_HOMOLOGACAO_LIGADO:-false}
+      FISCAL_NFE_HOMOLOGACAO_DISTRIBUICAO_URL: ${FISCAL_NFE_HOMOLOGACAO_DISTRIBUICAO_URL:-}
+      FISCAL_NFE_PRODUCAO_LIGADO: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    depends_on:
+      preparar:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+
+  # Uso: docker compose run --rm cli <subcomando> ... (não sobe com o `up`).
+  cli:
+    profiles: ["cli"]
+    build:
+      context: .
+      dockerfile: app-cli/Dockerfile
+    environment:
+      FISCAL_POSTGRES_URL: jdbc:postgresql://postgres:5432/fiscal
+      FISCAL_POSTGRES_USUARIO: ${FISCAL_POSTGRES_USUARIO:?defina no .env}
+      FISCAL_POSTGRES_SENHA: ${FISCAL_POSTGRES_SENHA:?defina no .env}
+      FISCAL_COFRE_KEK_ID: ${FISCAL_COFRE_KEK_ID:?defina no .env}
+      FISCAL_COFRE_KEK_BASE64: ${FISCAL_COFRE_KEK_BASE64:?defina no .env}
+      FISCAL_CLI_PFX_SENHA: ${FISCAL_CLI_PFX_SENHA:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  dados-postgres:
+  dados-seaweedfs:

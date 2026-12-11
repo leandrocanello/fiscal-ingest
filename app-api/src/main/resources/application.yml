@@ -14,3 +14,6 @@ server:
 
 ingestao:
   limite-bytes: 52428800 # 50 MiB
+
+# Postgres com o login da aplicação (herda de fiscal_app; sem superuser). Sem valor padrão: vem do ambiente
+# (FISCAL_POSTGRES_URL, FISCAL_POSTGRES_USUARIO, FISCAL_POSTGRES_SENHA). Nunca no repositório (§13).

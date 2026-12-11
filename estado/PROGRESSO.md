@@ -1135,3 +1135,5 @@
 - 2026-12-11 18:19 · E4-S07: PR aberto para revisão
 - 2026-12-11 18:21 · E4-S08: PLANEJAR — plano com 9 passos (app-cli Java puro: preparar/tenant/empresa/consentimento/certificado; compose com teste estático + testCompose fora do test; guia SUBIR-LOCAL.md) + DA-96 a DA-100 · próximo: desenvolver (sonnet)
 - 2026-12-11 18:21 · E4-S08: PLANEJAR ok
+- 2026-12-11 18:22 · E4-S08: módulo app-cli com Argumentos/Comando/ClienteCli + testes (a falha vermelha não foi observada: teste e código escritos juntos) · próximo: PrepararBancoTest
+- 2026-12-11 18:23 · E4-S08: DESENVOLVER ok

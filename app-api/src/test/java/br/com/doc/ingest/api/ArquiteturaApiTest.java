@@ -37,4 +37,27 @@ class ArquiteturaApiTest {
                         "br.com.doc.ingest.adapter..")
                 .check(PRODUCAO);
     }
+
+    @Test
+    void ingestPushSoDependeDoDominioENoJdk() {
+        noClasses()
+                .that().resideInAPackage("br.com.doc.ingest.push..")
+                .should().dependOnClassesThat().resideInAnyPackage("br.com.doc.ingest.infra..",
+                        "br.com.doc.ingest.adapter..", "br.com.doc.ingest.api..", "br.com.doc.ingest.worker..",
+                        "org.springframework..")
+                .check(PRODUCAO);
+    }
+
+    @Test
+    void tiposDoPacotePushDoDominioNaoTemByteArray() {
+        com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields()
+                .that().areDeclaredInClassesThat().resideInAPackage("br.com.doc.ingest.domain.push..")
+                .should().haveRawType(byte[].class)
+                .check(PRODUCAO);
+        com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods()
+                .that().areDeclaredInClassesThat().resideInAPackage("br.com.doc.ingest.domain.push..")
+                .should().haveRawReturnType(byte[].class)
+                .orShould().haveRawParameterTypes(byte[].class)
+                .check(PRODUCAO);
+    }
 }

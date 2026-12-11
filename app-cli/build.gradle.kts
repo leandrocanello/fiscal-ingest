@@ -35,3 +35,20 @@ dependencies {
 tasks.processResources {
     from(rootProject.file("adapter-nfe-nacional/src/main/resources/icp-brasil")) { into("icp-brasil") }
 }
+
+// E4-S08: o compose real sobe fora do `test` e do `check` (precisa de Docker e de ~minutos).
+tasks.test {
+    useJUnitPlatform { excludeTags("compose") }
+}
+
+tasks.register<Test>("testCompose") {
+    description = "Sobe o docker-compose de verdade (preparar, worker, CLI). Fora do test/check."
+    group = "verification"
+    dependsOn(":app-worker:bootJar", "installDist")
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform { includeTags("compose") }
+    systemProperty("compose.raiz", rootProject.projectDir.absolutePath)
+    outputs.upToDateWhen { false }
+    testLogging { events("passed", "skipped", "failed"); showStandardStreams = true }
+}

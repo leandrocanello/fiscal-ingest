@@ -1141,3 +1141,5 @@
 - 2026-12-11 18:24 · E4-S08: DESENVOLVER ok
 - 2026-12-11 18:25 · E4-S08: PrepararBucket (cria bucket S3 idempotente; falha só com tipo da exceção). Falha inicial: compilação, símbolo PrepararBucket inexistente · próximo: CadastroTenantEmpresaCliTest
 - 2026-12-11 18:26 · E4-S08: DESENVOLVER ok
+- 2026-12-11 18:27 · E4-S08: ComandoTenant e ComandoEmpresa (idempotente, RLS via TransacaoPorTenant, CNPJ inválido → 2); falha inicial = erro de compilação (classes ausentes) · próximo: ConsentimentoCliTest (ClienteCli.main ainda sem wiring dos comandos)
+- 2026-12-11 18:27 · E4-S08: DESENVOLVER ok

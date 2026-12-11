@@ -45,6 +45,16 @@ public record ChaveAcesso(String valor) {
         return valor.substring(20, 22);
     }
 
+    /** Série do documento: posições 23–25 da chave. */
+    public int serie() {
+        return Integer.parseInt(valor.substring(22, 25));
+    }
+
+    /** Número do documento: posições 26–34 da chave. */
+    public long numero() {
+        return Long.parseLong(valor.substring(25, 34));
+    }
+
     @Override
     public String toString() {
         return "ChaveAcesso[***]";

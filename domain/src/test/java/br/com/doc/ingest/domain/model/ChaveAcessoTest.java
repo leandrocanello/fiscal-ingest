@@ -115,4 +115,28 @@ class ChaveAcessoTest {
         assertThat(ChaveAcesso.formatoValido(errada)).isTrue();
         assertThat(new ChaveAcesso(errada).valor()).isEqualTo(errada);
     }
+    // layout da chave: cUF(2) AAMM(4) CNPJ(14) mod(2) serie(3) nNF(9) tpEmis(1) cNF(8) cDV(1)
+    private static final String CHAVE_SERIE_NUMERO =
+            "35200111111111000191" + "55" + "123" + "987654321" + "1" + "00000001" + "5";
+
+    @Test
+    void serieEhAsPosicoes23a25() {
+        assertThat(new ChaveAcesso(CHAVE_SERIE_NUMERO).serie()).isEqualTo(123);
+        assertThat(new ChaveAcesso(CHAVE_NFE).serie()).isEqualTo(1);
+    }
+
+    @Test
+    void numeroEhAsPosicoes26a34() {
+        assertThat(new ChaveAcesso(CHAVE_SERIE_NUMERO).numero()).isEqualTo(987_654_321L);
+        assertThat(new ChaveAcesso(CHAVE_NFE).numero()).isEqualTo(1L);
+    }
+
+    @Test
+    void funcionaComCnpjAlfanumerico() {
+        String chave = "352604" + "12ABC34501DE35" + "55" + "007" + "000004242" + "1" + "00000001" + "3";
+        assertThat(new ChaveAcesso(chave).serie()).isEqualTo(7);
+        assertThat(new ChaveAcesso(chave).numero()).isEqualTo(4242L);
+        assertThat(new ChaveAcesso(CHAVE_ALFANUMERICA).serie()).isEqualTo(1);
+        assertThat(new ChaveAcesso(CHAVE_ALFANUMERICA).numero()).isEqualTo(1L);
+    }
 }

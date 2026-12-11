@@ -1133,3 +1133,5 @@
 - 2026-12-11 18:19 · E4-S07: REVISAR — APROVAR PARA PR (app-worker 204 e infra-postgres 619 testes com --rerun, 0 falhas; 4 achados menores no Olhar com atenção, entre eles a ordem de merge com a E5-S04 por causa do catalogo.mudancas) · próximo: abrir o PR
 - 2026-12-11 18:19 · E4-S07: REVISAR ok
 - 2026-12-11 18:19 · E4-S07: PR aberto para revisão
+- 2026-12-11 18:21 · E4-S08: PLANEJAR — plano com 9 passos (app-cli Java puro: preparar/tenant/empresa/consentimento/certificado; compose com teste estático + testCompose fora do test; guia SUBIR-LOCAL.md) + DA-96 a DA-100 · próximo: desenvolver (sonnet)
+- 2026-12-11 18:21 · E4-S08: PLANEJAR ok

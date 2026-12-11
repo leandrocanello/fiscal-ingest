@@ -582,3 +582,33 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) subir a linha para `info`; (b) `logging.level` fixo num `application.yml` de teste; (c) testar só o MDC no unitário.
 - **Escolha:** (a). Uma linha por CNPJ por ciclo, só com fonte, ambiente, CNPJ mascarado e o tipo do resultado. Ajuda na operação; o volume é aceitável até a Fase 10.
 - **Como desfazer:** voltar para `LOG.debug` no `LacoWorker` e fixar `logging.level.br.com.doc.ingest.worker=DEBUG` no teste.
+
+### DA-96 · 2026-12-11 · E4-S08
+- **Contexto:** a E4-S08 pede uma CLI de cadastro sem front. Os docs não dizem onde ela fica nem com que biblioteca.
+- **Opções:** (a) módulo novo `app-cli` em Java puro, com parser manual `--chave valor` e sem dependência nova; (b) picocli; (c) subcomando dentro do `app-worker` (Spring).
+- **Escolha:** (a). São poucos subcomandos, não entra lib nova, e o worker fica só com o laço. O nome `app-*` segue a §19.
+- **Como desfazer:** trocar o parser por picocli, ou mover os comandos para um `ApplicationRunner` no worker.
+
+### DA-97 · 2026-12-11 · E4-S08
+- **Contexto:** o worker não migra e entra com um login herdado de `fiscal_app` (DA-93). O `fiscal_app` só lê `tenant`, e a RLS é FORCE.
+- **Opções:** (a) a CLI usa o login **dono** (o `POSTGRES_USER` do compose). O `preparar` aplica as migrations, cria o login do worker (herda `fiscal_app`, sem superuser) e o bucket. Os cadastros usam o dono com `app.tenant_id`. (b) Script SQL em `docker-entrypoint-initdb.d` + Flyway em container próprio.
+- **Escolha:** (a). Um só lugar, testável com Testcontainers e idempotente. O worker continua com privilégio mínimo.
+- **Como desfazer:** tirar `preparar` da CLI e criar o serviço Flyway + init SQL no compose.
+
+### DA-98 · 2026-12-11 · E4-S08
+- **Contexto:** o que a CLI faz quando a empresa já existe (`UNIQUE (tenant_id, cnpj)`).
+- **Opções:** (a) devolver o id existente, com saída 0; (b) erro.
+- **Escolha:** (a). O guia pode ser repetido sem medo, e nada é sobrescrito: razão social diferente não atualiza a linha e só gera um aviso.
+- **Como desfazer:** trocar para saída 1 em conflito.
+
+### DA-99 · 2026-12-11 · E4-S08
+- **Contexto:** a senha do .pfx no argv fica visível no `ps` e no histórico do shell (inv. 13).
+- **Opções:** (a) ler de `FISCAL_CLI_PFX_SENHA` ou do console (`readPassword`) e recusar `--senha`; (b) aceitar `--senha`.
+- **Escolha:** (a).
+- **Como desfazer:** aceitar a opção no `Argumentos`.
+
+### DA-100 · 2026-12-11 · E4-S08
+- **Contexto:** os docs não dizem como as imagens são construídas nem como o SeaweedFS recebe as chaves S3 sem arquivo de segredo versionado.
+- **Opções:** imagem: (a) `Dockerfile` (`eclipse-temurin:21-jre` com tag fixa, não-root) copiando o jar do `bootJar`/`installDist` × (b) `bootBuildImage` (buildpacks, imagens grandes e mais rede). Chaves: (a) o entrypoint do serviço gera o `s3.json` a partir das variáveis do `.env` × (b) `s3.json` versionado. Teste do compose real: em task `testCompose` fora do `test` (lenta e com build de imagem), mais um teste estático do YAML na suíte normal.
+- **Escolha:** (a), (a) e task separada.
+- **Como desfazer:** trocar os Dockerfiles por `bootBuildImage`; montar um `s3.json` local ignorado pelo git.

@@ -155,13 +155,24 @@ class ParserDfeNfeTest {
         assertThat(proc.eventoSeq()).contains(1);
     }
 
+    // E3-S12: evento não traz resumo da nota; sem cancelamento, só se sabe a chave (SO_CHAVE).
     @ParameterizedTest
     @ValueSource(strings = {"210200", "210210", "210220", "210240", "110110"})
     void outrosEventosNaoMudamSituacao(String tpEvento) {
         assertThat(analisado("procEventoNFe_v1.00.xsd", procEvento(tpEvento, "1")).situacao())
-                .isEqualTo(SituacaoDocumento.SO_RESUMO);
+                .isEqualTo(SituacaoDocumento.SO_CHAVE);
         assertThat(analisado("resEvento_v1.01.xsd", resEvento(tpEvento)).situacao())
-                .isEqualTo(SituacaoDocumento.SO_RESUMO);
+                .isEqualTo(SituacaoDocumento.SO_CHAVE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"110110", "210210"})
+    void eventoQueNaoCancelaIndicaSoChave(String tpEvento) {
+        DfeAnalisado proc = analisado("procEventoNFe_v1.00.xsd", procEvento(tpEvento, "1"));
+        DfeAnalisado res = analisado("resEvento_v1.01.xsd", resEvento(tpEvento));
+
+        assertThat(proc.situacao()).isEqualTo(SituacaoDocumento.SO_CHAVE);
+        assertThat(res.situacao()).isEqualTo(SituacaoDocumento.SO_CHAVE);
     }
 
     @Test

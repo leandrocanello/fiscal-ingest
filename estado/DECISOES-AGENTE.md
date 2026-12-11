@@ -534,3 +534,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) filtrar as duas asserções por `topico = 'docs.coletados'`, mantendo a intenção original; (b) parar com `[!]`.
 - **Escolha:** (a): mudança mínima e explícita no commit; o que os testes verificam (docs.coletados publicados, republicação sem duplicar) não mudou.
 - **Como desfazer:** voltar as duas linhas e ajustar os números esperados (4→7; 2→4).
+
+### DA-88 · 2026-12-11 · E5-S04
+- **Contexto:** com a V22, `feed` tem FK para `documento`; a limpeza entre tentativas do `CatalogoPropriedadesTest` e do `ProcessadorPropriedadesTest` (`truncate quarentena, ..., documento`) passou a falhar ("cannot truncate a table referenced in a foreign key"). A Verificação pede esses testes "intocados".
+- **Opções:** (a) incluir `feed` no `truncate` de limpeza (feed vazio nesses testes); (b) `truncate ... cascade`; (c) parar com `[!]`.
+- **Escolha:** (a): muda só a fixture de limpeza, nenhuma asserção; explícito sobre o que se apaga (o `cascade` esconderia FKs novas).
+- **Como desfazer:** tirar `feed,` das duas linhas se a FK do feed para `documento` sair.

@@ -1086,3 +1086,5 @@
 - 2026-12-11 08:54 · E5-S04: DESENVOLVER ok
 - 2026-12-11 09:20 · E5-S04: JdbiCatalogo grava catalogo.mudancas na mesma TX (TDD); falha vista: `JdbiCatalogoMudancasTest > documentoNovoComDuasEmpresasGravaDuasMensagens() FAILED` / `mesmoArquivoReenviadoNaoGravaMensagem() FAILED` / `eventoNoDocumento...() FAILED` (outbox vazio); 2 asserções do app-worker filtradas por tópico (DA-87); suíte inteira verde · próximo: V22 feed + contador (FeedEsquemaTest/FeedRlsTest)
 - 2026-12-11 09:04 · E5-S04: DESENVOLVER ok
+- 2026-12-11 09:20 · E5-S04: V22 feed + feed_sequencia (RLS forçada, append-only, grants) em TDD; falha vista: `FeedEsquemaTest > insereItemEContadorComecaEmZero() FAILED` / `PSQLException: ERROR: relation "feed_sequencia"/"feed" does not exist` / `MigracoesTest` e `TodaTabelaComTenantIdTemRlsTest` falhando; truncate de limpeza de 2 testes de propriedade inclui `feed` (DA-88); suíte inteira verde · próximo: SequenciadorFeed (SequenciadorFeedTest)
+- 2026-12-11 09:20 · E5-S04: DESENVOLVER ok

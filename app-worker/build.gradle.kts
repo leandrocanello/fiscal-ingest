@@ -13,6 +13,9 @@ extra["testcontainers.version"] = "2.0.2"
 dependencies {
     // Composição (worker.config): propriedades, agendamento e logs (ADR-027/028).
     implementation("org.springframework.boot:spring-boot-starter")
+    // Health check HTTP para o compose (DA-92): só /actuator/health exposto, sem detalhes.
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
 
     implementation(project(":domain"))

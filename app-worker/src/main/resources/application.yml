@@ -38,3 +38,16 @@ fiscal:
     fixed-delay: ${FISCAL_WORKER_FIXED_DELAY:30s}
     agendamento:
       ligado: ${FISCAL_WORKER_AGENDAMENTO_LIGADO:true}
+
+# Health check (DA-92): só /actuator/health, sem detalhes para fora (nem URL, nem usuário, nem bucket).
+server:
+  port: ${FISCAL_WORKER_PORTA:8080}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never

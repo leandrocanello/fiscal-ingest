@@ -18,6 +18,7 @@ dependencies {
         exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
         exclude(group = "software.amazon.awssdk", module = "apache-client")
     }
+    implementation("org.jdbi:jdbi3-core:3.45.4")
     implementation("org.postgresql:postgresql:42.7.4")
 
     testImplementation(testFixtures(project(":infra-postgres")))

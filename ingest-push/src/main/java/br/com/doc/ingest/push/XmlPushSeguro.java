@@ -19,7 +19,9 @@ final class XmlPushSeguro {
     }
 
     private static XMLInputFactory criarFabrica() {
-        XMLInputFactory f = XMLInputFactory.newFactory();
+        // Implementação do JDK, fixa: com outra no classpath (ex.: Woodstox), newFactory() a escolheria
+        // e as propriedades jdk.xml.* abaixo seriam recusadas ou ignoradas.
+        XMLInputFactory f = XMLInputFactory.newDefaultFactory();
         f.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         f.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
         f.setProperty(XMLInputFactory.IS_REPLACING_ENTITY_REFERENCES, false);

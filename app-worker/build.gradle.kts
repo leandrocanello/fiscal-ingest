@@ -4,6 +4,8 @@
 
 dependencies {
     implementation(project(":domain"))
+    // Processor da porta push (E5-S02): parser seguro, ZIP com limites e classificação pela raiz.
+    implementation(project(":ingest-push"))
     // Payload JSON de docs.coletados (DA-65): só aqui, o domínio fica sem Jackson.
     implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
 

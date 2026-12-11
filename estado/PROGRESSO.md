@@ -1153,3 +1153,6 @@
 - 2026-12-11 18:36 · E4-S08: DESENVOLVER ok
 - 2026-12-11 19:10 · E4-S08: ComposeSobeTest + task testCompose escritos e commitados; não executado (sem plugin docker compose) → passo [!], PARA-VOCE · próximo: GuiaSubirLocalTest
 - 2026-12-11 18:39 · E4-S08: DESENVOLVER ok
+- 2026-12-11 18:39 · E4-S08: plano aguarda decisão (passo [!]) → [h]
+- 2026-12-11 18:42 · E3-S11: plano escrito (9 passos, opus); 1º passo [!] aguardando PARA-VOCE [DECISAO] E3-S11 (quando consultar, orçamento, 656, Vazio/A5, chave liga/desliga) · próximo: autor responder D1–D5
+- 2026-12-11 18:42 · E3-S11: PLANEJAR ok

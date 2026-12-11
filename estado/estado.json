@@ -1,7 +1,7 @@
 {
   "data": "2026-12-11",
   "diff_hoje": 2528,
-  "chamadas_hoje": 43,
+  "chamadas_hoje": 44,
   "revertidas_hoje": 4,
   "base": {
     "E1-S04": "main",
@@ -42,7 +42,8 @@
     "E5-S02": "main",
     "E5-S04": "main",
     "E4-S07": "main",
-    "E4-S08": "auto/E4-S07"
+    "E4-S08": "auto/E4-S07",
+    "E3-S11": "main"
   },
   "falhas": {
     "E1-S04": 0,
@@ -85,6 +86,7 @@
     "E5-S02": 0,
     "E5-S04": 0,
     "E4-S07": 0,
-    "E4-S08": 0
+    "E4-S08": 0,
+    "E3-S11": 0
   }
 }

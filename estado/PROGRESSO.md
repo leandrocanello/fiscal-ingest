@@ -1060,3 +1060,6 @@
 - 2026-12-10 17:50 · E4-S06: mergeado por você ✔
 - 2026-12-10 20:40 · E5-S10 criada a pedido do autor: RabbitMQ opcional (estudo + escala futura), no lugar do Kafka (ADR-033)
 - 2026-12-10 20:55 · E4-S07 (app-worker executável) e E4-S08 (docker-compose + CLI) criadas a pedido do autor, na frente das pendentes, para testar a coleta de entradas de verdade
+- 2026-12-11 · E5-S02: falha vista — `ProcessadorRecebimentoTest` 11/12 falhando (`UnsupportedOperationException` no esqueleto); depois `ExceptionInInitializerError: Unrecognized property 'jdk.xml.entityExpansionLimit'` no `XmlPushSeguro` (Woodstox no classpath do worker)
+- 2026-12-11 · E5-S02: ProcessadorRecebimento + porta ResultadosRecebimento (passo dividido, DA-84; XmlPushSeguro → newDefaultFactory); suíte verde (ece98dc) · próximo: JdbiResultadosRecebimentoTest
+- 2026-12-11 08:18 · E5-S02: DESENVOLVER ok

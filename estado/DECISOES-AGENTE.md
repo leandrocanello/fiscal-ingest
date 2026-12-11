@@ -510,3 +510,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) passo próprio antes do controller: caso de uso no pacote `usecase` com `receber(PedidoRecebimento, byte[])`, pedido só com metadado no `push`; `sha256` declarado conferido no caso de uso (`Sha256DivergenteException`, sem hashes na mensagem); data da chave em UTC (igual a `ChavesBlobPull`); sem consulta prévia ao existente; (b) tudo junto com o controller.
 - **Escolha:** (a). A consulta prévia sugerida na DA-75 exigiria nova operação na porta `Recebimentos` e no `JdbiRecebimentos`; o órfão de reenvio em outro dia já foi aceito como inofensivo na própria DA-75.
 - **Como desfazer:** acrescentar `Recebimentos.buscar(tenant, sha256)` e consultar antes de `gravar`; mover a checagem de hash para o controller.
+
+### DA-84 · 2026-12-11 · E5-S02
+- **Contexto:** o passo do `ProcessadorRecebimento` juntava processor + porta + implementação Jdbi (com migração nova para a idempotência). E `recebimento_resultado` tem uma linha por recebimento, mas um ZIP pode ter itens bons e ruins; o limite de 5 MiB por XML (DA-73) não era aplicado por ninguém.
+- **Opções:** granularidade (a) qualquer item inseguro, malformado, grande ou desconhecido rejeita o pacote inteiro × (b) rejeição parcial por item (exige tabela por item); payload sem nome de origem → item único chamado `arquivo`.
+- **Escolha:** (a): conteúdo hostil num pacote torna o pacote suspeito, e o agente controla o que manda; o bruto fica no blob para reprocesso se a regra mudar. Motivos novos `RAIZ_DESCONHECIDA` e `XML_GRANDE` (códigos, inv. 13). Passo dividido: processor + porta agora; `JdbiResultadosRecebimento` no próximo passo.
+- **Como desfazer:** trocar o `return rejeitar(...)` do laço por acumulação por item e criar `recebimento_item_resultado`.

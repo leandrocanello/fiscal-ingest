@@ -382,3 +382,8 @@ As 5 subetapas bloqueadas em 16/11 pela main vermelha (E3-S08, E4-S03, E4-S06, E
 
 ### [DUVIDA] E3-S08 — 2026-12-09 — reler o mesmo ultNSU após queda é seguro na SEFAZ?
 Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU já consumido gera 656. Se a SEFAZ considerar "consumido" o que foi *entregue* (não o que confirmamos), a releitura após queda pode bloquear o CNPJ. Preciso de validação em homologação/MOC. Recomendação: registrar em `FONTES-OFICIAIS.md` e, se for 656, guardar o lote bruto antes (já é o caso) e reprocessar do blob em vez de reconsultar.
+
+### [DUVIDA] E5-S02 — 2026-12-11 — `:ingest-push:test` falhou uma vez na suíte inteira
+- O que houve: na 1ª rodada de `./gradlew test`, só `:ingest-push:test` falhou (saída filtrada, sem relatório de falha de teste: provável crash/memória do worker com as bombas de ZIP rodando em paralelo aos Testcontainers). Isolado passou, e a suíte inteira com `--rerun-tasks` passou (49/49).
+- Recomendação: se repetir, limitar `maxHeapSize`/`maxParallelForks` do teste do `ingest-push` ou reduzir a bomba de 300 MiB dos testes com padrões.
+- Também: o `XmlSeguro` do adapter NF-e usa `XMLInputFactory.newFactory()` e pode ter o mesmo problema que o `XmlPushSeguro` tinha (Woodstox no classpath recusa `jdk.xml.*`); vale trocar por `newDefaultFactory()` numa subetapa própria.

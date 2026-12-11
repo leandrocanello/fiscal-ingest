@@ -1073,3 +1073,5 @@
 - 2026-12-11 · E5-S02: falha vista — `IngestaoContratoTest > initializationError FAILED · java.lang.AssertionError at IngestaoContratoTest.java:63` (api-contract/openapi.yaml ausente)
 - 2026-12-11 09:10 · E5-S02: api-contract/openapi.yaml + IngestaoContratoTest (7 testes; códigos, cabeçalhos e campos batem com o MockMvc); suíte verde; Desenvolvimento concluído · próximo: Verificação (propriedades jqwik ReceberArquivo/DescompactadorZip e checklist)
 - 2026-12-11 08:32 · E5-S02: DESENVOLVER ok
+- 2026-12-11 08:33 · E5-S02: verificação — jqwik ReceberArquivoPropriedadesTest e DescompactadorZipPropriedadesTest, ArchUnit (ingest-push só domain; sem byte[] em domain.push); suíte inteira verde · próximo: revisor
+- 2026-12-11 08:33 · E5-S02: VERIFICAR ok

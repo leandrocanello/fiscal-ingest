@@ -1067,3 +1067,6 @@
 - 2026-12-11 · E5-S02: JdbiResultadosRecebimento + V23 (índice único parcial da rejeição; DA-85); suíte verde · próximo: IngestaoIntegracaoTest + CaosIngestaoTest
 - 2026-12-11 08:25 · E5-S02: JdbiResultadosRecebimento + V23 commitados (5ca664d), suíte verde · próximo: IngestaoIntegracaoTest + CaosIngestaoTest
 - 2026-12-11 08:25 · E5-S02: DESENVOLVER ok
+- 2026-12-11 · E5-S02: falha vista — `IngestaoIntegracaoTest`/`CaosIngestaoTest` 6/6 falhando: `No qualifying bean of type 'br.com.doc.ingest.domain.push.AutenticadorIngestao' available` (sem composição)
+- 2026-12-11 08:50 · E5-S02: IngestaoConfig + IngestaoIntegracaoTest + CaosIngestaoTest (Postgres real, XXE rejeitado pelo processor, queda entre blob e registro sem duplicar); suíte verde · próximo: api-contract mínimo (IngestaoContratoTest + openapi.yaml)
+- 2026-12-11 08:29 · E5-S02: DESENVOLVER ok

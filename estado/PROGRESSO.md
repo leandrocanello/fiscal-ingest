@@ -1075,3 +1075,6 @@
 - 2026-12-11 08:32 · E5-S02: DESENVOLVER ok
 - 2026-12-11 08:33 · E5-S02: verificação — jqwik ReceberArquivoPropriedadesTest e DescompactadorZipPropriedadesTest, ArchUnit (ingest-push só domain; sem byte[] em domain.push); suíte inteira verde · próximo: revisor
 - 2026-12-11 08:33 · E5-S02: VERIFICAR ok
+- 2026-12-11 08:35 · E5-S02: REVISAR — APROVAR PARA PR (invariantes 5/6/7/9/13 com teste; 6 achados não bloqueantes, ex.: cabeçalho longo/malformado → 500 após blob) · próximo: abrir PR; tratar achados na E5-S03
+- 2026-12-11 08:35 · E5-S02: REVISAR ok
+- 2026-12-11 08:35 · E5-S02: PR aberto para revisão

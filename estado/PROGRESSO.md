@@ -1112,3 +1112,5 @@
 - 2026-12-11 13:18 · E4-S07: DESENVOLVER ok
 - 2026-12-11 13:27 · E4-S07: passo 3 — CertificadoDaColetaTest; falha vista: 'CertificadoDaColetaTest.java:65: error: cannot find symbol' / 'package JdbiCertificadoDaColeta does not exist'; V24__certificado_da_coleta.sql (security definer do fiscal_vigia_certificado, grant por coluna em estado_coleta) + JdbiCertificadoDaColeta, suíte inteira verde, commit feat · próximo: ColetaAutenticadaTest (app-worker, dublês)
 - 2026-12-11 13:28 · E4-S07: DESENVOLVER ok
+- 2026-12-11 13:36 · E4-S07: passo 4 — ColetaAutenticadaTest; falha vista: 'ColetaAutenticadaTest.java:61: error: cannot find symbol' / 'package CertificadoDaColeta does not exist'; ColetaAutenticada + CertificadoDaColeta + FabricaAdapterColeta, ResultadoColeta.SemCredencial/SemAdapter, credencial zerada no finally, adapter novo por coleta; suíte inteira verde, commit feat · próximo: RoteadorOutboxTest (DA-94)
+- 2026-12-11 13:32 · E4-S07: DESENVOLVER ok

@@ -1163,3 +1163,5 @@
 - 2026-12-11 19:03 · E3-S12: revertido — suíte vermelha (ver logs/ultimo-teste.log)
 - 2026-12-11 19:13 · E3-S12: passo 1 — SO_CHAVE primeiro valor de SituacaoDocumento + V25 antecipada (DA-105) + cherry-pick do conserto da main da E5-S04 (DA-106); falha vista: "FusaoDocumentoTest.java:140: error: cannot find symbol" / "SituacaoDocumentoTest.java:16: error: cannot find symbol"; suíte inteira verde (10 módulos, 0 falhas) · próximo: passo 2 (ChaveAcesso.serie/numero)
 - 2026-12-11 19:13 · E3-S12: DESENVOLVER ok
+- 2026-12-11 19:35 · E3-S12: passo 2 — ChaveAcesso.serie()/numero(); falha vista: "ChaveAcessoTest.java:124: error: cannot find symbol"; suíte inteira verde · próximo: passo 3 (CatalogoEsquemaTest SO_CHAVE + ficha)
+- 2026-12-11 19:23 · E3-S12: DESENVOLVER ok

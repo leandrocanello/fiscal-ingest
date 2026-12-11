@@ -28,4 +28,5 @@ dependencies {
     testImplementation("org.postgresql:postgresql:42.7.4")
 
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
+    testImplementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.2")
 }

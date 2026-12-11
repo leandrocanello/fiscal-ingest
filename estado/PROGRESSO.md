@@ -1092,3 +1092,5 @@
 - 2026-12-11 09:29 · E5-S04: DESENVOLVER ok
 - 2026-12-11 09:39 · E5-S04: LeitorFeed/ItemFeed/PaginaFeed + JdbiFeed em TDD; falha vista: `JdbiFeedTest > lerDesdeZeroComecaDoPrimeiro() FAILED` / `java.lang.UnsupportedOperationException at JdbiFeedTest.java:78` (5 de 5 falharam); suíte inteira verde · próximo: FeedSemBuracosPropriedadesTest + SequenciadorIngenuoDetectadoTest
 - 2026-12-11 09:39 · E5-S04: DESENVOLVER ok
+- 2026-12-11 09:52 · E5-S04: FeedSemBuracosPropriedadesTest + SequenciadorIngenuoDetectadoTest (harness CorridaFeed), sem mudança de produção; mutação vista (propriedade com SequenciadorIngenuo): `leitoresIntercaladosNuncaPulamItem FAILED` / `[seq global sem buraco] ... some elements were not found: [6L, 10L]`; o teste do ingênuo achou leitor que pulou item; suíte inteira verde · próximo: CaosFeedTest
+- 2026-12-11 09:47 · E5-S04: DESENVOLVER ok

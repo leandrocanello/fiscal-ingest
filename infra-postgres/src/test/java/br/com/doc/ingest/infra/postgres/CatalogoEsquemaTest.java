@@ -343,6 +343,18 @@ class CatalogoEsquemaTest extends PostgresTestBase {
     }
 
     @Test
+    void situacaoAceitaSoChave() {
+        jdbi.useHandle(h -> {
+            long t = novoTenant(h);
+            assertThatCode(() -> novoDocumento(h, t, CHAVE, "SO_CHAVE")).doesNotThrowAnyException();
+            assertThatThrownBy(() -> novoDocumento(h, t, CHAVE_2, "SO_CHAVE_X"))
+                    .hasMessageContaining("documento_situacao_check");
+            assertThat(h.createQuery("select situacao from documento where chave_acesso = :c")
+                    .bind("c", CHAVE).mapTo(String.class).one()).isEqualTo("SO_CHAVE");
+        });
+    }
+
+    @Test
     void shaFormatoInvalidoEhRecusado() {
         jdbi.useHandle(h -> {
             long t = novoTenant(h);

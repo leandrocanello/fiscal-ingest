@@ -209,6 +209,24 @@ class JdbiCatalogoTest extends PostgresTestBase {
     }
 
     @Test
+    void registroSoChaveVoltaNaFicha() {
+        var vinculo = new VinculoEmpresa(empresaA, Direcao.SAIDA);
+        var evento = new RegistroArquivo(tenantA, CHAVE, VAZIO, SituacaoDocumento.SO_CHAVE, TipoArquivo.EVENTO,
+                Optional.of("110110"), Optional.of(1), BLOB_EVENTO, List.of(vinculo), oficial());
+
+        ResultadoRegistro resultado = catalogo.registrar(evento);
+
+        FichaDocumento ficha = fichaDeA();
+        assertThat(ficha.documentoId()).isEqualTo(resultado.documentoId());
+        assertThat(ficha.estado().situacao()).isEqualTo(SituacaoDocumento.SO_CHAVE);
+        assertThat(ficha.estado().soDeclarado()).isFalse();
+        assertThat(ficha.estado().metadados()).isEqualTo(VAZIO);
+        assertThat(ficha.vinculos()).containsExactly(vinculo);
+        assertThat(ficha.arquivos()).containsExactly(new ArquivoFicha(resultado.arquivoId(), TipoArquivo.EVENTO,
+                Optional.of("110110"), Optional.of(1), BLOB_EVENTO, RECEBIDO_EM, List.of(oficial())));
+    }
+
+    @Test
     void consultarChaveInexistenteDevolveVazio() {
         assertThat(catalogo.consultar(tenantA, CHAVE)).isEmpty();
     }

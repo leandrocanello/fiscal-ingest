@@ -1098,3 +1098,6 @@
 - 2026-12-11 09:56 · E5-S04: DESENVOLVER ok
 - 2026-12-11 09:57 · E5-S04: VERIFICAR ok — suíte inteira verde; mutação sem unique+sem checagem prévia: `SequenciadorFeedTest > republicacaoNaoDuplicaItem() FAILED` (restaurado); mutação nextval já vista em 09:52 (`leitoresIntercaladosNuncaPulamItem FAILED`); nenhuma mudança de produção · próximo: revisor
 - 2026-12-11 10:02 · E5-S04: VERIFICAR ok
+- 2026-12-11 10:05 · E5-S04: REVISAR — APROVAR PARA PR (inv. 11/5/6/8 com teste; atenção a renumeração V14/V15→V17/V18 e V22 após V23) · próximo: abrir PR
+- 2026-12-11 10:05 · E5-S04: REVISAR ok
+- 2026-12-11 10:05 · E5-S04: PR aberto para revisão

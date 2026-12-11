@@ -1124,3 +1124,4 @@
 - 2026-12-11 14:05 · E4-S07: DESENVOLVER ok
 - 2026-12-11 14:09 · E4-S07: passo 9 — HealthWorkerTest; falha vista: 'ClassCastException at HealthWorkerTest.java:82' (contexto sem servidor web); starter-web + actuator, SaudeConfig com postgresHealthIndicator (select 1) e blobStoreHealthIndicator (headBucket), só health exposto, show-details/components=never, porta FISCAL_WORKER_PORTA; suíte inteira verde, commit feat · próximo: LogsJsonWorkerTest
 - 2026-12-11 14:10 · E4-S07: DESENVOLVER ok
+- 2026-12-11 14:12 · E4-S07: revertido — chamada terminou com ERRO

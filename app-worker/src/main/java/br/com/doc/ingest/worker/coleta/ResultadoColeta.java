@@ -42,4 +42,13 @@ public sealed interface ResultadoColeta {
 
     /** CAS recusou por retrocesso de NSU (inv. 1): nada gravado; ALERTA. */
     record RetrocessoRecusado(Nsu ultNsuAtual) implements ResultadoColeta { }
+
+    /** Sem credencial utilizável para o CNPJ: lease solto com a pausa de falha; adapter não chamado. */
+    record SemCredencial(MotivoSemCredencial motivo) implements ResultadoColeta { }
+
+    /** Fonte ou ambiente sem adapter configurado neste worker: lease solto com a pausa de falha. */
+    record SemAdapter() implements ResultadoColeta { }
+
+    /** Por que não houve credencial (sem segredo, sem ids). */
+    enum MotivoSemCredencial { SEM_CERTIFICADO, NAO_ENCONTRADO, VENCIDO, INDISPONIVEL }
 }

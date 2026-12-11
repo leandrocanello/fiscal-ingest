@@ -1149,3 +1149,5 @@
 - 2026-12-11 18:31 · E4-S08: DESENVOLVER ok
 - 2026-12-11 18:34 · E4-S08: ComposeEstaticoTest (falhou por NoSuchFileException do compose/.env.example) + docker-compose.yml, .env.example, Dockerfiles; suíte verde · próximo: ComposeSobeTest (atenção: ClienteCli.main ainda usa Map.of(); conferir nome do jar do bootJar)
 - 2026-12-11 18:34 · E4-S08: DESENVOLVER ok
+- 2026-12-11 18:36 · E4-S08: passo dividido; feito a composição do main da CLI (ComposicaoCliTest, falhou por símbolos ausentes → verde; suíte inteira verde) · próximo: ComposeSobeTest (testCompose; docker compose plugin ausente no host, ver ComposeContainer)
+- 2026-12-11 18:36 · E4-S08: DESENVOLVER ok

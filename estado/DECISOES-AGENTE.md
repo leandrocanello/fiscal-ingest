@@ -612,3 +612,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** imagem: (a) `Dockerfile` (`eclipse-temurin:21-jre` com tag fixa, não-root) copiando o jar do `bootJar`/`installDist` × (b) `bootBuildImage` (buildpacks, imagens grandes e mais rede). Chaves: (a) o entrypoint do serviço gera o `s3.json` a partir das variáveis do `.env` × (b) `s3.json` versionado. Teste do compose real: em task `testCompose` fora do `test` (lenta e com build de imagem), mais um teste estático do YAML na suíte normal.
 - **Escolha:** (a), (a) e task separada.
 - **Como desfazer:** trocar os Dockerfiles por `bootBuildImage`; montar um `s3.json` local ignorado pelo git.
+
+### DA-101 · 2026-12-11 · E4-S08
+- **Contexto:** o `main` da CLI usava `Map.of()` (nada ligado) e a validação do .pfx precisa das ACs raiz ICP-Brasil, que ficam no `adapter-nfe-nacional` (a CLI não pode depender de `adapter-*`).
+- **Opções:** (a) `Composicao` na CLI + `RaizesIcp` (loader de ~60 linhas) lendo o diretório `icp-brasil/` do adapter copiado como **recurso** pelo Gradle (`processResources`), com `FISCAL_TRUSTSTORE` como sobrescrita × (b) mover `TruststoreIcpBrasil` para o `cert-vault` (mexe no adapter e nos testes dele) × (c) CLI exigir sempre `FISCAL_TRUSTSTORE`.
+- **Escolha:** (a). Não toca o adapter; ArchUnit segue verde. O `cli` do compose passou a receber `FISCAL_POSTGRES_DONO_*` e `FISCAL_S3_*` (DA-97: a CLI usa o dono).
+- **Como desfazer:** (b) quando houver um terceiro consumidor do truststore.

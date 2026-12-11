@@ -1,0 +1,63 @@
+# app-worker (E4-S07). Tudo vem do ambiente; nenhum segredo e nenhuma URL do AN aqui (inv. 13 e 14, DA-7).
+spring:
+  application:
+    name: fiscal-worker
+  main:
+    # sem banner: toda linha do console é JSON (ADR-028)
+    banner-mode: off
+  threads:
+    virtual:
+      enabled: true
+
+# Postgres com o login da aplicação (herda de fiscal_app; sem superuser, a RLS vale). O worker não migra (DA-93).
+# S3 compatível e KEK local do cofre (DA-93) também só pelo ambiente; sem valor padrão para segredo (§13).
+fiscal:
+  postgres:
+    url: ${FISCAL_POSTGRES_URL:}
+    usuario: ${FISCAL_POSTGRES_USUARIO:}
+    senha: ${FISCAL_POSTGRES_SENHA:}
+  s3:
+    endpoint: ${FISCAL_S3_ENDPOINT:}
+    regiao: ${FISCAL_S3_REGIAO:us-east-1}
+    bucket: ${FISCAL_S3_BUCKET:}
+    access-key: ${FISCAL_S3_ACCESS_KEY:}
+    secret-key: ${FISCAL_S3_SECRET_KEY:}
+  cofre:
+    kek-id: ${FISCAL_COFRE_KEK_ID:}
+    kek-base64: ${FISCAL_COFRE_KEK_BASE64:}
+  nfe:
+    # vazio = ACs ICP-Brasil do classpath
+    truststore: ${FISCAL_TRUSTSTORE:}
+    ambientes:
+      homologacao:
+        ligado: ${FISCAL_NFE_HOMOLOGACAO_LIGADO:false}
+        distribuicao-url: ${FISCAL_NFE_HOMOLOGACAO_DISTRIBUICAO_URL:}
+      producao:
+        ligado: ${FISCAL_NFE_PRODUCAO_LIGADO:false}
+        distribuicao-url: ${FISCAL_NFE_PRODUCAO_DISTRIBUICAO_URL:}
+  # fiscal.worker.* tem padrões em PropriedadesWorker; sobrescreva por FISCAL_WORKER_* (relaxed binding).
+  # fixed-delay fica explícito aqui porque o @Scheduled lê o placeholder do Environment, não o record.
+  worker:
+    fixed-delay: ${FISCAL_WORKER_FIXED_DELAY:30s}
+    agendamento:
+      ligado: ${FISCAL_WORKER_AGENDAMENTO_LIGADO:true}
+
+# Health check (DA-92): só /actuator/health, sem detalhes para fora (nem URL, nem usuário, nem bucket).
+server:
+  port: ${FISCAL_WORKER_PORTA:8080}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+
+# Logs JSON no console (ADR-028, DA-92): formato logstash (@timestamp, level, message + MDC fonte/ambiente/cnpj
+# mascarado). Nunca segredo nem XML (inv. 13).
+logging:
+  structured:
+    format:
+      console: logstash

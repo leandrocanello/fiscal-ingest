@@ -114,6 +114,9 @@ class ColetorPropriedadesTest {
 
         @Override public void criarSeAusente(ChaveColeta chave) { }
         @Override public Optional<PosicaoColeta> carregar(ChaveColeta chave) { return Optional.of(posicao); }
+        @Override public Optional<br.com.doc.ingest.domain.coleta.EstadoColeta> estadoAtual(ChaveColeta chave) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public ResultadoCas confirmarLote(ConfirmacaoLote c) {

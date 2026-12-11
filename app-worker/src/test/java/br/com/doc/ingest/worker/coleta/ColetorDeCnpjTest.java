@@ -288,6 +288,9 @@ class ColetorDeCnpjTest {
 
         @Override public void criarSeAusente(ChaveColeta chave) { }
         @Override public Optional<PosicaoColeta> carregar(ChaveColeta chave) { return Optional.empty(); }
+        @Override public Optional<br.com.doc.ingest.domain.coleta.EstadoColeta> estadoAtual(ChaveColeta chave) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public ResultadoCas confirmarLote(ConfirmacaoLote confirmacao) {

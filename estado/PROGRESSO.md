@@ -1147,3 +1147,5 @@
 - 2026-12-11 18:29 · E4-S08: DESENVOLVER ok
 - 2026-12-11 18:31 · E4-S08: ComandoCertificado (cofre + estado_coleta + rotação; senha por Supplier, nunca argv) com CertificadoCliTest; falha inicial: ComandoCertificado inexistente (erro de compilação) · próximo: ComposeEstaticoTest (docker-compose, .env.example, Dockerfiles). Pendente: ligar os comandos reais no ClienteCli.main (env: KEK, truststore FISCAL_TRUSTSTORE, senha FISCAL_CLI_PFX_SENHA)
 - 2026-12-11 18:31 · E4-S08: DESENVOLVER ok
+- 2026-12-11 18:34 · E4-S08: ComposeEstaticoTest (falhou por NoSuchFileException do compose/.env.example) + docker-compose.yml, .env.example, Dockerfiles; suíte verde · próximo: ComposeSobeTest (atenção: ClienteCli.main ainda usa Map.of(); conferir nome do jar do bootJar)
+- 2026-12-11 18:34 · E4-S08: DESENVOLVER ok

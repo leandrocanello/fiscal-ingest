@@ -1156,3 +1156,6 @@
 - 2026-12-11 18:39 · E4-S08: plano aguarda decisão (passo [!]) → [h]
 - 2026-12-11 18:42 · E3-S11: plano escrito (9 passos, opus); 1º passo [!] aguardando PARA-VOCE [DECISAO] E3-S11 (quando consultar, orçamento, 656, Vazio/A5, chave liga/desliga) · próximo: autor responder D1–D5
 - 2026-12-11 18:42 · E3-S11: PLANEJAR ok
+- 2026-12-11 18:42 · E3-S11: plano aguarda decisão (passo [!]) → [h]
+- 2026-12-11 18:45 · E3-S12: plano escrito (9 passos, opus; DA-103 SO_CHAVE como situação, DA-104 critério "sem XML" + keyset; V25) · próximo: DESENVOLVER E3-S12
+- 2026-12-11 18:45 · E3-S12: PLANEJAR ok

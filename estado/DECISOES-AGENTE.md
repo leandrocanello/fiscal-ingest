@@ -624,3 +624,15 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - Opções: `ComposeContainer` (Testcontainers; sem controle do `run`) × processo `docker compose` com `-p` e `--env-file`.
 - Escolha: processo `docker compose`; o teste se pula (Assumptions) sem o plugin.
 - Como desfazer: trocar por `ComposeContainer` e `exec` nos serviços.
+
+### DA-103 · 2026-12-11 · E3-S12
+- **Contexto:** o ADR-032 cria o documento `SO_CHAVE`, mas não diz se é um valor de `documento.situacao` ou uma coluna à parte ("o que temos" × "situação fiscal"). Uma nota de saída só com evento de cancelamento é, ao mesmo tempo, "sem XML" e `CANCELADA`.
+- **Opções:** (a) `SO_CHAVE` como novo valor de `SituacaoDocumento`, o primeiro da ordem (`SO_CHAVE < SO_RESUMO < AUTORIZADA < CANCELADA < DENEGADA`), e "sem XML" decidido pelos arquivos (falta de `COMPLETO` confiável), não pela situação × (b) coluna nova `conteudo` (`SO_CHAVE|RESUMO|COMPLETO`), ortogonal à situação × (c) `SO_CHAVE` só no relatório, sem mudar a situação.
+- **Escolha:** (a). Segue a §8, que já mistura `SO_RESUMO` na mesma coluna, e a fusão da DA-27 continua independente de ordem. O relatório não depende da situação, então a saída cancelada sem XML continua pendente. Série e número do relatório vêm da chave (`ChaveAcesso.serie()/numero()`), sem mexer nos metadados do evento (a emissão da chave é só AAMM e quebraria a fusão).
+- **Como desfazer:** a situação é reconstruível a partir do bruto (§8): tirar o valor do enum, voltar `SituacaoNfe.doEvento` para `SO_RESUMO`, migration que reescreve o check e reprocessar. Para (b), migration nova com a coluna e reprocessamento.
+
+### DA-104 · 2026-12-11 · E3-S12
+- **Contexto:** o relatório "chaves de saída sem XML" precisa dizer o que é "ter XML" quando o `COMPLETO` chegou por push sem validação (`DECLARADO`), e como paginar (a E5-S09 vai expor ao agente).
+- **Opções:** (a) sai da lista só com `COMPLETO` de confiança ≠ `DECLARADO`; o só declarado continua na lista com a marca `xmlSoDeclarado`; paginação keyset por `documento.id` × (b) qualquer `COMPLETO` tira da lista; paginação por offset.
+- **Escolha:** (a). Coerente com a inv. 9 e com a §4 ("armazenado, mas sinalizado"), e a §11.2 proíbe offset.
+- **Como desfazer:** trocar o `not exists` da consulta em `JdbiChavesSaidaSemXml` e o teste `completoSoDeclaradoContinuaNaListaComMarca`; a paginação é interna à porta.

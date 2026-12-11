@@ -410,3 +410,8 @@ Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU 
 - **D5. Chave liga/desliga.** A recuperação automática fica na `PoliticaColeta`, **desligada por padrão** até o smoke de homologação (E2-S12) mostrar como o AN responde ao consNSU. Nos testes ela fica ligada. **Rec.: sim.**
 - **Como responder:** "ok às recomendações" ou indique a opção de cada D. O plano `planos/E3-S11.md` já está escrito supondo as recomendações. Se alguma mudar, ajusto os passos 3, 4 e 6.
 Resposta:
+
+### [DUVIDA] E3-S12 — 2026-12-11 — `ParserDfeNfe` recusa emitente com CNPJ alfanumérico (não bloqueia)
+- O que é: `ParserDfeNfe.cnpj` exige `\d{14}`; no evento, o emitente é lido da chave, que desde a E1-S07 aceita letras. Uma nota de emitente alfanumérico viraria `DocZipInvalidoException`.
+- Opções: (a) subetapa curta para trocar a checagem pelo construtor de `Cnpj` (que já valida o alfanumérico) com teste × (b) esperar o smoke.
+- Recomendação: (a), antes da produção. Fica fora da E3-S12 para não crescer.

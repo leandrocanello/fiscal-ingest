@@ -1130,3 +1130,6 @@
 - 2026-12-11 18:05 · E4-S07: DESENVOLVER ok
 - 2026-12-11 18:30 · E4-S07: VERIFICAR — DoisWorkersMesmoCnpjTest (1 claim, AN em série, ledger sem duplicata) e S3ForaNaColetaTest (cursor parado, releitura sem perda) + helper AmbienteCaosWorker; suíte inteira verde, sem defeito de produção achado · próximo: revisão
 - 2026-12-11 18:10 · E4-S07: VERIFICAR ok
+- 2026-12-11 18:19 · E4-S07: REVISAR — APROVAR PARA PR (app-worker 204 e infra-postgres 619 testes com --rerun, 0 falhas; 4 achados menores no Olhar com atenção, entre eles a ordem de merge com a E5-S04 por causa do catalogo.mudancas) · próximo: abrir o PR
+- 2026-12-11 18:19 · E4-S07: REVISAR ok
+- 2026-12-11 18:19 · E4-S07: PR aberto para revisão

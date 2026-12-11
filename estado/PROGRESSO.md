@@ -1106,3 +1106,5 @@
 - 2026-12-11 13:00 · E5-S02: mergeado por você ✔
 - 2026-12-11 13:05 · E4-S07: plano criado (10 passos; DA-90 a DA-94: certificado por função security definer V24, adapter por coleta, logs JSON nativos + actuator, sem migração na subida, roteador recusa tópico desconhecido) · próximo: DESENVOLVER passo 1 (pré-condição DA-86 se a main ainda estiver vermelha)
 - 2026-12-11 13:03 · E4-S07: PLANEJAR ok
+- 2026-12-11 13:13 · E4-S07: passo 1 (pré-condição) — main vermelha (ColetorDeCnpjTest.java:284 / ColetorPropriedadesTest.java:111: 'is not abstract and does not override abstract method estadoAtual'; V14/V15 duplicadas); aplicada DA-86 (V17/V18 + estadoAtual nos dublês), suíte inteira verde, commit fix(main) · próximo: PropriedadesWorkerTest (Spring Boot no app-worker)
+- 2026-12-11 13:13 · E4-S07: DESENVOLVER ok

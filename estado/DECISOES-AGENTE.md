@@ -540,3 +540,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) incluir `feed` no `truncate` de limpeza (feed vazio nesses testes); (b) `truncate ... cascade`; (c) parar com `[!]`.
 - **Escolha:** (a): muda só a fixture de limpeza, nenhuma asserção; explícito sobre o que se apaga (o `cascade` esconderia FKs novas).
 - **Como desfazer:** tirar `feed,` das duas linhas se a FK do feed para `documento` sair.
+
+### DA-89 · 2026-12-11 · E5-S04
+**Contexto:** no `CaosFeedTest`, com o relay e o `SequenciadorFeed` usando a **mesma** instância de `Jdbi`, o Jdbi 3.45 reaproveita o handle aberto na thread: o insert no feed entra na transação do relay, e a queda ao marcar `publicado_em` desfaz também o item do feed (o plano supunha o item já confirmado).
+**Opções:** (a) testar só com a mesma instância; (b) testar com instâncias separadas (feed confirma antes de marcar — pior caso, "pelo menos uma vez") e documentar o caso da mesma instância em teste próprio; (c) mudar o `SequenciadorFeed` para forçar handle próprio.
+**Escolha:** (b). `quedaDepoisDoFeedAntesDeMarcarPublicado` e o teste concorrente usam `Jdbi` separado; `comOMesmoJdbiAQuedaAoMarcarDesfazTambemOItemDoFeed` fixa o outro comportamento. Ambos terminam sem perda, sem duplicata e sem buraco. Nenhuma mudança de produção. Na composição do `app-worker` (E5-S05), qualquer das duas formas é correta.
+**Como desfazer:** apagar o teste extra e o campo `appSequenciador` do `CaosFeedTest`.

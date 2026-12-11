@@ -1094,3 +1094,5 @@
 - 2026-12-11 09:39 · E5-S04: DESENVOLVER ok
 - 2026-12-11 09:52 · E5-S04: FeedSemBuracosPropriedadesTest + SequenciadorIngenuoDetectadoTest (harness CorridaFeed), sem mudança de produção; mutação vista (propriedade com SequenciadorIngenuo): `leitoresIntercaladosNuncaPulamItem FAILED` / `[seq global sem buraco] ... some elements were not found: [6L, 10L]`; o teste do ingênuo achou leitor que pulou item; suíte inteira verde · próximo: CaosFeedTest
 - 2026-12-11 09:47 · E5-S04: DESENVOLVER ok
+- 2026-12-11 09:55 · E5-S04: CaosFeedTest (relays concorrentes + queda ao marcar), sem mudança de produção; falha vista na 1ª versão: `quedaDepoisDoFeedAntesDeMarcarPublicado` / `expected: 1L but was: 0L` (Jdbi reaproveita o handle na thread → feed na TX do relay; DA-89); suíte inteira verde · próximo: Verificação do plano (revisor)
+- 2026-12-11 09:56 · E5-S04: DESENVOLVER ok

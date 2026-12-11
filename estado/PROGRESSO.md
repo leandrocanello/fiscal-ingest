@@ -1120,3 +1120,5 @@
 - 2026-12-11 13:51 · E4-S07: DESENVOLVER ok
 - 2026-12-11 17:20 · E4-S07: passo 7 — WorkerConfigSubidaTest; falha vista: 'NoSuchBeanDefinitionException at WorkerConfigSubidaTest.java:98' (sem composição); ColetaConfig + ProcessamentoConfig + KekDoAmbiente em worker.config, application.yml com fiscal.postgres/s3/cofre/truststore só por variável; adapter-nfe-nacional, infra-*, cert-vault viram implementation no app-worker; suíte inteira verde, commit feat · próximo: ColetaPontaAPontaWorkerTest
 - 2026-12-11 13:58 · E4-S07: DESENVOLVER ok
+- 2026-12-11 17:45 · E4-S07: passo 8 — ColetaPontaAPontaWorkerTest (WireMock HTTPS needClientAuth + cofre + SeaweedFS + Postgres app); passou de primeira (a composição do passo 7 bastava; nenhum grant faltou); sensibilidade conferida por sabotagem: 'VerificationException at ColetaPontaAPontaWorkerTest.java:221' com o servidor sem confiar no cliente; deps de teste wiremock-standalone + bcpkix; suíte inteira verde, commit test · próximo: HealthWorkerTest
+- 2026-12-11 14:05 · E4-S07: DESENVOLVER ok

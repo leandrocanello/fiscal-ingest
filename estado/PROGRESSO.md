@@ -1108,3 +1108,5 @@
 - 2026-12-11 13:03 · E4-S07: PLANEJAR ok
 - 2026-12-11 13:13 · E4-S07: passo 1 (pré-condição) — main vermelha (ColetorDeCnpjTest.java:284 / ColetorPropriedadesTest.java:111: 'is not abstract and does not override abstract method estadoAtual'; V14/V15 duplicadas); aplicada DA-86 (V17/V18 + estadoAtual nos dublês), suíte inteira verde, commit fix(main) · próximo: PropriedadesWorkerTest (Spring Boot no app-worker)
 - 2026-12-11 13:13 · E4-S07: DESENVOLVER ok
+- 2026-12-11 13:18 · E4-S07: passo 2 — PropriedadesWorkerTest/SemUrlDeSefazNoWorkerTest/ArquiteturaWorkerTest ampliado; falha vista: 'PropriedadesWorkerTest.java:25: error: cannot find symbol' (PropriedadesWorker/PropriedadesNfe inexistentes); app-worker vira Spring Boot (AplicacaoWorker, PropriedadesNfe + PropriedadesWorker, application.yml só com FISCAL_NFE_*), suíte inteira verde, commit feat · próximo: CertificadoDaColetaTest (V24 + JdbiCertificadoDaColeta, DA-90)
+- 2026-12-11 13:18 · E4-S07: DESENVOLVER ok

@@ -21,15 +21,24 @@ dependencies {
     // Payload JSON de docs.coletados (DA-65): só aqui, o domínio fica sem Jackson.
     implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
 
+    // Composição real (E4-S07): só worker.config usa estes módulos (ArquiteturaWorkerTest).
+    implementation(project(":adapter-nfe-nacional"))
+    implementation(project(":infra-postgres"))
+    implementation(project(":infra-blob-s3"))
+    implementation(project(":cert-vault"))
+    implementation("org.jdbi:jdbi3-core:3.45.4")
+    implementation(platform("software.amazon.awssdk:bom:2.29.52"))
+    implementation("software.amazon.awssdk:s3") {
+        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+        exclude(group = "software.amazon.awssdk", module = "apache-client")
+    }
+
     testImplementation(project(":adapter-fake"))
-    // Integração de ponta a ponta (E3-S07): parser real, Postgres real (Testcontainers) e as bases de teste.
-    testImplementation(project(":adapter-nfe-nacional"))
-    testImplementation(project(":infra-postgres"))
+    // Integração de ponta a ponta (E3-S07): Postgres real (Testcontainers) e as bases de teste.
     testImplementation(testFixtures(project(":infra-postgres")))
-    testImplementation(project(":infra-blob-s3"))
     testImplementation(testFixtures(project(":infra-blob-s3")))
-    // Cofre persistente de ponta a ponta (E4-S06): CofreLocal real + JdbiRepositorioCertificados.
-    testImplementation(project(":cert-vault"))
+    // Cofre persistente de ponta a ponta (E4-S06): certificados sintéticos.
     testImplementation(testFixtures(project(":cert-vault")))
+    testImplementation("org.postgresql:postgresql")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 }

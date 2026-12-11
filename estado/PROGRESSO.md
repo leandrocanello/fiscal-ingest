@@ -1118,3 +1118,5 @@
 - 2026-12-11 13:36 · E4-S07: DESENVOLVER ok
 - 2026-12-11 16:50 · E4-S07: passo 6 — LacoWorkerTest + AgendamentoWorkerTest; falha vista: 'AgendamentoWorkerTest.java:8: error: cannot find symbol' (LacoWorker/AgendamentoWorker inexistentes); LacoWorker em worker.laco (Coleta/Relay funcionais, falhas isoladas e logadas sem mensagem), AgendamentoWorker+AgendamentoConfig desligável, fixed-delay no application.yml; suíte inteira verde, commit feat · próximo: WorkerConfigSubidaTest
 - 2026-12-11 13:51 · E4-S07: DESENVOLVER ok
+- 2026-12-11 17:20 · E4-S07: passo 7 — WorkerConfigSubidaTest; falha vista: 'NoSuchBeanDefinitionException at WorkerConfigSubidaTest.java:98' (sem composição); ColetaConfig + ProcessamentoConfig + KekDoAmbiente em worker.config, application.yml com fiscal.postgres/s3/cofre/truststore só por variável; adapter-nfe-nacional, infra-*, cert-vault viram implementation no app-worker; suíte inteira verde, commit feat · próximo: ColetaPontaAPontaWorkerTest
+- 2026-12-11 13:58 · E4-S07: DESENVOLVER ok

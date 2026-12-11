@@ -1159,3 +1159,5 @@
 - 2026-12-11 18:42 · E3-S11: plano aguarda decisão (passo [!]) → [h]
 - 2026-12-11 18:45 · E3-S12: plano escrito (9 passos, opus; DA-103 SO_CHAVE como situação, DA-104 critério "sem XML" + keyset; V25) · próximo: DESENVOLVER E3-S12
 - 2026-12-11 18:45 · E3-S12: PLANEJAR ok
+- 2026-12-11 19:20 · E3-S12: passo 1 — SO_CHAVE primeiro valor de SituacaoDocumento + V25 antecipada (DA-105); falha vista: "FusaoDocumentoTest.java:140: error: cannot find symbol" / "SituacaoDocumentoTest.java:13: error: cannot find symbol"; domain verde; suíte inteira vermelha por causa PRÉ-EXISTENTE da main (V14/V15 duplicadas + app-worker sem `estadoAtual` nos dublês; conserto na auto/E5-S04, DA-86); infra-postgres verde com as duplicatas renomeadas só localmente · próximo: passo 2 (ChaveAcesso.serie/numero)
+- 2026-12-11 19:03 · E3-S12: revertido — suíte vermelha (ver logs/ultimo-teste.log)

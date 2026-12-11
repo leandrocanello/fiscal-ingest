@@ -636,3 +636,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) sai da lista só com `COMPLETO` de confiança ≠ `DECLARADO`; o só declarado continua na lista com a marca `xmlSoDeclarado`; paginação keyset por `documento.id` × (b) qualquer `COMPLETO` tira da lista; paginação por offset.
 - **Escolha:** (a). Coerente com a inv. 9 e com a §4 ("armazenado, mas sinalizado"), e a §11.2 proíbe offset.
 - **Como desfazer:** trocar o `not exists` da consulta em `JdbiChavesSaidaSemXml` e o teste `completoSoDeclaradoContinuaNaListaComMarca`; a paginação é interna à porta.
+
+### DA-105 · 2026-12-11 · E3-S12
+- Contexto: o passo 1 (enum `SO_CHAVE`) quebraria `CatalogoEsquemaTest.todosOsValoresDosEnumsDoDominioSaoAceitos`, que insere todo valor do enum no banco; a V25 estava prevista só no passo 3.
+- Opções: antecipar a V25 para o passo 1 × deixar o teste vermelho até o passo 3.
+- Escolha: antecipar a V25 (mesmo conteúdo do plano); o passo 3 fica só com os testes novos.
+- Como desfazer: mover `V25__situacao_so_chave.sql` para o commit do passo 3.

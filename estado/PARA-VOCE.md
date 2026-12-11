@@ -395,3 +395,8 @@ Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU 
 ### [DUVIDA] E5-S04 — 2026-12-11 — consumidor de docs.coletados "engole" catalogo.mudancas
 - O que é: o `ConsumidorDocsColetados` ignora (retorna sem erro) mensagens de outro tópico, e o relay as marca como publicadas. Hoje não há relay ligado na produção, mas se alguém ligar o relay só com esse consumidor, as mudanças do catálogo nunca chegam ao feed (perda silenciosa para o integrador, inv. 11).
 - Recomendação: no roteador de tópicos (fora do escopo da E5-S04; E3-S08/E5-S05), recusar tópico desconhecido (lançar) em vez de ignorar, e ter teste ponta a ponta catálogo → feed. Também: ajustei 2 asserções do `app-worker` para filtrar por tópico (DA-87).
+
+### [HUMANO] E4-S08 — 2026-12-11 — rodar `./gradlew :app-cli:testCompose` num host com `docker compose`
+- O que é: o host autônomo tem Docker 29 mas não o plugin `docker compose` (nem `docker-compose`). O `ComposeSobeTest` está escrito (usa o binário `docker compose` com projeto próprio e `.env` temporário, em vez de `ComposeContainer`: a CLI precisa de `run -v` com o .pfx) e se pula sozinho sem o plugin. Nunca foi visto passar nem falhar contra o compose real.
+- Opções: (a) instalar `docker-compose-plugin` no host e rodar `./gradlew :app-cli:testCompose`; (b) rodar na sua máquina e colar o resultado/tempo.
+- Recomendação: (b) ou (a) uma vez; se falhar, corrigir o compose/Dockerfiles. O passo seguinte (`GuiaSubirLocalTest`) é independente.

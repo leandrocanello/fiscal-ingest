@@ -1151,3 +1151,5 @@
 - 2026-12-11 18:34 · E4-S08: DESENVOLVER ok
 - 2026-12-11 18:36 · E4-S08: passo dividido; feito a composição do main da CLI (ComposicaoCliTest, falhou por símbolos ausentes → verde; suíte inteira verde) · próximo: ComposeSobeTest (testCompose; docker compose plugin ausente no host, ver ComposeContainer)
 - 2026-12-11 18:36 · E4-S08: DESENVOLVER ok
+- 2026-12-11 19:10 · E4-S08: ComposeSobeTest + task testCompose escritos e commitados; não executado (sem plugin docker compose) → passo [!], PARA-VOCE · próximo: GuiaSubirLocalTest
+- 2026-12-11 18:39 · E4-S08: DESENVOLVER ok

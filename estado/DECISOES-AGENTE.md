@@ -618,3 +618,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) `Composicao` na CLI + `RaizesIcp` (loader de ~60 linhas) lendo o diretório `icp-brasil/` do adapter copiado como **recurso** pelo Gradle (`processResources`), com `FISCAL_TRUSTSTORE` como sobrescrita × (b) mover `TruststoreIcpBrasil` para o `cert-vault` (mexe no adapter e nos testes dele) × (c) CLI exigir sempre `FISCAL_TRUSTSTORE`.
 - **Escolha:** (a). Não toca o adapter; ArchUnit segue verde. O `cli` do compose passou a receber `FISCAL_POSTGRES_DONO_*` e `FISCAL_S3_*` (DA-97: a CLI usa o dono).
 - **Como desfazer:** (b) quando houver um terceiro consumidor do truststore.
+
+### DA-102 · 2026-12-11 · E4-S08
+- Contexto: `ComposeSobeTest` precisa de `docker compose run -v <dir>:/dados:ro cli ...` e de nome de projeto conhecido.
+- Opções: `ComposeContainer` (Testcontainers; sem controle do `run`) × processo `docker compose` com `-p` e `--env-file`.
+- Escolha: processo `docker compose`; o teste se pula (Assumptions) sem o plugin.
+- Como desfazer: trocar por `ComposeContainer` e `exec` nos serviços.

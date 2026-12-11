@@ -1096,3 +1096,5 @@
 - 2026-12-11 09:47 · E5-S04: DESENVOLVER ok
 - 2026-12-11 09:55 · E5-S04: CaosFeedTest (relays concorrentes + queda ao marcar), sem mudança de produção; falha vista na 1ª versão: `quedaDepoisDoFeedAntesDeMarcarPublicado` / `expected: 1L but was: 0L` (Jdbi reaproveita o handle na thread → feed na TX do relay; DA-89); suíte inteira verde · próximo: Verificação do plano (revisor)
 - 2026-12-11 09:56 · E5-S04: DESENVOLVER ok
+- 2026-12-11 09:57 · E5-S04: VERIFICAR ok — suíte inteira verde; mutação sem unique+sem checagem prévia: `SequenciadorFeedTest > republicacaoNaoDuplicaItem() FAILED` (restaurado); mutação nextval já vista em 09:52 (`leitoresIntercaladosNuncaPulamItem FAILED`); nenhuma mudança de produção · próximo: revisor
+- 2026-12-11 10:02 · E5-S04: VERIFICAR ok

@@ -1167,3 +1167,5 @@
 - 2026-12-11 19:23 · E3-S12: DESENVOLVER ok
 - 2026-12-11 19:30 · E3-S12: passo 3 — testes CatalogoEsquemaTest.situacaoAceitaSoChave + JdbiCatalogoTest.registroSoChaveVoltaNaFicha (V25 já existia, DA-105); falha vista com a V25 retirada: "situacaoAceitaSoChave() FAILED" / "violates check constraint" / "FalhaCatalogoException at JdbiCatalogoTest.java:217"; suíte inteira verde · próximo: passo 4 (SituacaoNfe.doEvento → SO_CHAVE)
 - 2026-12-11 19:30 · E3-S12: DESENVOLVER ok
+- 2026-12-11 19:42 · E3-S12: passo 4 — SituacaoNfe.doEvento → SO_CHAVE (teste antigo mudado primeiro + eventoQueNaoCancelaIndicaSoChave); falha vista: "expected: SO_CHAVE / but was: SO_RESUMO at ParserDfeNfeTest.java:174"; dublê do ProcessadorColetadoTest ajustado; suíte inteira verde · próximo: passo 5 (ProcessadorColetadoIntegracaoTest evento de saída → SO_CHAVE)
+- 2026-12-11 19:36 · E3-S12: DESENVOLVER ok

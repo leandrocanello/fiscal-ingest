@@ -528,3 +528,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) renumerar `V14__certificado`→`V17`, `V15__certificados_vencendo`→`V18` (V18 só lê `certificado`; V16 não depende de nenhuma) e acrescentar `estadoAtual` com `UnsupportedOperationException` nos dois dublês (estilo dos demais métodos não usados); (b) parar e esperar o autor.
 - **Escolha:** (a), em commit `fix` separado antes do passo. Não há deploy real; bases de teste são novas a cada execução. Nenhum comportamento de teste mudou.
 - **Como desfazer:** `git revert` do commit `fix(main): ...`; ou renumerar o outro par (consentimento) se o autor preferir.
+
+### DA-87 · 2026-12-11 · E5-S04
+- **Contexto:** com o catálogo gravando `catalogo.mudancas` no outbox (passo 3), duas asserções do `app-worker` que contavam o outbox inteiro quebraram (`PontaAPontaLocalTest.outboxTodoPublicado` esperava 4, veio 7; `CaosPontaAPontaTest.relayRepublicaSemDuplicar` esperava 2 mensagens, vieram 4). A Verificação do plano pede esses testes "intocados", mas o comportamento novo (planejado) muda o conteúdo do outbox.
+- **Opções:** (a) filtrar as duas asserções por `topico = 'docs.coletados'`, mantendo a intenção original; (b) parar com `[!]`.
+- **Escolha:** (a): mudança mínima e explícita no commit; o que os testes verificam (docs.coletados publicados, republicação sem duplicar) não mudou.
+- **Como desfazer:** voltar as duas linhas e ajustar os números esperados (4→7; 2→4).

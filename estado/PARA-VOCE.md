@@ -391,3 +391,7 @@ Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU 
 ### [HUMANO] E5-S04 — 2026-12-11 — main estava quebrada (V14/V15 duplicadas + dublês sem `estadoAtual`)
 - O que houve: após os merges de E4-S03 e E4-S06, a main tinha duas `V14` e duas `V15` (Flyway recusa) e o `app-worker` não compilava os testes. Corrigi na branch `auto/E5-S04` (DA-86): `V17__certificado`, `V18__certificados_vencendo` e stubs nos dois dublês.
 - Recomendação: ao mesclar, conferir se outro PR aberto (E5-S02: V20/V21/V23) não colide; considerar um check no CI que falhe com versão de migration duplicada.
+
+### [DUVIDA] E5-S04 — 2026-12-11 — consumidor de docs.coletados "engole" catalogo.mudancas
+- O que é: o `ConsumidorDocsColetados` ignora (retorna sem erro) mensagens de outro tópico, e o relay as marca como publicadas. Hoje não há relay ligado na produção, mas se alguém ligar o relay só com esse consumidor, as mudanças do catálogo nunca chegam ao feed (perda silenciosa para o integrador, inv. 11).
+- Recomendação: no roteador de tópicos (fora do escopo da E5-S04; E3-S08/E5-S05), recusar tópico desconhecido (lançar) em vez de ignorar, e ter teste ponta a ponta catálogo → feed. Também: ajustei 2 asserções do `app-worker` para filtrar por tópico (DA-87).

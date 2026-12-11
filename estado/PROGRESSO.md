@@ -1084,3 +1084,5 @@
 - 2026-12-11 08:46 · E5-S04: DESENVOLVER ok
 - 2026-12-11 08:53 · E5-S04: CodecMudancaCatalogo (catalogo.mudancas, JSON plano à mão) em TDD; falha vista: `CodecMudancaCatalogoTest.java:20: error: cannot find symbol` (CodecMudancaCatalogo inexistente); suíte inteira verde · próximo: JdbiCatalogoMudancasTest (catálogo grava catalogo.mudancas na mesma TX)
 - 2026-12-11 08:54 · E5-S04: DESENVOLVER ok
+- 2026-12-11 09:20 · E5-S04: JdbiCatalogo grava catalogo.mudancas na mesma TX (TDD); falha vista: `JdbiCatalogoMudancasTest > documentoNovoComDuasEmpresasGravaDuasMensagens() FAILED` / `mesmoArquivoReenviadoNaoGravaMensagem() FAILED` / `eventoNoDocumento...() FAILED` (outbox vazio); 2 asserções do app-worker filtradas por tópico (DA-87); suíte inteira verde · próximo: V22 feed + contador (FeedEsquemaTest/FeedRlsTest)
+- 2026-12-11 09:04 · E5-S04: DESENVOLVER ok

@@ -17,6 +17,8 @@ import br.com.doc.ingest.domain.catalogo.ResultadoRegistro;
 import br.com.doc.ingest.domain.catalogo.SituacaoDocumento;
 import br.com.doc.ingest.domain.catalogo.TipoArquivo;
 import br.com.doc.ingest.domain.catalogo.VinculoEmpresa;
+import br.com.doc.ingest.domain.feed.MudancaCatalogo;
+import br.com.doc.ingest.domain.feed.MudancasDoRegistro;
 import br.com.doc.ingest.domain.model.ChaveAcesso;
 import br.com.doc.ingest.domain.model.Cnpj;
 import org.jdbi.v3.core.Handle;
@@ -30,11 +32,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -66,6 +70,7 @@ public final class JdbiCatalogo implements Catalogo {
             }
             Optional<Long> arquivoNovo = inserirArquivo(h, registro, documentoId);
             long arquivoId = arquivoNovo.orElseGet(() -> lerArquivoId(h, documentoId, registro.blob().sha256()));
+            Set<Long> empresasJaVinculadas = lerEmpresasVinculadas(h, documentoId);
             List<VinculoEmpresa> vinculosNovos = new ArrayList<>();
             for (VinculoEmpresa vinculo : registro.vinculos()) {
                 if (inserirVinculo(h, registro.tenantId(), documentoId, vinculo)) {
@@ -73,8 +78,10 @@ public final class JdbiCatalogo implements Catalogo {
                 }
             }
             boolean provenienciaNova = inserirProveniencia(h, registro, arquivoId);
-            return new ResultadoRegistro(documentoId, arquivoId, criado.isPresent(), alterado,
+            var resultado = new ResultadoRegistro(documentoId, arquivoId, criado.isPresent(), alterado,
                     arquivoNovo.isPresent(), provenienciaNova, vinculosNovos);
+            publicarMudancas(h, registro.tenantId(), resultado, empresasJaVinculadas);
+            return resultado;
         });
     }
 
@@ -225,6 +232,22 @@ public final class JdbiCatalogo implements Catalogo {
                 .bind("empresa", vinculo.empresaId())
                 .bind("direcao", vinculo.direcao().name())
                 .execute() > 0;
+    }
+
+    /** Empresas vinculadas antes deste registro (o documento já está travado ou acabou de nascer). */
+    private static Set<Long> lerEmpresasVinculadas(Handle h, long documentoId) {
+        return Set.copyOf(h.createQuery("select distinct empresa_id from documento_empresa where documento_id = :documento")
+                .bind("documento", documentoId)
+                .mapTo(Long.class)
+                .list());
+    }
+
+    /** {@code catalogo.mudancas} na mesma transação do registro (DA-76, ADR-015): falhou o registro, não há mensagem. */
+    private void publicarMudancas(Handle h, long tenantId, ResultadoRegistro resultado, Set<Long> empresasJaVinculadas) {
+        Instant agora = clock.instant();
+        for (MudancaCatalogo mudanca : MudancasDoRegistro.calcular(tenantId, resultado, empresasJaVinculadas, agora)) {
+            OutboxSql.inserir(h, CodecMudancaCatalogo.codificar(mudanca), agora);
+        }
     }
 
     private static boolean inserirProveniencia(Handle h, RegistroArquivo registro, long arquivoId) {

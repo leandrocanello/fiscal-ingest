@@ -2,6 +2,9 @@
 spring:
   application:
     name: fiscal-worker
+  main:
+    # sem banner: toda linha do console é JSON (ADR-028)
+    banner-mode: off
   threads:
     virtual:
       enabled: true
@@ -51,3 +54,10 @@ management:
     health:
       show-details: never
       show-components: never
+
+# Logs JSON no console (ADR-028, DA-92): formato logstash (@timestamp, level, message + MDC fonte/ambiente/cnpj
+# mascarado). Nunca segredo nem XML (inv. 13).
+logging:
+  structured:
+    format:
+      console: logstash

@@ -1,11 +1,13 @@
 package br.com.doc.ingest.worker.laco;
 
+import br.com.doc.ingest.domain.coleta.ChaveColeta;
 import br.com.doc.ingest.domain.coleta.ColetaReivindicada;
 import br.com.doc.ingest.domain.coleta.FilaColeta;
 import br.com.doc.ingest.domain.coleta.PedidoReivindicacao;
 import br.com.doc.ingest.worker.coleta.ResultadoColeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 import java.util.List;
 import java.util.Objects;
@@ -14,11 +16,15 @@ import java.util.Objects;
  * Um ciclo do worker (§6.3): reivindica estados vencidos, coleta cada um e, no fim, publica a outbox.
  * Falha numa coleta não impede as demais, e falha do claim ou do relay não derruba o laço: tudo é logado
  * só com o tipo da exceção (sem mensagem, que pode trazer dado do banco ou da fonte; inv. 13). Uma coleta
- * que falhou fica com o lease até ele vencer. Sem Spring: o agendamento é um bean fino em {@code worker.config}.
+ * que falhou fica com o lease até ele vencer. Cada coleta roda com {@code fonte}, {@code ambiente} e {@code cnpj}
+ * (mascarado) no MDC, que vira campo do log JSON (ADR-028). Sem Spring: o agendamento é um bean fino em {@code worker.config}.
  */
 public final class LacoWorker {
 
     private static final Logger LOG = LoggerFactory.getLogger(LacoWorker.class);
+    static final String MDC_FONTE = "fonte";
+    static final String MDC_AMBIENTE = "ambiente";
+    static final String MDC_CNPJ = "cnpj";
 
     /** Coleta de um item reivindicado (na composição, {@code ColetaAutenticada::coletar}). */
     @FunctionalInterface
@@ -52,16 +58,21 @@ public final class LacoWorker {
         List<ColetaReivindicada> itens = reivindicar();
         int falhas = 0;
         for (ColetaReivindicada item : itens) {
+            ChaveColeta chave = item.posicao().chave();
+            // MDC só com fonte, ambiente e CNPJ mascarado (inv. 13); limpo no finally, mesmo com exceção
+            MDC.put(MDC_FONTE, chave.fonte().id());
+            MDC.put(MDC_AMBIENTE, chave.ambiente().name());
+            MDC.put(MDC_CNPJ, chave.cnpj().mascarado());
             try {
                 ResultadoColeta r = coleta.coletar(item);
-                LOG.debug("coleta concluída: fonte={} ambiente={} resultado={}",
-                        item.posicao().chave().fonte().id(), item.posicao().chave().ambiente(),
-                        r.getClass().getSimpleName());
+                LOG.info("coleta concluída: resultado={}", r.getClass().getSimpleName());
             } catch (RuntimeException e) {
                 falhas++;
-                LOG.error("coleta falhou: fonte={} ambiente={} erro={}",
-                        item.posicao().chave().fonte().id(), item.posicao().chave().ambiente(),
-                        e.getClass().getName());
+                LOG.error("coleta falhou: erro={}", e.getClass().getName());
+            } finally {
+                MDC.remove(MDC_FONTE);
+                MDC.remove(MDC_AMBIENTE);
+                MDC.remove(MDC_CNPJ);
             }
         }
         return new ResumoCiclo(itens.size(), falhas, publicar());

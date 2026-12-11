@@ -76,6 +76,32 @@ class LacoWorkerTest {
     }
 
     @Test
+    void cadaColetaRodaComFonteAmbienteECnpjMascaradoNoMdcQueELimpoDepois() {
+        fila.devolver = List.of(item("11222333000181"), item("11444777000161"));
+        List<java.util.Map<String, String>> vistos = new ArrayList<>();
+        LacoWorker laco = new LacoWorker(fila,
+                r -> {
+                    vistos.add(org.slf4j.MDC.getCopyOfContextMap());
+                    if (cnpj(r).equals("11222333000181")) {
+                        throw new IllegalStateException("falha de teste");
+                    }
+                    return new ResultadoColeta.SemAdapter();
+                },
+                () -> { vistos.add(org.slf4j.MDC.getCopyOfContextMap()); return 0; },
+                PEDIDO);
+
+        laco.ciclo();
+
+        assertThat(vistos).hasSize(3);
+        assertThat(vistos.get(0)).containsEntry("fonte", "nfe-nacional").containsEntry("ambiente", "HOMOLOGACAO")
+                .containsEntry("cnpj", "***0181");
+        assertThat(vistos.get(1)).containsEntry("cnpj", "***0161");
+        assertThat(vistos.get(2) == null ? java.util.Map.<String, String>of() : vistos.get(2))
+                .doesNotContainKeys("fonte", "ambiente", "cnpj");
+        assertThat(org.slf4j.MDC.getCopyOfContextMap()).isNullOrEmpty();
+    }
+
+    @Test
     void excecaoDoRelayNaoDerrubaOLaco() {
         fila.devolver = List.of(item("11222333000181"));
         LacoWorker laco = new LacoWorker(fila,

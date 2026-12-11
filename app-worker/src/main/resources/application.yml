@@ -16,3 +16,8 @@ fiscal:
         ligado: ${FISCAL_NFE_PRODUCAO_LIGADO:false}
         distribuicao-url: ${FISCAL_NFE_PRODUCAO_DISTRIBUICAO_URL:}
   # fiscal.worker.* tem padrões em PropriedadesWorker; sobrescreva por FISCAL_WORKER_* (relaxed binding).
+  # fixed-delay fica explícito aqui porque o @Scheduled lê o placeholder do Environment, não o record.
+  worker:
+    fixed-delay: ${FISCAL_WORKER_FIXED_DELAY:30s}
+    agendamento:
+      ligado: ${FISCAL_WORKER_AGENDAMENTO_LIGADO:true}

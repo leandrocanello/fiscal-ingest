@@ -1,7 +1,7 @@
 {
   "data": "2026-12-11",
-  "diff_hoje": 1667,
-  "chamadas_hoje": 30,
+  "diff_hoje": 1702,
+  "chamadas_hoje": 31,
   "revertidas_hoje": 4,
   "base": {
     "E1-S04": "main",
@@ -83,6 +83,6 @@
     "E4-S06": 0,
     "E5-S02": 0,
     "E5-S04": 0,
-    "E4-S07": 1
+    "E4-S07": 0
   }
 }

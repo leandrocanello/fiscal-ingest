@@ -1126,3 +1126,5 @@
 - 2026-12-11 14:10 · E4-S07: DESENVOLVER ok
 - 2026-12-11 14:12 · E4-S07: revertido — chamada terminou com ERRO
 - 2026-12-11 14:12 · E4-S07: revertido — limite de uso no meio da chamada
+- 2026-12-11 18:10 · E4-S07: passo 10 — LogsJsonWorkerTest; falha vista: 'Expecting actual not to be empty at LogsJsonWorkerTest.java:222' (logs em texto, nenhuma linha no ciclo) e 'Expecting actual not to be null at LacoWorkerTest.java:96' (sem MDC); logstash no console + banner off, MDC fonte/ambiente/cnpj mascarado no LacoWorker com limpeza no finally, 'coleta concluída' em info; suíte inteira verde, commit feat · próximo: Verificação (DoisWorkersMesmoCnpjTest, S3ForaNaColetaTest)
+- 2026-12-11 18:05 · E4-S07: DESENVOLVER ok

@@ -576,3 +576,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) um `RoteadorOutbox` por tópico que **lança** para tópico desconhecido (a mensagem fica pendente; o relay isola a chave, §6.5) × (b) ignorar.
 - **Escolha:** (a). Mensagem pendente aparece na métrica "idade do outbox"; mensagem engolida some (inv. 11). `catalogo.mudancas` entra no roteador quando a E5-S04 for mesclada.
 - **Como desfazer:** trocar o ramo `default` do roteador.
+
+### DA-95 · 2026-12-11 · E4-S07
+- **Contexto:** o `LogsJsonWorkerTest` precisa de ao menos uma linha da coleta com MDC num ciclo normal. A linha "coleta concluída" do `LacoWorker` estava em `debug`, e `logging.level` vindo de `@DynamicPropertySource` não chega ao sistema de log (ele é configurado antes).
+- **Opções:** (a) subir a linha para `info`; (b) `logging.level` fixo num `application.yml` de teste; (c) testar só o MDC no unitário.
+- **Escolha:** (a). Uma linha por CNPJ por ciclo, só com fonte, ambiente, CNPJ mascarado e o tipo do resultado. Ajuda na operação; o volume é aceitável até a Fase 10.
+- **Como desfazer:** voltar para `LOG.debug` no `LacoWorker` e fixar `logging.level.br.com.doc.ingest.worker=DEBUG` no teste.

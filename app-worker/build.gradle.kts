@@ -1,8 +1,20 @@
 // app-worker — fetcher + processor (CLAUDE.md §19, DA-32).
-// Por ora sem Spring: o código de produção só conhece portas do domínio (verificado por ArchUnit).
-// Adapter e infra entram só nos testes até existir composição (E3-S08).
+// Executável Spring Boot (ADR-027, E4-S07): Spring só em worker.config e AplicacaoWorker; coleta,
+// processador e push continuam só com portas do domínio (verificado por ArchUnit).
+
+plugins {
+    id("org.springframework.boot") version "3.5.16"
+    id("io.spring.dependency-management") version "1.1.7"
+}
+
+// O BOM do Spring gerencia o Testcontainers 1.x; o projeto usa o 2.x (Docker Engine 29, DA-11).
+extra["testcontainers.version"] = "2.0.2"
 
 dependencies {
+    // Composição (worker.config): propriedades, agendamento e logs (ADR-027/028).
+    implementation("org.springframework.boot:spring-boot-starter")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+
     implementation(project(":domain"))
     // Processor da porta push (E5-S02): parser seguro, ZIP com limites e classificação pela raiz.
     implementation(project(":ingest-push"))

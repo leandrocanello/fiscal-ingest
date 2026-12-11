@@ -1,0 +1,18 @@
+# app-worker (E4-S07). Tudo vem do ambiente; nenhum segredo e nenhuma URL do AN aqui (inv. 13 e 14, DA-7).
+spring:
+  application:
+    name: fiscal-worker
+  threads:
+    virtual:
+      enabled: true
+
+fiscal:
+  nfe:
+    ambientes:
+      homologacao:
+        ligado: ${FISCAL_NFE_HOMOLOGACAO_LIGADO:false}
+        distribuicao-url: ${FISCAL_NFE_HOMOLOGACAO_DISTRIBUICAO_URL:}
+      producao:
+        ligado: ${FISCAL_NFE_PRODUCAO_LIGADO:false}
+        distribuicao-url: ${FISCAL_NFE_PRODUCAO_DISTRIBUICAO_URL:}
+  # fiscal.worker.* tem padrões em PropriedadesWorker; sobrescreva por FISCAL_WORKER_* (relaxed binding).

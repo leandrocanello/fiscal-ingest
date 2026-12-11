@@ -546,3 +546,33 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 **Opções:** (a) testar só com a mesma instância; (b) testar com instâncias separadas (feed confirma antes de marcar — pior caso, "pelo menos uma vez") e documentar o caso da mesma instância em teste próprio; (c) mudar o `SequenciadorFeed` para forçar handle próprio.
 **Escolha:** (b). `quedaDepoisDoFeedAntesDeMarcarPublicado` e o teste concorrente usam `Jdbi` separado; `comOMesmoJdbiAQuedaAoMarcarDesfazTambemOItemDoFeed` fixa o outro comportamento. Ambos terminam sem perda, sem duplicata e sem buraco. Nenhuma mudança de produção. Na composição do `app-worker` (E5-S05), qualquer das duas formas é correta.
 **Como desfazer:** apagar o teste extra e o campo `appSequenciador` do `CaosFeedTest`.
+
+### DA-90 · 2026-12-11 · E4-S07
+- **Contexto:** depois do claim, o worker precisa da `Credencial` do CNPJ consultado. `estado_coleta.certificado_id` existe (E4-S04), mas `CofreDeCertificados.abrir` pede `(tenantId, certificadoId)`, e a coleta não tem tenant (§8.1). Com a RLS forçada, o `fiscal_app` não lê `certificado` sem `app.tenant_id`.
+- **Opções:** (a) função `security definer` `certificado_da_coleta(fonte, cnpj, ambiente)`, do papel `fiscal_vigia_certificado` (V15), que devolve só `(tenant_id, certificado_id)`, numa migration nova `V24` (V22 está reservada ao feed, DA-78); (b) papel com BYPASSRLS; (c) um método novo no cofre sem tenant.
+- **Escolha:** (a). Segue o precedente já aceito (V11/V15: privilégio mínimo, `search_path` fixo, sem execução por `public`). O cofre continua conferindo o tenant ao abrir.
+- **Como desfazer:** apagar a V24 (antes de um deploy real) e a classe `JdbiCertificadoDaColeta`.
+
+### DA-91 · 2026-12-11 · E4-S07
+- **Contexto:** o `NfeNacionalAdapter` guarda o transporte da última `autenticar` (campo `volatile`). Um adapter compartilhado entre CNPJs coletados em paralelo usaria o certificado errado.
+- **Opções:** (a) um adapter novo por coleta reivindicada (barato), todos com o mesmo `CacheSslContext`, para o handshake continuar em cache; (b) um adapter compartilhado e coletas em série; (c) mudar o adapter para receber a credencial em cada chamada.
+- **Escolha:** (a). Não mexe no contrato do `SourceAdapter`, e a `Credencial` é zerada logo depois de `autenticar`.
+- **Como desfazer:** trocar a `FabricaAdapterColeta` por um singleton e serializar o laço.
+
+### DA-92 · 2026-12-11 · E4-S07
+- **Contexto:** a ADR-028 pede logs JSON com Logback, e a §20 pede health. Os docs não escolhem o encoder nem o transporte do health.
+- **Opções:** logs: (a) logging estruturado nativo do Spring Boot 3.5 (`logging.structured.format.console=logstash`, sobre o Logback, sem dependência nova) × (b) `logstash-logback-encoder`. Health: (a) `spring-boot-starter-web` + actuator, expondo só `health`, sem detalhes para fora e com porta configurável × (b) worker sem HTTP.
+- **Escolha:** (a) nos dois. Sem lib nova, e o docker-compose da E4-S08 precisa de um healthcheck HTTP.
+- **Como desfazer:** trocar a propriedade pelo encoder; remover o starter web/actuator.
+
+### DA-93 · 2026-12-11 · E4-S07
+- **Contexto:** os docs não dizem se o worker aplica as migrations, com qual login entra no banco, nem de onde vem a KEK local no self-host.
+- **Opções:** (a) o worker não migra (igual ao app-api) e entra só com o login herdado de `fiscal_app`; a KEK vem de variáveis de ambiente (`FISCAL_COFRE_KEK_ID` + `FISCAL_COFRE_KEK_BASE64`), e falta de KEK impede a subida; (b) Flyway na subida, com login de dono.
+- **Escolha:** (a). Privilégio mínimo (§13), e a RLS vale também no worker. Quem migra é a E4-S08 (compose/CLI).
+- **Como desfazer:** um bean opcional `Migracoes.aplicar` ligado por propriedade.
+
+### DA-94 · 2026-12-11 · E4-S07
+- **Contexto:** a `[DUVIDA] E5-S04` aponta que o `ConsumidorDocsColetados` ignora tópicos de outros consumidores, e o relay os marca como publicados.
+- **Opções:** (a) um `RoteadorOutbox` por tópico que **lança** para tópico desconhecido (a mensagem fica pendente; o relay isola a chave, §6.5) × (b) ignorar.
+- **Escolha:** (a). Mensagem pendente aparece na métrica "idade do outbox"; mensagem engolida some (inv. 11). `catalogo.mudancas` entra no roteador quando a E5-S04 for mesclada.
+- **Como desfazer:** trocar o ramo `default` do roteador.

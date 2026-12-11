@@ -387,3 +387,7 @@ Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU 
 - O que houve: na 1ª rodada de `./gradlew test`, só `:ingest-push:test` falhou (saída filtrada, sem relatório de falha de teste: provável crash/memória do worker com as bombas de ZIP rodando em paralelo aos Testcontainers). Isolado passou, e a suíte inteira com `--rerun-tasks` passou (49/49).
 - Recomendação: se repetir, limitar `maxHeapSize`/`maxParallelForks` do teste do `ingest-push` ou reduzir a bomba de 300 MiB dos testes com padrões.
 - Também: o `XmlSeguro` do adapter NF-e usa `XMLInputFactory.newFactory()` e pode ter o mesmo problema que o `XmlPushSeguro` tinha (Woodstox no classpath recusa `jdk.xml.*`); vale trocar por `newDefaultFactory()` numa subetapa própria.
+
+### [HUMANO] E5-S04 — 2026-12-11 — main estava quebrada (V14/V15 duplicadas + dublês sem `estadoAtual`)
+- O que houve: após os merges de E4-S03 e E4-S06, a main tinha duas `V14` e duas `V15` (Flyway recusa) e o `app-worker` não compilava os testes. Corrigi na branch `auto/E5-S04` (DA-86): `V17__certificado`, `V18__certificados_vencendo` e stubs nos dois dublês.
+- Recomendação: ao mesclar, conferir se outro PR aberto (E5-S02: V20/V21/V23) não colide; considerar um check no CI que falhe com versão de migration duplicada.

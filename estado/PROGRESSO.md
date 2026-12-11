@@ -1078,3 +1078,7 @@
 - 2026-12-11 08:35 · E5-S02: REVISAR — APROVAR PARA PR (invariantes 5/6/7/9/13 com teste; 6 achados não bloqueantes, ex.: cabeçalho longo/malformado → 500 após blob) · próximo: abrir PR; tratar achados na E5-S03
 - 2026-12-11 08:35 · E5-S02: REVISAR ok
 - 2026-12-11 08:35 · E5-S02: PR aberto para revisão
+- 2026-12-11 08:35 · E5-S04: branch sem commits próprios atualizada para origin/main
+- 2026-12-11 · E5-S04 falha vista (passo 1): `MudancasDoRegistroTest.java:25: error: cannot find symbol` / `MudancaCatalogoTest.java:15: error: cannot find symbol` (MudancaCatalogo/MudancasDoRegistro inexistentes)
+- 2026-12-11 08:46 · E5-S04: main estava vermelha (V14/V15 duplicadas + dublês sem `estadoAtual`); fix em commit separado (DA-86, PARA-VOCE) · domínio `feed` (MudancaCatalogo, TipoMudanca, MudancasDoRegistro) com 8 testes; suíte inteira verde · próximo: CodecMudancaCatalogo (infra-postgres)
+- 2026-12-11 08:46 · E5-S04: DESENVOLVER ok

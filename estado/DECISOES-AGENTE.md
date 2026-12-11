@@ -522,3 +522,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) `V23__recebimento_rejeicao_unica.sql`; (b) usar V22 e renumerar no merge.
 - **Escolha:** (a). Índice único parcial em `recebimento_resultado (recebimento_id) where status = 'REJEITADO'`; `recebimento_id` já é único globalmente, e a FK composta garante o tenant. Tenant errado → `FalhaRecebimentoException` (FK), sem causa (inv. 13).
 - **Como desfazer:** renomear a migration antes do primeiro deploy real (quem mesclar por último confere a ordem, DA-74).
+
+### DA-86 · 2026-12-11 · E5-S04
+- **Contexto:** a main (39b44b4) não compila nem migra: o merge de E4-S03 e E4-S06 deixou `V14`/`V15` duplicadas (`consentimento`/`coleta_consentida` × `certificado`/`certificados_vencendo`) e dois dublês de teste do `app-worker` sem o método novo `estadoAtual` de `EstadoColetaRepositorio`. Sem isso a suíte inteira fica vermelha e nenhum passo da E5-S04 pode ser comitado verde.
+- **Opções:** (a) renumerar `V14__certificado`→`V17`, `V15__certificados_vencendo`→`V18` (V18 só lê `certificado`; V16 não depende de nenhuma) e acrescentar `estadoAtual` com `UnsupportedOperationException` nos dois dublês (estilo dos demais métodos não usados); (b) parar e esperar o autor.
+- **Escolha:** (a), em commit `fix` separado antes do passo. Não há deploy real; bases de teste são novas a cada execução. Nenhum comportamento de teste mudou.
+- **Como desfazer:** `git revert` do commit `fix(main): ...`; ou renumerar o outro par (consentimento) se o autor preferir.

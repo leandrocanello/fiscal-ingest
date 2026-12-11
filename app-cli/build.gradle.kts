@@ -12,9 +12,16 @@ application {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":infra-postgres"))
+    implementation(project(":infra-blob-s3"))
+    implementation(platform("software.amazon.awssdk:bom:2.29.52"))
+    implementation("software.amazon.awssdk:s3") {
+        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+        exclude(group = "software.amazon.awssdk", module = "apache-client")
+    }
     implementation("org.postgresql:postgresql:42.7.4")
 
     testImplementation(testFixtures(project(":infra-postgres")))
+    testImplementation(testFixtures(project(":infra-blob-s3")))
     testImplementation("org.postgresql:postgresql:42.7.4")
 
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")

@@ -1114,3 +1114,5 @@
 - 2026-12-11 13:28 · E4-S07: DESENVOLVER ok
 - 2026-12-11 13:36 · E4-S07: passo 4 — ColetaAutenticadaTest; falha vista: 'ColetaAutenticadaTest.java:61: error: cannot find symbol' / 'package CertificadoDaColeta does not exist'; ColetaAutenticada + CertificadoDaColeta + FabricaAdapterColeta, ResultadoColeta.SemCredencial/SemAdapter, credencial zerada no finally, adapter novo por coleta; suíte inteira verde, commit feat · próximo: RoteadorOutboxTest (DA-94)
 - 2026-12-11 13:32 · E4-S07: DESENVOLVER ok
+- 2026-12-11 13:36 · E4-S07: passo 5 — RoteadorOutboxTest; falha vista: 'RoteadorOutboxTest.java:32: error: cannot find symbol' (RoteadorOutbox inexistente); RoteadorOutbox + TopicoDesconhecidoException em worker.outbox, com RelayOutbox+Postgres a mensagem de tópico desconhecido fica pendente e as outras chaves seguem; suíte inteira verde, commit feat · próximo: LacoWorkerTest
+- 2026-12-11 13:36 · E4-S07: DESENVOLVER ok

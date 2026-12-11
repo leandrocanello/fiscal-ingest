@@ -1090,3 +1090,5 @@
 - 2026-12-11 09:20 · E5-S04: DESENVOLVER ok
 - 2026-12-11 09:29 · E5-S04: SequenciadorFeed (contador com lock, idempotente, recusa tópico/payload inválido) em TDD; falha vista: `SequenciadorFeedTest > publicarGravaItemComSeqUm() FAILED` / `java.lang.UnsupportedOperationException` / `7 tests completed, 5 failed`; suíte inteira verde · próximo: JdbiFeed + LeitorFeed (JdbiFeedTest)
 - 2026-12-11 09:29 · E5-S04: DESENVOLVER ok
+- 2026-12-11 09:39 · E5-S04: LeitorFeed/ItemFeed/PaginaFeed + JdbiFeed em TDD; falha vista: `JdbiFeedTest > lerDesdeZeroComecaDoPrimeiro() FAILED` / `java.lang.UnsupportedOperationException at JdbiFeedTest.java:78` (5 de 5 falharam); suíte inteira verde · próximo: FeedSemBuracosPropriedadesTest + SequenciadorIngenuoDetectadoTest
+- 2026-12-11 09:39 · E5-S04: DESENVOLVER ok

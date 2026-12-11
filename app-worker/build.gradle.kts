@@ -41,4 +41,9 @@ dependencies {
     testImplementation(testFixtures(project(":cert-vault")))
     testImplementation("org.postgresql:postgresql")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
+    // Ponta a ponta com o adapter real (E4-S07): AN simulado por WireMock HTTPS com mTLS (inv. 14). O standalone
+    // é sombreado, então o Jetty dele não briga com as versões gerenciadas pelo BOM do Spring Boot.
+    testImplementation("org.wiremock:wiremock-standalone:3.9.1")
+    // Só para gerar o certificado de servidor "localhost" do WireMock em memória (DA-9).
+    testImplementation("org.bouncycastle:bcpkix-jdk18on:1.79")
 }

@@ -1122,3 +1122,5 @@
 - 2026-12-11 13:58 · E4-S07: DESENVOLVER ok
 - 2026-12-11 17:45 · E4-S07: passo 8 — ColetaPontaAPontaWorkerTest (WireMock HTTPS needClientAuth + cofre + SeaweedFS + Postgres app); passou de primeira (a composição do passo 7 bastava; nenhum grant faltou); sensibilidade conferida por sabotagem: 'VerificationException at ColetaPontaAPontaWorkerTest.java:221' com o servidor sem confiar no cliente; deps de teste wiremock-standalone + bcpkix; suíte inteira verde, commit test · próximo: HealthWorkerTest
 - 2026-12-11 14:05 · E4-S07: DESENVOLVER ok
+- 2026-12-11 14:09 · E4-S07: passo 9 — HealthWorkerTest; falha vista: 'ClassCastException at HealthWorkerTest.java:82' (contexto sem servidor web); starter-web + actuator, SaudeConfig com postgresHealthIndicator (select 1) e blobStoreHealthIndicator (headBucket), só health exposto, show-details/components=never, porta FISCAL_WORKER_PORTA; suíte inteira verde, commit feat · próximo: LogsJsonWorkerTest
+- 2026-12-11 14:10 · E4-S07: DESENVOLVER ok

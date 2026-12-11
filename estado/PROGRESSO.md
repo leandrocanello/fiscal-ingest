@@ -1102,3 +1102,4 @@
 - 2026-12-11 10:05 · E5-S04: REVISAR ok
 - 2026-12-11 10:05 · E5-S04: PR aberto para revisão
 - 2026-12-11 10:06 · E4-S07: revertido — chamada terminou com ERRO
+- 2026-12-11 10:06 · E4-S07: revertido — limite de uso no meio da chamada

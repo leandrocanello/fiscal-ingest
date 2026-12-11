@@ -50,6 +50,24 @@ class MigracoesTest extends PostgresTestBase {
     }
 
     @Test
+    void aplicaV22ECriaFeedEContador() {
+        DataSource ds = dataSourceNoSchema("mig_feed");
+
+        Migracoes.aplicar(ds);
+
+        Jdbi jdbi = Jdbi.create(ds);
+        List<String> versoes = jdbi.withHandle(h -> h.createQuery(
+                        "select version from flyway_schema_history where success order by installed_rank")
+                .mapTo(String.class).list());
+        List<String> tabelas = jdbi.withHandle(h -> h.createQuery(
+                        "select table_name from information_schema.tables where table_schema = 'mig_feed' "
+                                + "and table_name in ('feed', 'feed_sequencia') order by table_name")
+                .mapTo(String.class).list());
+        assertThat(versoes).contains("22");
+        assertThat(tabelas).containsExactly("feed", "feed_sequencia");
+    }
+
+    @Test
     void reaplicarEhNoOp() {
         DataSource ds = dataSourceNoSchema("mig_reaplica");
 

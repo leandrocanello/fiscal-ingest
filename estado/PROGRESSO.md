@@ -1070,3 +1070,6 @@
 - 2026-12-11 · E5-S02: falha vista — `IngestaoIntegracaoTest`/`CaosIngestaoTest` 6/6 falhando: `No qualifying bean of type 'br.com.doc.ingest.domain.push.AutenticadorIngestao' available` (sem composição)
 - 2026-12-11 08:50 · E5-S02: IngestaoConfig + IngestaoIntegracaoTest + CaosIngestaoTest (Postgres real, XXE rejeitado pelo processor, queda entre blob e registro sem duplicar); suíte verde · próximo: api-contract mínimo (IngestaoContratoTest + openapi.yaml)
 - 2026-12-11 08:29 · E5-S02: DESENVOLVER ok
+- 2026-12-11 · E5-S02: falha vista — `IngestaoContratoTest > initializationError FAILED · java.lang.AssertionError at IngestaoContratoTest.java:63` (api-contract/openapi.yaml ausente)
+- 2026-12-11 09:10 · E5-S02: api-contract/openapi.yaml + IngestaoContratoTest (7 testes; códigos, cabeçalhos e campos batem com o MockMvc); suíte verde; Desenvolvimento concluído · próximo: Verificação (propriedades jqwik ReceberArquivo/DescompactadorZip e checklist)
+- 2026-12-11 08:32 · E5-S02: DESENVOLVER ok

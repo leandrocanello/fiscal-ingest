@@ -1145,3 +1145,5 @@
 - 2026-12-11 18:27 · E4-S08: DESENVOLVER ok
 - 2026-12-11 18:28 · E4-S08: ConsentimentoCliTest (falhou por falta de ComandoConsentimento) → ComandoConsentimento; suíte verde · próximo: CertificadoCliTest
 - 2026-12-11 18:29 · E4-S08: DESENVOLVER ok
+- 2026-12-11 18:31 · E4-S08: ComandoCertificado (cofre + estado_coleta + rotação; senha por Supplier, nunca argv) com CertificadoCliTest; falha inicial: ComandoCertificado inexistente (erro de compilação) · próximo: ComposeEstaticoTest (docker-compose, .env.example, Dockerfiles). Pendente: ligar os comandos reais no ClienteCli.main (env: KEK, truststore FISCAL_TRUSTSTORE, senha FISCAL_CLI_PFX_SENHA)
+- 2026-12-11 18:31 · E4-S08: DESENVOLVER ok

@@ -1063,3 +1063,7 @@
 - 2026-12-11 · E5-S02: falha vista — `ProcessadorRecebimentoTest` 11/12 falhando (`UnsupportedOperationException` no esqueleto); depois `ExceptionInInitializerError: Unrecognized property 'jdk.xml.entityExpansionLimit'` no `XmlPushSeguro` (Woodstox no classpath do worker)
 - 2026-12-11 · E5-S02: ProcessadorRecebimento + porta ResultadosRecebimento (passo dividido, DA-84; XmlPushSeguro → newDefaultFactory); suíte verde (ece98dc) · próximo: JdbiResultadosRecebimentoTest
 - 2026-12-11 08:18 · E5-S02: DESENVOLVER ok
+- 2026-12-11 · E5-S02: falha vista — `JdbiResultadosRecebimentoTest` 4/4 falhando (`UnsupportedOperationException: ainda não implementado` no esqueleto)
+- 2026-12-11 · E5-S02: JdbiResultadosRecebimento + V23 (índice único parcial da rejeição; DA-85); suíte verde · próximo: IngestaoIntegracaoTest + CaosIngestaoTest
+- 2026-12-11 08:25 · E5-S02: JdbiResultadosRecebimento + V23 commitados (5ca664d), suíte verde · próximo: IngestaoIntegracaoTest + CaosIngestaoTest
+- 2026-12-11 08:25 · E5-S02: DESENVOLVER ok

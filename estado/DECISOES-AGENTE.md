@@ -516,3 +516,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** granularidade (a) qualquer item inseguro, malformado, grande ou desconhecido rejeita o pacote inteiro × (b) rejeição parcial por item (exige tabela por item); payload sem nome de origem → item único chamado `arquivo`.
 - **Escolha:** (a): conteúdo hostil num pacote torna o pacote suspeito, e o agente controla o que manda; o bruto fica no blob para reprocesso se a regra mudar. Motivos novos `RAIZ_DESCONHECIDA` e `XML_GRANDE` (códigos, inv. 13). Passo dividido: processor + porta agora; `JdbiResultadosRecebimento` no próximo passo.
 - **Como desfazer:** trocar o `return rejeitar(...)` do laço por acumulação por item e criar `recebimento_item_resultado`.
+
+### DA-85 · 2026-12-11 · E5-S02
+- **Contexto:** o plano sugere `V22__recebimento_rejeicao_unica.sql`, mas a V22 já está reservada para `V22__feed.sql` (E5-S04, DA-78).
+- **Opções:** (a) `V23__recebimento_rejeicao_unica.sql`; (b) usar V22 e renumerar no merge.
+- **Escolha:** (a). Índice único parcial em `recebimento_resultado (recebimento_id) where status = 'REJEITADO'`; `recebimento_id` já é único globalmente, e a FK composta garante o tenant. Tenant errado → `FalhaRecebimentoException` (FK), sem causa (inv. 13).
+- **Como desfazer:** renomear a migration antes do primeiro deploy real (quem mesclar por último confere a ordem, DA-74).

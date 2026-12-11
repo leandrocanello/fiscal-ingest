@@ -1,0 +1,19 @@
+# app-api (E5-S02). Limites da porta push: DA-73.
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      enabled: false
+
+server:
+  tomcat:
+    # Não engolir corpos grandes depois de recusar (413): fecha a conexão.
+    max-swallow-size: 2MB
+
+ingestao:
+  limite-bytes: 52428800 # 50 MiB
+
+# Postgres com o login da aplicação (herda de fiscal_app; sem superuser). Sem valor padrão: vem do ambiente
+# (FISCAL_POSTGRES_URL, FISCAL_POSTGRES_USUARIO, FISCAL_POSTGRES_SENHA). Nunca no repositório (§13).

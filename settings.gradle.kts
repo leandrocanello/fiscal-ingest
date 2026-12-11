@@ -8,7 +8,8 @@ include(
     "cert-vault",
     "infra-blob-s3",
     "app-worker",
-    // Módulos previstos (CLAUDE.md §19) — habilitar quando o diretório for criado:
-    // "ingest-push",
-    // "app-api",
+    "ingest-push",
+    "app-api",
+    // Módulos previstos (CLAUDE.md §19) — habilitar quando o diretório for criado.
+    // api-contract/openapi.yaml não é módulo Gradle: o teste do app-api lê o arquivo pelo caminho.
 )

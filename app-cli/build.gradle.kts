@@ -11,6 +11,11 @@ application {
 
 dependencies {
     implementation(project(":domain"))
+    implementation(project(":infra-postgres"))
+    implementation("org.postgresql:postgresql:42.7.4")
+
+    testImplementation(testFixtures(project(":infra-postgres")))
+    testImplementation("org.postgresql:postgresql:42.7.4")
 
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 }

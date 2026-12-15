@@ -309,4 +309,70 @@ class CatalogoPropriedadesTest extends PostgresTestBase {
         }
         return fichas;
     }
+
+    // ---- chave de saída (SO_CHAVE) + XML por push, em qualquer ordem (inv. 8 e 9) ----
+
+    /** 0 = evento OFICIAL sem XML; 1 = COMPLETO VALIDADO_ASSINATURA; 2 = COMPLETO DECLARADO. */
+    private static RegistroArquivo saida(int passo) {
+        var tenant = tenants.get(0);
+        var vinculos = List.of(new VinculoEmpresa(tenant.empresaA(), Direcao.SAIDA));
+        var vazio = new MetadadosDocumento(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+        var blob = new BlobRef("doc/saida-" + passo + ".xml.gz", "%064x".formatted(passo + 100));
+        return switch (passo) {
+            case 0 -> new RegistroArquivo(tenant.id(), CHAVES.get(0), vazio, SituacaoDocumento.SO_CHAVE, TipoArquivo.EVENTO,
+                    Optional.of("110110"), Optional.of(1), blob, vinculos,
+                    new ProvenienciaInformada(canais.get(0).origem(), canais.get(0).confianca(),
+                            canais.get(0).ledgerNsuId(), Optional.empty(), RECEBIDO_EM));
+            case 1 -> new RegistroArquivo(tenant.id(), CHAVES.get(0), VERDADE, SituacaoDocumento.AUTORIZADA,
+                    TipoArquivo.COMPLETO, Optional.empty(), Optional.empty(), blob, vinculos,
+                    new ProvenienciaInformada(OrigemArquivo.AGENTE, Confianca.VALIDADO_ASSINATURA,
+                            Optional.empty(), Optional.of(1L), RECEBIDO_EM.plusSeconds(60)));
+            default -> new RegistroArquivo(tenant.id(), CHAVES.get(0), DECLARACAO, SituacaoDocumento.AUTORIZADA,
+                    TipoArquivo.COMPLETO, Optional.empty(), Optional.empty(), blob, vinculos,
+                    new ProvenienciaInformada(OrigemArquivo.UPLOAD, Confianca.DECLARADO,
+                            Optional.empty(), Optional.of(3L), RECEBIDO_EM.plusSeconds(120)));
+        };
+    }
+
+    @Provide
+    Arbitrary<List<Integer>> passosDeSaida() {
+        return Arbitraries.integers().between(0, 2).list().ofMinSize(1).ofMaxSize(10);
+    }
+
+    private static List<Integer> embaralhado(List<Integer> passos, long semente) {
+        var copia = new ArrayList<>(passos);
+        Collections.shuffle(copia, new Random(semente));
+        return copia;
+    }
+
+    private static FichaComparavel registrarSaidas(List<Integer> passos) {
+        passos.forEach(p -> catalogo.registrar(saida(p)));
+        return FichaComparavel.de(catalogo.consultar(tenants.get(0).id(), CHAVES.get(0)).orElseThrow());
+    }
+
+    @Property(tries = 15, shrinking = ShrinkingMode.FULL)
+    void chaveDeSaidaEXmlPushEmQualquerOrdemViramUmDocumento(
+            @ForAll("passosDeSaida") List<Integer> passos, @ForAll long semente) {
+        var ficha = registrarSaidas(passos);
+        limparCatalogo();
+
+        var reordenada = registrarSaidas(embaralhado(passos, semente));
+
+        assertThat(reordenada).isEqualTo(ficha);
+        assertThat(linhasDoBanco("select id from documento", "id")).hasSize(1);
+        var consulta = new JdbiChavesSaidaSemXml(UsuarioAppCatalogo.jdbi(admin, SCHEMA));
+        var tenant = tenants.get(0);
+        boolean temCompletoConfiavel = passos.contains(1);
+        var pagina = consulta.listar(tenant.id(), tenant.empresaA(), Optional.empty(), 500);
+        assertThat(pagina.itens().isEmpty()).isEqualTo(temCompletoConfiavel);
+        assertThat(consulta.contar(tenant.id(), tenant.empresaA())).isEqualTo(temCompletoConfiavel ? 0 : 1);
+        if (!temCompletoConfiavel) {
+            assertThat(pagina.itens().getFirst().xmlSoDeclarado()).isEqualTo(passos.contains(2));
+        }
+        // situação final: XML confiável sobe para AUTORIZADA; declarado só vale se não há nada oficial (inv. 9)
+        boolean autorizada = temCompletoConfiavel || (passos.contains(2) && !passos.contains(0));
+        assertThat(ficha.estado().situacao())
+                .isEqualTo(autorizada ? SituacaoDocumento.AUTORIZADA : SituacaoDocumento.SO_CHAVE);
+    }
 }

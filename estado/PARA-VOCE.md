@@ -420,3 +420,17 @@ Resposta:
 - O que é preciso: a `main` segue quebrada (V14/V15 duplicadas + dublês sem `estadoAtual`). Para a suíte ficar verde, a `auto/E3-S12` recebeu o commit `ada18e3` = cherry-pick de `2d3bc93` (E5-S04) (DA-106).
 - Opções: (a) mesclar a E5-S04 primeiro (o patch idêntico some no merge da E3-S12) × (b) mesclar a E3-S12 primeiro (aí a E5-S04 mescla limpa também).
 - Recomendação: tanto faz entre E5-S04 e E3-S12; só a `auto/E4-S07` tem versão diferente dos dublês (`134c232`) → conflito trivial, resolver ficando com uma das duas.
+
+### [DECISAO] E4-S05 — 2026-12-15 — regras da SEFAZ simulada (o que conta como 656)
+- **O que é preciso:** a E4-S05 prova "N CNPJs sem nenhum 656" contra uma SEFAZ simulada (`SefazSimulada`, decorador do `FakeSourceAdapter`). O veredito depende de quais regras a simulação aplica. Duas delas são [VALIDAR] e mudam o comportamento do coletor. O plano `planos/E4-S05.md` já está escrito supondo as recomendações.
+- **D1. Esperar 1h depois de um `138` com `ultNSU == maxNSU`?** O MOC 7.0 §5.7.4.4 (FONTES-OFICIAIS, item 1) diz: "aguardar um tempo mínimo de uma hora [...] caso receba a indicação que não existem mais documentos. Se o NSU informado for igual ao maxNSU, então não existem mais documentos". Hoje o `ColetorDeCnpj`, num `Ok` sem `temMais` (= `ultNSU == maxNSU` no adapter real), reagenda com `pausaPadrao` (minutos), como manda a §6.7 do CLAUDE.md. A consulta seguinte, poucos minutos depois, pode ser 656.
+  - (a) Tratar `Ok` sem `temMais` igual ao `Vazio`: `registrarBloqueio(agora + janelaVazio)`. Pró: segue o texto literal do MOC, risco zero. Contra: uma nota nova pode demorar até 1h a mais. Exige corrigir a §6.7 do CLAUDE.md ("senão due = agora + PAUSA_PADRAO" → janela da fonte).
+  - (b) Manter `pausaPadrao`. Pró: menos atraso. Contra: aposta numa leitura que o MOC não sustenta.
+  - **Rec.: (a).** O objetivo 2 ("nunca bloquear um CNPJ") vem antes da latência; o smoke E2-S12 pode afrouxar depois.
+- **D2. Reler o mesmo cursor depois de uma queda** (é a [DUVIDA] E3-S08 de 2026-12-09, ainda sem resposta). A inv. 5 manda reler; a NT chama de 656 "buscar registros já disponibilizados".
+  - (a) Simulação conta a releitura como 656 → a simulação falha até existir "reprocessar do blob em vez de reconsultar" (subetapa nova, grande).
+  - (b) Simulação aceita a releitura sem contar nada.
+  - (c) Simulação serve a releitura normalmente, mas a registra numa categoria própria (`RELEITURA_APOS_QUEDA`), separada de 656. O teste exige zero 656 e "releituras ≤ quedas injetadas", e a releitura aparece no relatório da simulação.
+  - **Rec.: (c).** Não inventa regra da SEFAZ, não esconde o risco, e a DUVIDA E3-S08 segue aberta até o smoke.
+- **Como responder:** "ok às recomendações" ou a opção de cada D. Se D1 = (b), o passo 4 do plano sai e a regra `JANELA_MAXNSU` do simulador fica desligada.
+Resposta:

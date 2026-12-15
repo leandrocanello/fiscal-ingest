@@ -648,3 +648,9 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) cherry-pick do conserto já feito na `auto/E5-S04` (`2d3bc93`, DA-86) × (b) escrever outro conserto × (c) parar a E3-S12 até a `main` ser consertada.
 - **Escolha:** (a) — commit `ada18e3` (cherry-pick `-x`), mesmo patch da E5-S04: quando esta mesclar, o git vê mudança idêntica. Atenção: a `auto/E4-S07` traz um conserto **ligeiramente diferente** (`134c232`); a 2ª dessas branches a mesclar terá conflito trivial nos dublês.
 - **Como desfazer:** `git revert ada18e3` na branch, depois que a `main` já tiver o conserto.
+
+### DA-107 · 2026-12-15 · E4-S05
+- **Contexto:** a simulação precisa de um laço claim + coleta. O `LacoWorker` existe só na `auto/E4-S07` (PR aberto); a base da E4-S05 é a `main`.
+- **Opções:** (a) montar o laço na própria simulação (`MontagemSimulacao`, em `src/test`), com `JdbiFilaColeta` + `ColetorDeCnpj`, como a `MontagemPontaAPonta`; (b) esperar o merge da E4-S07.
+- **Escolha:** (a). Não prende a subetapa à fila de PRs e não toca código de produção que a E4-S07 também altera.
+- **Como desfazer:** depois do merge da E4-S07, trocar o laço da `MontagemSimulacao` pelo `LacoWorker` (subetapa curta).

@@ -1184,3 +1184,5 @@
 - 2026-12-15 13:54 · E3-S12: revisão — APROVAR PARA PR (suíte verde; achados menores: explain ausente, sem migração de SO_RESUMO antigos, cherry-pick ada18e3) · próximo: abrir PR e decidir ordem de merge com E5-S04/E4-S07
 - 2026-12-15 13:54 · E3-S12: REVISAR ok
 - 2026-12-15 13:54 · E3-S12: PR aberto para revisão
+- 2026-12-15 13:57 · E4-S05: plano escrito (SefazSimulada + simulação N CNPJs × K workers no Postgres); [DECISAO] E4-S05 aberta em PARA-VOCE (D1 janela após 138 com ultNSU==maxNSU; D2 releitura após queda) · próximo: aguardar decisão do autor
+- 2026-12-15 13:57 · E4-S05: PLANEJAR ok

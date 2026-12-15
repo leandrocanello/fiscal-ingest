@@ -1175,3 +1175,5 @@
 - 2026-12-15 13:07 · E3-S12: DESENVOLVER ok
 - 2026-12-15 13:30 · E3-S12: passo 7 — ChaveSaidaSemXml, PaginaChavesSaida e porta ConsultaChavesSaidaSemXml no domínio; falha vista: "ChaveSaidaSemXmlTest.java:19: error: cannot find symbol" / "PaginaChavesSaidaTest.java:19: error: cannot find symbol"; suíte inteira verde · próximo: passo 8 (JdbiChavesSaidaSemXml no Postgres)
 - 2026-12-15 13:18 · E3-S12: DESENVOLVER ok
+- 2026-12-15 13:45 · E3-S12: passo 8 — JdbiChavesSaidaSemXml (keyset por documento.id, sai da lista só com COMPLETO de confiança ≠ DECLARADO) + 10 testes Postgres; falha vista: "JdbiChavesSaidaSemXmlTest.java:66: error: cannot find symbol" (classe inexistente); sem índice novo (filtro usa documento_empresa_tenant_empresa_idx; arquivo por documento_id usa o unique (documento_id, sha256)); suíte inteira verde · próximo: passo 9 (ChavesSaidaSemXmlRlsTest)
+- 2026-12-15 13:28 · E3-S12: DESENVOLVER ok

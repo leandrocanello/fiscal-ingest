@@ -491,3 +491,63 @@ Resposta:
   3. Cole as anotações em **Resposta:** abaixo, ou num arquivo `estado/pesquisa-adn.md`, e marque a subetapa como respondida.
   4. Se o manual divergir da CLAUDE.md (§3.6, §16 ou ADR-032), diga. A CLAUDE.md quem edita é você.
 Resposta:
+
+### [HUMANO] E7-S01 — 2026-12-15 — criar o repositório fiscal-agent e decidir como o modo autônomo trabalha nele
+- **O que é preciso:**
+  1. Criar o repositório `fiscal-agent` (Go; §1.1, §10.6, §19).
+  2. Decidir como o modo autônomo trabalha nele.
+
+  Hoje o motor assume **um único repositório, em Java**, e eu não posso mudar isso porque `autonomo/` é protegido. Pontos fixos que encontrei:
+  - `config.sh`: o `FI_REPO` é um só. O `COMANDO_TESTES` é `./gradlew test`. O `PROTEGIDOS` traz os caminhos do Java.
+  - `verificar.sh:84`: o orçamento de diff conta só `*/src/main/*`. **Código Go não entraria na conta**, e o orçamento ficaria sem efeito.
+  - `hook-arquivos.sh`: bloqueia escrita fora do `$FI_REPO` e da pasta de estado.
+  - `branch.sh`/`github.sh`: branches e PRs só no repositório do `FI_REPO`.
+  - `papeis/desenvolvedor.md` e `testador.md`: têm `./gradlew` fixo e convenções de Java.
+  - O Go **não está instalado** no WSL (`go: command not found`).
+- **Opções:**
+  - (a) **Mesmo motor, com vários projetos.** Cada linha do ROADMAP passa a dizer em qual repositório roda (por exemplo, `repo: agent` ou um prefixo `E7-*`/`E8-*` mapeado no `config.sh`). Cada repositório tem seu `FI_REPO`, `COMANDO_TESTES`, glob de diff e lista de protegidos. Continua havendo **uma** `auto/estado`, uma fila de revisão, um orçamento e um PARA-VOCE.
+    - Pró: sua 1h de revisão continua sendo o único gargalo, controlado num lugar só. A cota não fica dividida entre dois agendadores. As dependências entre repositórios (a E7-S02 depende da E5-S09) ficam no mesmo ROADMAP.
+    - Contra: umas 60 a 100 linhas de mudança nos scripts, feitas por você. Os papéis precisam de uma variante para Go.
+  - (b) **Segunda instância do motor**: uma cópia de `autonomo/` no `fiscal-agent`, com `auto/estado` e agendamento próprios.
+    - Pró: o motor atual não muda.
+    - Contra: duas filas e dois orçamentos para a mesma 1h de revisão; a cota fica disputada; as dependências entre repositórios ficam invisíveis; os scripts copiados vão divergir.
+  - (c) **Monorepo**: o agente vai para `fiscal-ingest/agent/`.
+    - Pró: o motor quase não muda (o comando de testes ganha `go test ./...` e o glob ganha `*.go`). Só existe uma cópia do `openapi.yaml`.
+    - Contra: contraria §1.1/§19 ("repositório separado") e exige editar o CLAUDE.md e criar um ADR. O CI e os releases do agente (MSI assinado, auto-update) se misturam com os da plataforma.
+  - (d) **Agente fora do modo autônomo**: só sessões interativas suas.
+    - Pró: nenhuma mudança.
+    - Contra: a Etapa 7 sai do ritmo diário.
+- **Recomendação:** **(a)**. O repositório fica separado, como os documentos pedem, e a revisão continua com **um** gargalo só. Enquanto o motor não muda, a **E7-S02** (RASCUNHO, só documento) pode andar no `fiscal-ingest` (veja a pergunta 3).
+- **Perguntas (responda junto):**
+  1. Qual opção: (a), (b), (c) ou (d)?
+  2. O repositório fica **privado** até a ADR-022 (licença)? Recomendo que sim.
+  3. Onde fica o design da E7-S02 até o motor escrever no `fiscal-agent`? Recomendo `docs/AGENTE-DESIGN.md` no `fiscal-ingest`, movido para o `fiscal-agent` depois.
+  4. O caminho do módulo é `github.com/<seu-usuario>/fiscal-agent`? Não sei o seu usuário e não vou chutar.
+- **Roteiro (opção a):**
+  1. **Instalar o Go no WSL.** Use a versão estável listada em https://go.dev/dl/ e siga https://go.dev/doc/install: extrair o `.tar.gz` em `/usr/local` e pôr `/usr/local/go/bin` e `$HOME/go/bin` no PATH (`~/.profile`). Confira com `go version`. Depois instale o staticcheck (§23): `go install honnef.co/go/tools/cmd/staticcheck@latest`.
+  2. **Criar o repositório:** `gh repo create fiscal-agent --private --clone` (https://cli.github.com/manual/gh_repo_create).
+  3. **Esqueleto mínimo** (commit seu no `main`):
+     - `go mod init github.com/<usuario>/fiscal-agent`;
+     - as pastas da §10.6 com `doc.go`, um `.gitignore` (binários, `*.db`) e um README curto;
+     - um `CLAUDE.md` curto que aponte para o do `fiscal-ingest` (§2, §10, §23) e repita as regras do Go: sem regra fiscal (ADR-024), só leitura nas pastas, nenhum XML real em `testdata/`.
+     Sem LICENSE até a ADR-022.
+  4. **Contrato:** copie `api-contract/openapi.yaml` para `fiscal-agent/api/openapi.yaml` (§10.6) e anote o commit de origem no README. Depois, um teste no CI pode acusar quando a cópia divergir.
+  5. **GitHub:**
+     - Proteja o `main`: https://docs.github.com/pt/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+     - Crie os rótulos `aguardando-revisao`, `pedir-mudancas` e `revisao-forte`, com `gh label create <rótulo> -R <usuario>/fiscal-agent`.
+  6. **Clone no WSL:** `~/fiscal-agent`. É lá que os scripts trocam de branch, como já fazem no `~/fiscal-ingest`.
+  7. **Ajustar o motor** (PR seu no `fiscal-ingest`):
+     - `config.sh`: uma tabela por projeto com repositório, comando de testes, glob de diff e protegidos. Para o Go:
+       - testes: `go vet ./... && staticcheck ./... && go test -race ./...` (o `-race` precisa de CGO/gcc; sem gcc, tire o `-race`);
+       - glob: `'*.go' ':!*_test.go'`.
+     - `proxima-acao.sh`/`janela.sh`: escolher e exportar o `FI_REPO` conforme a subetapa.
+     - `verificar.sh`: usar o glob e o comando do projeto (hoje estão fixos na linha 84 e no `./gradlew --stop`, linha 72).
+     - `hook-arquivos.sh`: protegidos por repositório. No agente: `CLAUDE.md`, `.github/*` e `api/openapi.yaml`, que só muda por cópia.
+     - `branch.sh`/`github.sh`: já fazem `cd "$FI_REPO"`. Confira se algum `gh` fixa o repositório.
+     - `papeis/desenvolvedor.md` e `testador.md`: o comando de testes passa a vir no prompt (`prompt.sh`), mais as convenções Go da §23.
+  8. **ROADMAP:** marque a E7-S02 em diante com o repositório `agent`, no formato definido no passo 7.
+  9. Responda aqui e troque a E7-S01 para `[x]`.
+- **Se escolher (c) ou (d):**
+  - (c): os passos 4 e 7 encolhem, mas antes é preciso editar §1.1/§19 do CLAUDE.md e criar um ADR.
+  - (d): bastam os passos 1 a 6. Marque a E7-S02 em diante como `HUMANO`.
+Resposta:

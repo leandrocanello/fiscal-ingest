@@ -81,7 +81,7 @@
 - [ ] E6-S04 | HUMANO   | deps: E6-S02 | smoke da NFS-e ADN (fora do CI, flag explícita)
 
 ## Etapa 7 — Agente local (fiscal-agent, Go, repositório separado)
-- [ ] E7-S01 | HUMANO   | deps: -      | criar o repositório fiscal-agent e decidir como o modo autônomo trabalha nele (mesmo motor ou outro)
+- [h] E7-S01 | HUMANO   | deps: -      | criar o repositório fiscal-agent e decidir como o modo autônomo trabalha nele (mesmo motor ou outro)
 - [ ] E7-S02 | RASCUNHO | deps: E7-S01,E5-S09 | design do agente v1: varredura da pasta do ERP + BUSCA DIRIGIDA pelas chaves de saída pendentes + envio idempotente (banco do ERP depois, por perfil)
 
 ## Fora do escopo por ora (ADR-032, 08/12)

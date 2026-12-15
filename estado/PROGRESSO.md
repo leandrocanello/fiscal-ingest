@@ -1181,3 +1181,6 @@
 - 2026-12-15 13:38 · E3-S12: DESENVOLVER ok
 - 2026-12-15 13:52 · E3-S12: verificação — propriedade (ordem qualquer evento+XML push) e caos (evento+COMPLETO concorrentes) escritos; suíte inteira verde · próximo: revisão
 - 2026-12-15 13:53 · E3-S12: VERIFICAR ok
+- 2026-12-15 13:54 · E3-S12: revisão — APROVAR PARA PR (suíte verde; achados menores: explain ausente, sem migração de SO_RESUMO antigos, cherry-pick ada18e3) · próximo: abrir PR e decidir ordem de merge com E5-S04/E4-S07
+- 2026-12-15 13:54 · E3-S12: REVISAR ok
+- 2026-12-15 13:54 · E3-S12: PR aberto para revisão

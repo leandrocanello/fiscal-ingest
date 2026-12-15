@@ -465,3 +465,29 @@ Resposta:
 - **Já decidido como reversível no plano (diga se discordar):** DA-112 (rotas e respostas da API do agente), DA-113 (o código e o modelo de dados da ativação), DA-114 (emissão e revogação só como casos de uso, sem HTTP, porque ainda não existe login do tenant) e DA-115 (a `agente_empresa` nasce nesta subetapa, e a E5-S03 passa a reutilizá-la; **quem mesclar por último** remove a criação duplicada).
 - **Como responder:** "ok (a)" ou a letra escolhida. Depois troque o `[!]` do 1º passo de `planos/E5-S09.md` por `[x]`. Com (b) ou (c), o plano precisa ser reescrito (os passos 4, 6 e 7 mudam).
 Resposta:
+
+### [HUMANO] E6-S01 — 2026-12-15 — pesquisa da distribuição de DF-e do ADN (NFS-e nacional)
+- **O que é preciso:** a E6-S02 (adapter NFS-e ADN, AUTO+) só pode ser planejada quando houver **fonte oficial** sobre a distribuição do ADN. Hoje o `docs/FONTES-OFICIAIS.md` só cita o ADN no item 13, e por fontes secundárias. Pela regra do arquivo, o agente não inventa link nem acessa URL de webservice. Por isso a pesquisa é sua: abra as páginas, anote o que elas dizem e me entregue. Eu registro tudo num **item 16** do FONTES-OFICIAIS (status `FONTE LOCALIZADA`; quem marca `CONFERIDO` é você).
+- **O que responder (o mínimo para a E6-S02):**
+  1. **Endpoint de distribuição** (produção e produção restrita/homologação): método, caminho e parâmetros. Por exemplo: é por NSU de lote ("a partir de"), por NSU específico ou por chave? Quantos documentos vêm por lote?
+  2. **Autenticação:** mTLS com A1 ICP-Brasil? Que certificado consulta que CNPJ (raiz, filial, procurador)? Existe algo como o `autXML` (um terceiro autorizado que recebe a nota)?
+  3. **NSU:** é por CNPJ e por ambiente? Retroceder dá erro ou bloqueio, como o `656`? O que indica "não há mais documentos" (o equivalente a `ultNSU == maxNSU` e ao `137`)? Existe janela de espera?
+  4. **Formato da resposta:** JSON ou XML? Os documentos vêm em gzip+base64? Que tipos chegam (NFS-e, DPS, eventos de cancelamento/substituição)? Onde ficam os XSDs e qual a versão do leiaute?
+  5. **Códigos de retorno e erros** (para mapear em `Desfecho`): sucesso, vazio, limite, indisponível, certificado recusado, NSU inválido.
+  6. **Limites:** taxa por CNPJ, por IP e global. Por quanto tempo o ADN retém os documentos.
+  7. **Quem recebe:** prestador e tomador recebem as próprias notas? E o intermediário?
+- **Por onde começar** (pontos de partida que eu **não abri**; confira no navegador):
+  - Portal da NFS-e nacional: `https://www.gov.br/nfse` → Biblioteca → Documentação técnica. Lá devem estar o manual de APIs do ADN, os leiautes/XSD e as notas técnicas.
+  - Swagger do ADN para contribuintes (só a página de documentação; não chame a API): procure, no portal, o link "APIs – Ambiente de Dados Nacional" para produção e para produção restrita.
+  - Fórum/FAQ do portal da NFS-e, para limites e códigos de erro.
+- **Opções de entrega:**
+  - (a) **Pesquisa completa** dos 7 pontos, com link, data de acesso e trecho curto de cada um. Pró: a E6-S02 é planejada sem `[!]`. Contra: leva uma ou duas noites de leitura.
+  - (b) **Só os links** (manual da API, Swagger, XSD). Eu extraio os trechos na próxima chamada, como `RASCUNHO`, e você confere depois. Pró: rápido para você. Contra: tudo fica pendente da sua conferência, e o que eu não conseguir abrir vira `NÃO LOCALIZADO`.
+  - (c) Adiar a Etapa 6 e seguir com a Fase 5/7. Pró: foco. Contra: o ADR-032 põe a NFS-e no primeiro produto, e a retenção do ADN pune a demora (mesma lógica da §16).
+- **Recomendação:** (b) agora, se a noite estiver curta, e conferência na sessão seguinte. Os pontos **1, 3 e 5** são os que travam a E6-S02. Os pontos 6 e 7 podem ficar `[VALIDAR]` até o smoke da E6-S04.
+- **Roteiro:**
+  1. Abra o portal da NFS-e e baixe o manual de integração/APIs do ADN e o pacote de XSD vigentes. **Não** coloque XML real no repositório.
+  2. Para cada ponto de 1 a 7, anote: link, data de acesso, seção ou página e um trecho de até 2 linhas.
+  3. Cole as anotações em **Resposta:** abaixo, ou num arquivo `estado/pesquisa-adn.md`, e marque a subetapa como respondida.
+  4. Se o manual divergir da CLAUDE.md (§3.6, §16 ou ADR-032), diga. A CLAUDE.md quem edita é você.
+Resposta:

@@ -1195,3 +1195,7 @@
 - 2026-12-15 14:04 · E5-S05: plano aguarda decisão (passo [!]) → [h]
 - 2026-12-15 14:08 · E5-S09: plano escrito (10 passos, opus; DA-112..115: rotas, código 80 bits/24h + função ativar_agente na V28, emissão/revogação só como casos de uso, agente_empresa na V27); [DECISAO] E5-S09 aberto (token opaco × par de chaves) · próximo: aguardar resposta e trocar o [!] do 1º passo
 - 2026-12-15 14:08 · E5-S09: PLANEJAR ok
+- 2026-12-15 14:08 · E5-S09: plano aguarda decisão (passo [!]) → [h]
+- 2026-12-15 14:08 · E6-S01: [HUMANO] E6-S01 aberto em PARA-VOCE (7 pontos da pesquisa do ADN, opções a/b/c, rec. (b) só links) · próximo: autor entrega links/anotações; registrar como item 16 do FONTES-OFICIAIS
+- 2026-12-15 14:09 · E6-S01: PREPARAR ok
+- 2026-12-15 14:09 · E6-S01: preparado para você (PARA-VOCE.md)

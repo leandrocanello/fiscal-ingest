@@ -444,3 +444,13 @@ Resposta:
 - **Já decidido pelos docs (sem pergunta):** emitente fora do `agente_empresa` → recusa (§10.4, inv. 9). Consequência: XML de **entrada** que esteja na pasta do ERP é recusado; as entradas vêm pelo canal A. Se quiser outro comportamento, diga.
 - **Como responder:** "ok às recomendações" ou a opção de cada D. Depois, troque o `[!]` do 1º passo do plano por `[x]`.
 Resposta:
+
+### [HUMANO] E5-S05 — 2026-12-15 — mesclar a E5-S04 na main antes de desenvolver
+- **O que é preciso:** a E5-S05 tem como base a `auto/E5-S04`, que saiu da `main` **antes** do merge da E5-S02 (PR #57). Por isso a branch não tem o `app-api` nem o `api-contract/openapi.yaml`, e é neles que os endpoints entram. A `main` tem os dois, mas continua com `V14`/`V15` duplicadas, e o conserto (DA-86) está na E5-S04.
+- **Opções:**
+  - (a) Mesclar o PR da E5-S04 na `main`. O `sincronizar.sh` refaz a `auto/E5-S05` sobre a `main` sozinho (ainda não há commits), e a base fica com o `app-api` e com a `main` consertada.
+  - (b) Trazer a E5-S02 por cherry-pick na branch (13 commits). Isso gera conflitos em `MigracoesTest` e no truncate de testes, e outra vez no rebase automático.
+  - (c) Você mescla a `main` na `auto/E5-S04` (o hook proíbe o merge para o agente).
+- **Recomendação:** (a). Vale lembrar o alerta do `[HUMANO] E5-S04`: conferir a ordem V22 × V23 no seu banco local, que não tem `outOfOrder`. Depois do merge, troque o `[!]` do 1º passo de `planos/E5-S05.md` por `[x]`.
+- **O plano já assume DA-110** (a API de entrega nega tudo em produção até a E5-S06) **e DA-111** (formatos e escolha do XML). Se discordar de alguma, diga antes do desenvolvimento.
+Resposta:

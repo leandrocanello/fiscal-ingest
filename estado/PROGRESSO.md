@@ -1189,3 +1189,6 @@
 - 2026-12-15 13:57 · E4-S05: plano aguarda decisão (passo [!]) → [h]
 - 2026-12-15 14:05 · E5-S03: plano escrito (9 passos, opus; V26, DA-108 cherry-pick do conserto da main, DA-109); [DECISAO] E5-S03 aberta em PARA-VOCE (D1 protocolo sem assinatura, D2 cadeia ICP na dhEmi, D3 recusar × DECLARADO, D4 procInutNFe) · próximo: aguardar decisão do autor
 - 2026-12-15 14:01 · E5-S03: PLANEJAR ok
+- 2026-12-15 14:01 · E5-S03: plano aguarda decisão (passo [!]) → [h]
+- 2026-12-15 14:04 · E5-S05: plano escrito (pré-condição + 10 passos, sonnet; DA-110 acesso nega tudo até E5-S06, DA-111 formatos/escolha do XML; sem migração); [HUMANO] E5-S05 aberto (base sem app-api: mesclar E5-S04 na main) · próximo: aguardar merge da E5-S04
+- 2026-12-15 14:04 · E5-S05: PLANEJAR ok

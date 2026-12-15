@@ -1177,3 +1177,5 @@
 - 2026-12-15 13:18 · E3-S12: DESENVOLVER ok
 - 2026-12-15 13:45 · E3-S12: passo 8 — JdbiChavesSaidaSemXml (keyset por documento.id, sai da lista só com COMPLETO de confiança ≠ DECLARADO) + 10 testes Postgres; falha vista: "JdbiChavesSaidaSemXmlTest.java:66: error: cannot find symbol" (classe inexistente); sem índice novo (filtro usa documento_empresa_tenant_empresa_idx; arquivo por documento_id usa o unique (documento_id, sha256)); suíte inteira verde · próximo: passo 9 (ChavesSaidaSemXmlRlsTest)
 - 2026-12-15 13:28 · E3-S12: DESENVOLVER ok
+- 2026-12-15 13:37 · E3-S12: passo 9 — ChavesSaidaSemXmlRlsTest (porta + SQL cru com tenant da transação ≠ bind; sem tenant/tenant vazio → vazio); falha vista só na compilação: "error: PENDENTES has private access in JdbiChavesSaidaSemXml"; depois passou sem migration (grants da V9 bastam); suíte inteira verde · próximo: Verificação (propriedade, caos, integração)
+- 2026-12-15 13:38 · E3-S12: DESENVOLVER ok

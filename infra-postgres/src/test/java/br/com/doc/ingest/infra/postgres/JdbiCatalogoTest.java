@@ -226,6 +226,75 @@ class JdbiCatalogoTest extends PostgresTestBase {
                 Optional.of("110110"), Optional.of(1), BLOB_EVENTO, RECEBIDO_EM, List.of(oficial())));
     }
 
+    private RegistroArquivo eventoDeSaidaSoChave() {
+        return new RegistroArquivo(tenantA, CHAVE, VAZIO, SituacaoDocumento.SO_CHAVE, TipoArquivo.EVENTO,
+                Optional.of("110110"), Optional.of(1), BLOB_EVENTO,
+                List.of(new VinculoEmpresa(empresaA, Direcao.SAIDA)), oficial());
+    }
+
+    private static ProvenienciaInformada push(OrigemArquivo origem, Confianca confianca) {
+        return new ProvenienciaInformada(origem, confianca, Optional.empty(), Optional.of(RECEBIMENTO), DEPOIS);
+    }
+
+    @Test
+    void xmlPushDepoisDaChaveDeSaidaCaiNoMesmoDocumento() {
+        ResultadoRegistro evento = catalogo.registrar(eventoDeSaidaSoChave());
+        ArquivoFicha arquivoEventoAntes = fichaDeA().arquivos().getFirst();
+        var agente = push(OrigemArquivo.AGENTE, Confianca.VALIDADO_ASSINATURA);
+
+        ResultadoRegistro xml = catalogoDepois.registrar(completoDeA(agente));
+
+        assertThat(xml.documentoId()).isEqualTo(evento.documentoId());
+        assertThat(xml.documentoCriado()).isFalse();
+        assertThat(xml.documentoAlterado()).isTrue();
+        assertThat(xml.arquivoNovo()).isTrue();
+        assertThat(xml.provenienciaNova()).isTrue();
+        assertThat(contar("documento")).isEqualTo(1);
+        FichaDocumento ficha = fichaDeA();
+        assertThat(ficha.estado().situacao()).isEqualTo(SituacaoDocumento.AUTORIZADA);
+        assertThat(ficha.estado().soDeclarado()).isFalse();
+        var metadados = ficha.estado().metadados();
+        assertThat(metadados.serie()).contains(1);
+        assertThat(metadados.numero()).contains(123L);
+        assertThat(metadados.emissao().orElseThrow().toInstant()).isEqualTo(EMISSAO.toInstant());
+        assertThat(metadados.emitenteCnpj()).contains(EMITENTE);
+        assertThat(metadados.valorTotal()).contains(new BigDecimal("1234.50"));
+        assertThat(ficha.vinculos()).containsExactly(new VinculoEmpresa(empresaA, Direcao.SAIDA));
+        assertThat(ficha.arquivos()).hasSize(2);
+        // append-only (inv. 6): o arquivo e a proveniência do evento continuam exatamente como eram
+        assertThat(ficha.arquivos()).contains(arquivoEventoAntes);
+        assertThat(ficha.arquivos()).contains(new ArquivoFicha(xml.arquivoId(), TipoArquivo.COMPLETO,
+                Optional.empty(), Optional.empty(), BLOB, DEPOIS, List.of(agente)));
+        assertThat(contar("proveniencia")).isEqualTo(2);
+    }
+
+    @Test
+    void xmlPushDeclaradoNaoTiraDocumentoDeSoChave() {
+        ResultadoRegistro evento = catalogo.registrar(eventoDeSaidaSoChave());
+        EstadoDocumentoEsperado antes = EstadoDocumentoEsperado.de(fichaDeA());
+        var declarado = push(OrigemArquivo.UPLOAD, Confianca.DECLARADO);
+
+        ResultadoRegistro xml = catalogoDepois.registrar(completoDeA(declarado));
+
+        assertThat(xml.documentoId()).isEqualTo(evento.documentoId());
+        assertThat(xml.documentoCriado()).isFalse();
+        assertThat(xml.documentoAlterado()).isFalse();
+        assertThat(xml.arquivoNovo()).isTrue();
+        FichaDocumento ficha = fichaDeA();
+        assertThat(EstadoDocumentoEsperado.de(ficha)).isEqualTo(antes);
+        assertThat(ficha.estado().situacao()).isEqualTo(SituacaoDocumento.SO_CHAVE);
+        assertThat(ficha.estado().metadados()).isEqualTo(VAZIO);
+        assertThat(ficha.arquivos()).contains(new ArquivoFicha(xml.arquivoId(), TipoArquivo.COMPLETO,
+                Optional.empty(), Optional.empty(), BLOB, DEPOIS, List.of(declarado)));
+    }
+
+    /** Estado e data de atualização, para provar que o registro declarado não mexeu no documento. */
+    private record EstadoDocumentoEsperado(Object estado, Instant atualizadoEm) {
+        static EstadoDocumentoEsperado de(FichaDocumento ficha) {
+            return new EstadoDocumentoEsperado(ficha.estado(), ficha.atualizadoEm());
+        }
+    }
+
     @Test
     void consultarChaveInexistenteDevolveVazio() {
         assertThat(catalogo.consultar(tenantA, CHAVE)).isEmpty();

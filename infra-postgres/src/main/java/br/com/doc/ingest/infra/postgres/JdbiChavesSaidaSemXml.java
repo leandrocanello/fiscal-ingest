@@ -23,7 +23,8 @@ import java.util.Optional;
 public final class JdbiChavesSaidaSemXml implements ConsultaChavesSaidaSemXml {
 
     // Parâmetros :tenant e :empresa. "Sem XML confiável" não depende da situação (DA-103).
-    private static final String PENDENTES = """
+    // Pacote-privado só para o ChavesSaidaSemXmlRlsTest rodar o SQL cru contra a RLS.
+    static final String PENDENTES = """
             from documento d
             join documento_empresa de
               on de.documento_id = d.id and de.tenant_id = d.tenant_id

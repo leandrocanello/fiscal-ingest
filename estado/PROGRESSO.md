@@ -1186,3 +1186,6 @@
 - 2026-12-15 13:54 · E3-S12: PR aberto para revisão
 - 2026-12-15 13:57 · E4-S05: plano escrito (SefazSimulada + simulação N CNPJs × K workers no Postgres); [DECISAO] E4-S05 aberta em PARA-VOCE (D1 janela após 138 com ultNSU==maxNSU; D2 releitura após queda) · próximo: aguardar decisão do autor
 - 2026-12-15 13:57 · E4-S05: PLANEJAR ok
+- 2026-12-15 13:57 · E4-S05: plano aguarda decisão (passo [!]) → [h]
+- 2026-12-15 14:05 · E5-S03: plano escrito (9 passos, opus; V26, DA-108 cherry-pick do conserto da main, DA-109); [DECISAO] E5-S03 aberta em PARA-VOCE (D1 protocolo sem assinatura, D2 cadeia ICP na dhEmi, D3 recusar × DECLARADO, D4 procInutNFe) · próximo: aguardar decisão do autor
+- 2026-12-15 14:01 · E5-S03: PLANEJAR ok

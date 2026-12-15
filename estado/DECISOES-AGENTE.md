@@ -654,3 +654,14 @@ Como desfazer: ajustar o teste se a política de bucket (Fase 10) desligar a cri
 - **Opções:** (a) montar o laço na própria simulação (`MontagemSimulacao`, em `src/test`), com `JdbiFilaColeta` + `ColetorDeCnpj`, como a `MontagemPontaAPonta`; (b) esperar o merge da E4-S07.
 - **Escolha:** (a). Não prende a subetapa à fila de PRs e não toca código de produção que a E4-S07 também altera.
 - **Como desfazer:** depois do merge da E4-S07, trocar o laço da `MontagemSimulacao` pelo `LacoWorker` (subetapa curta).
+
+### DA-108 · 2026-12-15 · E5-S03
+- **Contexto:** a `main` (570fd5c) ainda tem `V14`/`V15` duplicadas e os dublês do `app-worker` sem `estadoAtual` (DA-86); a suíte inteira fica vermelha.
+- **Opções:** (a) cherry-pick `-x` de `2d3bc93` (mesmo patch da E5-S04 e da E3-S12, DA-106); (b) parar até o merge.
+- **Escolha:** (a), como 1º commit da branch, só se a `main` ainda não tiver o conserto quando o desenvolvimento começar.
+- **Como desfazer:** `git revert` do cherry-pick depois que a `main` tiver o conserto.
+
+### DA-109 · 2026-12-15 · E5-S03
+- **Contexto:** pontos pequenos do plano que os docs não fixam.
+- **Escolhas:** (1) migração `V26__agente_empresa_proveniencia.sql` (V22, V24 e V25 reservadas por PRs abertos; DA-74); (2) `agente_empresa(tenant_id, agente_id, empresa_id)` com FKs compostas e RLS, provisão por SQL até a Fase 7; (3) FK `proveniencia (tenant_id, recebimento_id) → recebimento`, prevista na V20; (4) um resultado final por recebimento: índice único em `recebimento_resultado (recebimento_id)` para qualquer status, que substitui o parcial da V23; (5) `DUPLICADO` = nenhum item gerou arquivo novo no catálogo; senão `ACEITO`; (6) item de ZIP ganha blob próprio com a mesma regra de chave do corpo (`raw/push/{tenant}/{data}/{sha256}.bin`), gravado **antes** do `Catalogo.registrar` (inv. 5); corpo com XML único reaproveita o `BlobRef` do recebimento; (7) o ambiente vem do `tpAmb` do XML; (8) no `RoteadorConteudo`, o "consultado" do push é o próprio emitente (não gera vínculo extra); (9) o processor lê as empresas do agente pelo recebimento (porta nova), sem mudar o payload de `push.recebidos`.
+- **Como desfazer:** cada item é local: renomear a migração antes do primeiro deploy; trocar a regra de `DUPLICADO`; mudar a chave do blob do item.

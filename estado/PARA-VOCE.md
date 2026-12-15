@@ -454,3 +454,14 @@ Resposta:
 - **Recomendação:** (a). Vale lembrar o alerta do `[HUMANO] E5-S04`: conferir a ordem V22 × V23 no seu banco local, que não tem `outOfOrder`. Depois do merge, troque o `[!]` do 1º passo de `planos/E5-S05.md` por `[x]`.
 - **O plano já assume DA-110** (a API de entrega nega tudo em produção até a E5-S06) **e DA-111** (formatos e escolha do XML). Se discordar de alguma, diga antes do desenvolvimento.
 Resposta:
+
+### [DECISAO] E5-S09 — 2026-12-15 — formato da credencial do agente na ativação
+- **O que é preciso:** a E5-S09 cria a ativação do agente (§10.4): o tenant gera um código de uso único e o agente o troca por uma **credencial própria**. A §10.4 deixa em aberto "par de chaves **ou** token rotacionável". A DA-70 (E5-S02) escolheu o token opaco de forma provisória, e a `[DUVIDA] E5-S02` pedia para confirmar isso antes da Fase 7. É aqui que o contrato com o agente Go fica fixo. Trocar depois exige atualizar todos os agentes já instalados.
+- **Opções:**
+  - (a) **Token opaco** (DA-70): 256 bits, prefixo `fia_`, só o SHA-256 no banco, enviado em `Authorization: Bearer`. Rotação (endpoint autenticado que troca o token) fica para uma subetapa curta da Fase 7. Pró: já existe e está testado na porta push; é simples no Go (o token fica guardado com DPAPI ou num arquivo 0600). Contra: quem copia o token se passa pelo agente até a revogação, e o TLS é a única proteção em trânsito.
+  - (b) **Par de chaves Ed25519** gerado no agente: na ativação, ele manda a chave pública, e cada requisição vai assinada (método + caminho + data + sha256 do corpo, com janela contra replay). Pró: o segredo nunca sai da máquina e um vazamento do banco não dá acesso. Contra: dá mais trabalho no servidor e no Go, e o filtro da E5-S02 e os testes de ingestão mudam.
+  - (c) Token opaco agora e par de chaves numa versão `v2` da credencial, com o servidor aceitando os dois durante a migração.
+- **Recomendação:** (a), e deixar a (c) registrada como caminho de evolução. O público é PME, a implantação é self-host e só sai tráfego HTTPS, então o token com hash no banco e revogação imediata é suficiente agora. A porta `AutenticadorIngestao` permite a (c) sem mexer nos casos de uso.
+- **Já decidido como reversível no plano (diga se discordar):** DA-112 (rotas e respostas da API do agente), DA-113 (o código e o modelo de dados da ativação), DA-114 (emissão e revogação só como casos de uso, sem HTTP, porque ainda não existe login do tenant) e DA-115 (a `agente_empresa` nasce nesta subetapa, e a E5-S03 passa a reutilizá-la; **quem mesclar por último** remove a criação duplicada).
+- **Como responder:** "ok (a)" ou a letra escolhida. Depois troque o `[!]` do 1º passo de `planos/E5-S09.md` por `[x]`. Com (b) ou (c), o plano precisa ser reescrito (os passos 4, 6 e 7 mudam).
+Resposta:

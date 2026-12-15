@@ -1192,3 +1192,6 @@
 - 2026-12-15 14:01 · E5-S03: plano aguarda decisão (passo [!]) → [h]
 - 2026-12-15 14:04 · E5-S05: plano escrito (pré-condição + 10 passos, sonnet; DA-110 acesso nega tudo até E5-S06, DA-111 formatos/escolha do XML; sem migração); [HUMANO] E5-S05 aberto (base sem app-api: mesclar E5-S04 na main) · próximo: aguardar merge da E5-S04
 - 2026-12-15 14:04 · E5-S05: PLANEJAR ok
+- 2026-12-15 14:04 · E5-S05: plano aguarda decisão (passo [!]) → [h]
+- 2026-12-15 14:08 · E5-S09: plano escrito (10 passos, opus; DA-112..115: rotas, código 80 bits/24h + função ativar_agente na V28, emissão/revogação só como casos de uso, agente_empresa na V27); [DECISAO] E5-S09 aberto (token opaco × par de chaves) · próximo: aguardar resposta e trocar o [!] do 1º passo
+- 2026-12-15 14:08 · E5-S09: PLANEJAR ok

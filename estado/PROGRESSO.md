@@ -1173,3 +1173,5 @@
 - 2026-12-11 19:40 · E3-S12: DESENVOLVER ok
 - 2026-12-15 13:07 · E3-S12: passo 6 — JdbiCatalogoTest xmlPush{DepoisDaChaveDeSaidaCaiNoMesmoDocumento,DeclaradoNaoTiraDocumentoDeSoChave}; passaram sem código novo; falha vista sabotando a guarda de DECLARADO na FusaoDocumento: "xmlPushDeclaradoNaoTiraDocumentoDeSoChave() FAILED" / "AssertionFailedError at JdbiCatalogoTest.java:281"; suíte inteira verde · próximo: passo 7 (porta ConsultaChavesSaidaSemXml no domínio)
 - 2026-12-15 13:07 · E3-S12: DESENVOLVER ok
+- 2026-12-15 13:30 · E3-S12: passo 7 — ChaveSaidaSemXml, PaginaChavesSaida e porta ConsultaChavesSaidaSemXml no domínio; falha vista: "ChaveSaidaSemXmlTest.java:19: error: cannot find symbol" / "PaginaChavesSaidaTest.java:19: error: cannot find symbol"; suíte inteira verde · próximo: passo 8 (JdbiChavesSaidaSemXml no Postgres)
+- 2026-12-15 13:18 · E3-S12: DESENVOLVER ok

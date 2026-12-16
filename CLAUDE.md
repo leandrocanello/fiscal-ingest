@@ -265,7 +265,9 @@ estaduais. Não desenhe nada que impeça esses itens, mas **não os implemente**
 Níveis de confiança (`Confianca`):
 - `OFICIAL`: veio da SEFAZ/AN por mTLS.
 - `CONFIRMADO_SEFAZ`: veio por push e a situação foi conferida na SEFAZ por consulta de protocolo **[VALIDAR o serviço e os limites]**.
-- `VALIDADO_ASSINATURA`: veio por push com as assinaturas XML-DSig da nota e do protocolo válidas.
+- `VALIDADO_ASSINATURA`: veio por push com a assinatura XML-DSig da nota válida (cadeia ICP-Brasil na data de emissão) e o
+  protocolo **coerente** com ela (mesma chave, `digVal` = `DigestValue`); se o protocolo vier assinado, essa assinatura também
+  tem de bater (decisão E5-S03). Conteúdo adulterado é **recusado**; o que só não dá para verificar vira `DECLARADO`.
 - `DECLARADO`: veio por push sem validação completa (ex.: assinatura não verificável). É armazenado, mas sinalizado.
 
 Para crédito no futuro, só `OFICIAL` e `CONFIRMADO_SEFAZ` contam como faturamento comprovado.
@@ -372,7 +374,8 @@ ctx = carregar(estado_coleta); exigir estado == ATIVO e agora >= bloqueado_ate
 repita:
   r = adapter.buscarLote(ctx, cursor)            # o adapter já gravou o bruto no blob store
   caso r.desfecho:
-    Ok:                     registrar no ledger; avançar o cursor (CAS); se r.temMais, continuar; senão due = agora + PAUSA_PADRAO
+    Ok:                     registrar no ledger; avançar o cursor (CAS); se r.temMais, continuar;
+                            senão (ultNSU == maxNSU) bloqueado_ate = agora + janela_fonte, como no Vazio (MOC 7.0 §5.7.4.4; decisão E4-S05)
     Vazio:                  bloqueado_ate = agora + janela_fonte (≈1h, configurável); due = bloqueado_ate; parar
     LimiteAtingido(t):      bloqueado_ate = agora + t; ALERTA CRÍTICO; parar
     IndisponivelTemporario: backoff exponencial com jitter; NÃO avançar o cursor

@@ -400,6 +400,7 @@ Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU 
 - O que é: o host autônomo tem Docker 29 mas não o plugin `docker compose` (nem `docker-compose`). O `ComposeSobeTest` está escrito (usa o binário `docker compose` com projeto próprio e `.env` temporário, em vez de `ComposeContainer`: a CLI precisa de `run -v` com o .pfx) e se pula sozinho sem o plugin. Nunca foi visto passar nem falhar contra o compose real.
 - Opções: (a) instalar `docker-compose-plugin` no host e rodar `./gradlew :app-cli:testCompose`; (b) rodar na sua máquina e colar o resultado/tempo.
 - Recomendação: (b) ou (a) uma vez; se falhar, corrigir o compose/Dockerfiles. O passo seguinte (`GuiaSubirLocalTest`) é independente.
+- Resposta (2026-12-15, autor): (a) plugin instalado no host; `testCompose` rodou e falhou (1/1, 24s). O agente investiga e corrige.
 
 ### [DECISAO] E3-S11 — 2026-12-11 — regras da recuperação automática de buracos por consNSU
 - **O que é preciso:** a E3-S11 vai chamar o `consNSU` sozinha, em produção. Quatro pontos são [VALIDAR] na §3.2/§21 e decidem se ela pode bloquear um CNPJ (656) ou fechar um buraco para sempre. `FONTES-OFICIAIS` item 2 só confirma "20 consultas/hora". Não diz se o limite é por CNPJ, por certificado ou por IP, nem se o consNSU e o consChNFe somam juntos. A auditoria A5 continua aberta.

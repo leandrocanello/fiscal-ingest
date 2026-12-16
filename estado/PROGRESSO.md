@@ -1212,3 +1212,5 @@
 - 2026-12-16 08:00 · E5-S09: rebase para main após merge de E3-S12
 - 2026-12-16 08:15 · E4-S08: testCompose verde (41s): jar com nome fixo no bootJar e healthchecks em 127.0.0.1 (localhost→::1 no busybox) · suíte tem 1 falha pré-existente (ColetaPontaAPontaWorkerTest, ver PARA-VOCE) · próximo: GuiaSubirLocalTest
 - 2026-12-16 08:11 · E4-S08: revertido — suíte vermelha (ver logs/ultimo-teste.log)
+- 2026-12-16 08:25 · E4-S08: testCompose verde (41s) com healthcheck em 127.0.0.1 no SeaweedFS/worker; suíte tem a falha pré-existente do ColetaPontaAPontaWorkerTest (PARA-VOCE) · próximo: GuiaSubirLocalTest
+- 2026-12-16 08:21 · E4-S08: revertido — suíte vermelha (ver logs/ultimo-teste.log)

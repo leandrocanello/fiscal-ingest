@@ -554,3 +554,7 @@ Com E3-S12/E5-S04 em main, o catálogo grava `catalogo.mudancas` no outbox, mas 
 Último motivo: suíte vermelha (ver logs/ultimo-teste.log)
 Logs: `estado/logs/` (arquivos *-E4-S08-*.json). Para destravar: ajuste o plano `estado/planos/E4-S08.md`
 ou responda aqui, e troque o status no ROADMAP de `[!]` para `[~]`.
+
+### [DUVIDA] E3-S11 — 2026-12-16 — suíte vermelha só pela `ColetaPontaAPontaWorkerTest` (pré-existente)
+- O que é: é a mesma falha da [DECISAO] E4-S08 (`outbox` com 2 `catalogo.mudancas` não publicados; esperado 0). Ela não tem relação com o passo da V26 (commit `a8a26ac`, só em domain/infra-postgres). O resto da suíte está verde.
+- Recomendação: resolver a [DECISAO] E4-S08 na `main`; o próximo passo da E3-S11 (app-worker) segue sobre ela.

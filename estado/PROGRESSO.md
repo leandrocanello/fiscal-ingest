@@ -1217,3 +1217,7 @@
 - 2026-12-16 08:40 · E4-S08: testCompose verde (41s; healthcheck do SeaweedFS em 127.0.0.1, pois localhost resolvia ::1); suíte segue com a falha pré-existente do ColetaPontaAPontaWorkerTest (ver PARA-VOCE) · próximo: GuiaSubirLocalTest
 - 2026-12-16 08:31 · E4-S08: revertido — suíte vermelha (ver logs/ultimo-teste.log)
 - 2026-12-16 08:31 · E4-S08: [!] bloqueado após 3 falhas
+- 2026-12-16 08:31 · E3-S11: branch sem commits próprios atualizada para origin/main
+- 2026-12-16 · E3-S11 falha vista (antes da V26): `JdbiRegistroTentativasTest` → `UnsupportedOperationException: não implementado`; `AppendOnlyTest.tentativaPontualComColunasNovasTambemEhAppendOnly` / `MigracoesTest.ledgerTentativaGanhaTipoENsuPedido` → `PSQLException: ERROR: column "tipo" does not exist`
+- 2026-12-16 08:38 · E3-S11: V26 (tipo/nsu_pedido no ledger_tentativa) + Tentativa/TipoConsulta/RegistroTentativas + JdbiRegistroTentativas, commit a8a26ac; suíte verde exceto ColetaPontaAPontaWorkerTest pré-existente (E4-S08) · próximo: coletor registra cada consulta no ledger_tentativa
+- 2026-12-16 08:40 · E3-S11: revertido — suíte vermelha (ver logs/ultimo-teste.log)

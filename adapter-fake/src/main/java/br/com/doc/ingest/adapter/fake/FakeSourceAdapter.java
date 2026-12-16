@@ -10,6 +10,7 @@ import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
 import br.com.doc.ingest.domain.model.Nsu;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -42,7 +43,13 @@ public class FakeSourceAdapter implements SourceAdapter {
     private final int tamanhoPagina;
     private final Map<Cnpj, List<Cursor>> cursoresPorCnpj = new ConcurrentHashMap<>();
     private final Map<Cnpj, Long> maiorServido = new ConcurrentHashMap<>();
+    private final Map<Cnpj, List<Nsu>> pontuaisPorCnpj = new ConcurrentHashMap<>();
+    private final Map<Cnpj, Deque<Instant>> pontuaisAceitos = new ConcurrentHashMap<>();
     private volatile boolean estrito;
+    private volatile Clock clock = Clock.systemUTC();
+
+    /** Pontuais aceitos por CNPJ consultado por hora no modo estrito (~20/h, §3.2 [VALIDAR]). */
+    public static final int PONTUAIS_POR_HORA = 20;
 
     public FakeSourceAdapter(FonteId fonteId) {
         this(fonteId, null, Integer.MAX_VALUE);
@@ -58,9 +65,23 @@ public class FakeSourceAdapter implements SourceAdapter {
         this.tamanhoPagina = tamanhoPagina;
     }
 
-    /** Modo estrito: cursor menor que o maior ja servido para o CNPJ devolve LimiteAtingido(1h) (simula o 656). */
+    /**
+     * Modo estrito: cursor menor que o maior ja servido para o CNPJ devolve LimiteAtingido(1h) (simula o 656).
+     * Nas pontuais: mais de {@link #PONTUAIS_POR_HORA} por CNPJ na ultima hora (pelo {@code Clock}) devolve
+     * LimiteAtingido(1h); NSU acima do maior ja servido devolve IndisponivelDefinitivo (simula o 589).
+     */
     public void modoEstrito(boolean ligado) {
         this.estrito = ligado;
+    }
+
+    /** Relogio usado para contar as pontuais por hora no modo estrito. */
+    public void usarRelogio(Clock relogio) {
+        this.clock = Objects.requireNonNull(relogio, "relogio");
+    }
+
+    /** NSUs pedidos por buscarUm para o CNPJ, na ordem das chamadas (inclusive os recusados). */
+    public List<Nsu> nsusPontuaisPedidos(Cnpj cnpj) {
+        return List.copyOf(pontuaisPorCnpj.getOrDefault(cnpj, List.of()));
     }
 
     /** Cursores recebidos por buscarLote para o CNPJ, na ordem das chamadas. */
@@ -175,6 +196,13 @@ public class FakeSourceAdapter implements SourceAdapter {
 
     @Override
     public BuscarUmResultado buscarUm(FonteId fonte, Cnpj cnpj, Nsu nsu) {
+        pontuaisPorCnpj.computeIfAbsent(cnpj, k -> new CopyOnWriteArrayList<>()).add(nsu);
+        if (estrito) {
+            Optional<Desfecho> recusa = recusaEstrita(cnpj, nsu);
+            if (recusa.isPresent()) {
+                return new BuscarUmResultado(Optional.empty(), recusa.get());
+            }
+        }
         List<Documento> documentos = documentosPorCnpj.getOrDefault(cnpj, List.of());
 
         Optional<Documento> encontrado = documentos.stream()
@@ -186,5 +214,25 @@ public class FakeSourceAdapter implements SourceAdapter {
         }
 
         return new BuscarUmResultado(Optional.empty(), new Desfecho.Vazio());
+    }
+
+    /** Limite por hora (656) primeiro; depois NSU acima do maior servido (589). So aceitas contam. */
+    private Optional<Desfecho> recusaEstrita(Cnpj cnpj, Nsu nsu) {
+        Instant agora = clock.instant();
+        Instant limiteJanela = agora.minus(Duration.ofHours(1));
+        Deque<Instant> aceitos = pontuaisAceitos.computeIfAbsent(cnpj, k -> new ArrayDeque<>());
+        synchronized (aceitos) {
+            while (!aceitos.isEmpty() && !aceitos.peekFirst().isAfter(limiteJanela)) {
+                aceitos.pollFirst();
+            }
+            if (aceitos.size() >= PONTUAIS_POR_HORA) {
+                return Optional.of(new Desfecho.LimiteAtingido(Duration.ofHours(1)));
+            }
+            aceitos.addLast(agora);
+        }
+        if (nsu.valor() > maiorServido.getOrDefault(cnpj, 0L)) {
+            return Optional.of(new Desfecho.IndisponivelDefinitivo("NSU acima do maximo (fake, simula 589)"));
+        }
+        return Optional.empty();
     }
 }

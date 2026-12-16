@@ -272,6 +272,57 @@ class ProcessadorColetadoIntegracaoTest extends PostgresTestBase {
         assertThat(quarentenasAbertas()).isZero();
     }
 
+    // ===== E3-S12: saída conhecida só pela chave (ADR-032) =====
+
+    @Test
+    void eventoDeSaidaSemXmlViraSoChaveDaEmitente() {
+        long cliente = empresa(tenant, CLIENTE, "EMPRESA");
+        String chave = chave(CLIENTE, 12);
+        ItemColetado item = item(CLIENTE, "procEventoNFe_v1.00.xsd", procEvento(chave, DESTINATARIA, "110110"));
+
+        var r = unico(processador.processar(item));
+
+        // O vínculo SAÍDA vem do emitente na chave, não do CNPJ consultado nem do autor do evento (inv. 10).
+        assertThat(r.documentoCriado()).isTrue();
+        FichaDocumento ficha = ficha(chave);
+        assertThat(ficha.estado().situacao()).isEqualTo(SituacaoDocumento.SO_CHAVE);
+        assertThat(ficha.vinculos()).containsExactly(new VinculoEmpresa(cliente, Direcao.SAIDA));
+        assertThat(ficha.arquivos()).singleElement().satisfies(a -> {
+            assertThat(a.tipo()).isEqualTo(TipoArquivo.EVENTO);
+            assertThat(a.proveniencias()).singleElement().satisfies(p -> {
+                assertThat(p.origem()).isEqualTo(OrigemArquivo.DFE_AN);
+                assertThat(p.confianca()).isEqualTo(Confianca.OFICIAL);
+                assertThat(p.ledgerNsuId()).contains(item.ledgerNsuId());
+            });
+        });
+        assertThat(contar("documento")).isEqualTo(1);
+    }
+
+    @Test
+    void cancelamentoDeSaidaSemXmlFicaCanceladaComVinculoSaida() {
+        long cliente = empresa(tenant, CLIENTE, "EMPRESA");
+        String chave = chave(CLIENTE, 13);
+
+        processar(CLIENTE, "procEventoNFe_v1.00.xsd", procEvento(chave, CLIENTE, "110111"));
+
+        FichaDocumento ficha = ficha(chave);
+        assertThat(ficha.estado().situacao()).isEqualTo(SituacaoDocumento.CANCELADA);
+        assertThat(ficha.vinculos()).containsExactly(new VinculoEmpresa(cliente, Direcao.SAIDA));
+        assertThat(ficha.arquivos()).extracting(ArquivoFicha::tipo).containsExactly(TipoArquivo.EVENTO);
+    }
+
+    @Test
+    void eventoDeSaidaNaoAbreQuarentena() {
+        empresa(tenant, CLIENTE, "EMPRESA");
+        String chave = chave(CLIENTE, 14);
+
+        processar(CLIENTE, "procEventoNFe_v1.00.xsd", procEvento(chave, DESTINATARIA, "210210"));
+        processar(CLIENTE, "procEventoNFe_v1.00.xsd", procEvento(chave, CLIENTE, "110110"));
+
+        assertThat(contar("quarentena")).isZero();
+        assertThat(ficha(chave).estado().situacao()).isEqualTo(SituacaoDocumento.SO_CHAVE);
+    }
+
     // ===== apoio =====
 
     private ResultadoRegistro processar(Cnpj consultado, String schema, String xml) {

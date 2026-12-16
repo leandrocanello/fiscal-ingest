@@ -134,4 +134,37 @@ class FusaoDocumentoTest {
         assertThat(FusaoDocumento.fundir(declarado, VAZIOS, SituacaoDocumento.SO_RESUMO, Confianca.DECLARADO))
                 .isSameAs(declarado);
     }
+
+    @Test
+    void resumoSobeSoChaveParaSoResumo() {
+        var soChave = new EstadoDocumento(VAZIOS, SituacaoDocumento.SO_CHAVE, false);
+
+        var fundido = FusaoDocumento.fundir(
+                soChave, soSerieENumero(), SituacaoDocumento.SO_RESUMO, Confianca.OFICIAL);
+
+        assertThat(fundido).isEqualTo(
+                new EstadoDocumento(soSerieENumero(), SituacaoDocumento.SO_RESUMO, false));
+    }
+
+    @Test
+    void completoSobeSoChaveParaAutorizada() {
+        var soChave = new EstadoDocumento(VAZIOS, SituacaoDocumento.SO_CHAVE, false);
+
+        var fundido = FusaoDocumento.fundir(
+                soChave, COMPLETOS, SituacaoDocumento.AUTORIZADA, Confianca.VALIDADO_ASSINATURA);
+
+        assertThat(fundido).isEqualTo(
+                new EstadoDocumento(COMPLETOS, SituacaoDocumento.AUTORIZADA, false));
+    }
+
+    @Test
+    void soChaveNuncaRebaixaSituacao() {
+        for (var situacao : SituacaoDocumento.values()) {
+            var atual = new EstadoDocumento(COMPLETOS, situacao, false);
+
+            var fundido = FusaoDocumento.fundir(atual, VAZIOS, SituacaoDocumento.SO_CHAVE, Confianca.OFICIAL);
+
+            assertThat(fundido).isSameAs(atual);
+        }
+    }
 }

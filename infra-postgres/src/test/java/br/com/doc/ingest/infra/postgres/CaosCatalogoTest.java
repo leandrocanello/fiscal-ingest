@@ -195,6 +195,32 @@ class CaosCatalogoTest extends PostgresTestBase {
         assertThat(resultados.stream().map(ResultadoRegistro::arquivoId).distinct()).hasSize(1);
     }
 
+    @RepeatedTest(20)
+    void eventoDeSaidaEXmlPushConcorrentesCriamUmDocumento() throws Exception {
+        var saida = List.of(new VinculoEmpresa(empresa, Direcao.SAIDA));
+        var vazio = new MetadadosDocumento(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+        var evento = new RegistroArquivo(tenant, CHAVE, vazio, SituacaoDocumento.SO_CHAVE, TipoArquivo.EVENTO,
+                Optional.of("110110"), Optional.of(1), new BlobRef("doc/evento.xml.gz", "e".repeat(64)), saida,
+                new ProvenienciaInformada(OrigemArquivo.DFE_AN, Confianca.OFICIAL,
+                        Optional.of(inserirLedgerNsu(1)), Optional.empty(), RECEBIDO_EM));
+        var completo = new RegistroArquivo(tenant, CHAVE, COMPLETOS, SituacaoDocumento.AUTORIZADA, TipoArquivo.COMPLETO,
+                Optional.empty(), Optional.empty(), new BlobRef("doc/completo.xml.gz", "c".repeat(64)), saida,
+                push(OrigemArquivo.AGENTE, 1));
+
+        var resultados = concorrer(List.of(evento, completo));
+
+        assertThat(contar("documento")).isEqualTo(1);
+        assertThat(contar("arquivo")).isEqualTo(2);
+        assertThat(contar("proveniencia")).isEqualTo(2);
+        assertThat(contar("documento_empresa")).isEqualTo(1);
+        assertThat(resultados.stream().map(ResultadoRegistro::documentoId).distinct()).hasSize(1);
+        assertThat(resultados).filteredOn(ResultadoRegistro::documentoCriado).hasSize(1);
+        var estado = catalogo.consultar(tenant, CHAVE).orElseThrow().estado();
+        assertThat(estado.situacao()).isEqualTo(SituacaoDocumento.AUTORIZADA);
+        assertThat(estado.metadados()).isEqualTo(COMPLETOS);
+    }
+
     /** Dispara todos ao mesmo tempo (barreira); qualquer exceção, inclusive deadlock, reprova o teste no {@code get}. */
     private List<ResultadoRegistro> concorrer(List<RegistroArquivo> registros) throws Exception {
         var barreira = new CyclicBarrier(registros.size());

@@ -10,7 +10,8 @@ import java.util.Set;
  * o domínio nunca vê {@code cStat} nem {@code cSitNFe} (inv. 4).
  *
  * <p><b>[VALIDAR]</b> no MOC e no smoke E2-S12; registrar a fonte em {@code docs/FONTES-OFICIAIS.md}.
- * Código desconhecido vira {@code SO_RESUMO}, que nunca sobrepõe situação melhor na fusão (DA-27).
+ * Código desconhecido vira {@code SO_RESUMO}, que nunca sobrepõe situação melhor na fusão (DA-27);
+ * evento sem cancelamento vira {@code SO_CHAVE} (E3-S12).
  * A situação é reconstruível a partir do bruto: trocar a tabela e reprocessar.
  */
 final class SituacaoNfe {
@@ -43,8 +44,11 @@ final class SituacaoNfe {
         return SituacaoDocumento.SO_RESUMO;
     }
 
-    /** {@code tpEvento}: cancelamento (110111) e cancelamento por substituição (110112). */
+    /**
+     * {@code tpEvento}: cancelamento (110111) e cancelamento por substituição (110112). Os demais viram
+     * {@code SO_CHAVE}: o evento não traz resumo da nota, só a chave (E3-S12, ADR-032).
+     */
     static SituacaoDocumento doEvento(String tpEvento) {
-        return EVENTO_CANCELAMENTO.contains(tpEvento) ? SituacaoDocumento.CANCELADA : SituacaoDocumento.SO_RESUMO;
+        return EVENTO_CANCELAMENTO.contains(tpEvento) ? SituacaoDocumento.CANCELADA : SituacaoDocumento.SO_CHAVE;
     }
 }

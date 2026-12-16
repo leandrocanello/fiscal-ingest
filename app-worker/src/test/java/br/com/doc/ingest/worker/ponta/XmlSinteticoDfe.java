@@ -37,4 +37,15 @@ final class XmlSinteticoDfe {
                 + "</infNFe></NFe><protNFe versao=\"4.00\"><infProt><chNFe>" + chave + "</chNFe>"
                 + "<cStat>100</cStat></infProt></protNFe></nfeProc>").getBytes(StandardCharsets.UTF_8);
     }
+
+    /** Evento autorizado (ex.: 110110 CC-e) de uma nota; o AN devolve à emitente o evento, mas não o XML (ADR-032). */
+    static byte[] procEventoNFe(String chave, Cnpj autor, String tpEvento) {
+        return ("<procEventoNFe xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao=\"1.00\"><evento versao=\"1.00\">"
+                + "<infEvento Id=\"ID" + tpEvento + chave + "01\"><cOrgao>91</cOrgao><CNPJ>" + autor.valor()
+                + "</CNPJ><chNFe>" + chave + "</chNFe><dhEvento>2026-10-21T09:00:00-03:00</dhEvento>"
+                + "<tpEvento>" + tpEvento + "</tpEvento><nSeqEvento>1</nSeqEvento>"
+                + "<verEvento>1.00</verEvento></infEvento></evento>"
+                + "<retEvento versao=\"1.00\"><infEvento><cStat>135</cStat></infEvento></retEvento></procEventoNFe>")
+                .getBytes(StandardCharsets.UTF_8);
+    }
 }

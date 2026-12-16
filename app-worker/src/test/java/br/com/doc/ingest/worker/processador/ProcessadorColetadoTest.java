@@ -333,7 +333,11 @@ class ProcessadorColetadoTest {
             TipoArquivo tipo, Optional<String> eventoTipo, Optional<Integer> eventoSeq, CnpjsDoConteudo cnpjs) {
         var metadados = new MetadadosDocumento(Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.of(EMITENTE), Optional.empty(), Optional.empty(), Optional.empty());
-        var situacao = tipo == TipoArquivo.COMPLETO ? SituacaoDocumento.AUTORIZADA : SituacaoDocumento.SO_RESUMO;
+        var situacao = switch (tipo) {
+            case COMPLETO -> SituacaoDocumento.AUTORIZADA;
+            case EVENTO, RESUMO_EVENTO -> SituacaoDocumento.SO_CHAVE;
+            default -> SituacaoDocumento.SO_RESUMO;
+        };
         return new ResultadoParse.Analisado(new DfeAnalisado(CHAVE, metadados, situacao, tipo, eventoTipo, eventoSeq, cnpjs));
     }
 

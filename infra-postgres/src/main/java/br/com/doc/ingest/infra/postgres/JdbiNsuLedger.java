@@ -10,6 +10,7 @@ import br.com.doc.ingest.domain.model.Ambiente;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.FonteId;
 import br.com.doc.ingest.domain.model.Nsu;
+import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
 
 import java.time.Clock;
@@ -78,7 +79,15 @@ public final class JdbiNsuLedger implements NsuLedger, LocalizadorLedger {
         if (limite <= 0) {
             return List.of();
         }
-        return jdbi.withHandle(h -> h.createQuery("""
+        return jdbi.withHandle(h -> buracos(h, chave, teto, limite));
+    }
+
+    /** Mesma consulta de {@link #buracos(ChaveColeta, Nsu, int)} num handle já aberto (usada pelo relatório). */
+    static List<FaixaNsu> buracos(Handle h, ChaveColeta chave, Nsu teto, int limite) {
+        if (limite <= 0) {
+            return List.of();
+        }
+        return h.createQuery("""
                         select nsu + 1 as de, least(proximo - 1, :teto) as ate
                         from (select nsu, lead(nsu) over (order by nsu) as proximo
                               from ledger_nsu
@@ -93,6 +102,6 @@ public final class JdbiNsuLedger implements NsuLedger, LocalizadorLedger {
                 .bind("teto", teto.valor())
                 .bind("limite", limite)
                 .map((rs, ctx) -> new FaixaNsu(new Nsu(rs.getLong("de")), new Nsu(rs.getLong("ate"))))
-                .list());
+                .list();
     }
 }

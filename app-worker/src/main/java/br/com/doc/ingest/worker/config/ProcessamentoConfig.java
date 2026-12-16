@@ -9,6 +9,7 @@ import br.com.doc.ingest.infra.postgres.JdbiNsuLedger;
 import br.com.doc.ingest.infra.postgres.JdbiQuarentena;
 import br.com.doc.ingest.infra.postgres.JdbiResultadosRecebimento;
 import br.com.doc.ingest.infra.postgres.RelayOutbox;
+import br.com.doc.ingest.infra.postgres.SequenciadorFeed;
 import br.com.doc.ingest.infra.postgres.TransacaoPorTenant;
 import br.com.doc.ingest.push.LimitesPush;
 import br.com.doc.ingest.worker.coleta.CodecDocsColetados;
@@ -25,7 +26,8 @@ import java.time.Clock;
 
 /**
  * Composição do estágio de processamento (§6.1, ADR-011): o relay da outbox entrega {@code docs.coletados} ao
- * processor do catálogo e {@code push.recebidos} ao processor da porta push, pelo {@link RoteadorOutbox} (DA-94).
+ * processor do catálogo, {@code push.recebidos} ao processor da porta push e {@code catalogo.mudancas} ao
+ * sequenciador do feed, pelo {@link RoteadorOutbox} (DA-94).
  */
 @Configuration(proxyBeanMethods = false)
 public class ProcessamentoConfig {
@@ -51,8 +53,14 @@ public class ProcessamentoConfig {
     }
 
     @Bean
-    RoteadorOutbox roteadorOutbox(ConsumidorDocsColetados consumidor, ProcessadorRecebimento processador) {
-        return RoteadorOutbox.de(consumidor, processador);
+    SequenciadorFeed sequenciadorFeed(Jdbi jdbi) {
+        return new SequenciadorFeed(jdbi);
+    }
+
+    @Bean
+    RoteadorOutbox roteadorOutbox(ConsumidorDocsColetados consumidor, ProcessadorRecebimento processador,
+                                  SequenciadorFeed sequenciador) {
+        return RoteadorOutbox.de(consumidor, processador, sequenciador);
     }
 
     @Bean

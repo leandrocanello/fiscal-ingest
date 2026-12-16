@@ -1,5 +1,6 @@
 package br.com.doc.ingest.worker.outbox;
 
+import br.com.doc.ingest.domain.feed.MudancaCatalogo;
 import br.com.doc.ingest.domain.outbox.MensagemOutbox;
 import br.com.doc.ingest.domain.outbox.Publicador;
 import br.com.doc.ingest.infra.postgres.Migracoes;
@@ -28,11 +29,13 @@ class RoteadorOutboxTest {
 
     private final List<String> docs = new ArrayList<>();
     private final List<String> push = new ArrayList<>();
+    private final List<String> feed = new ArrayList<>();
 
     private RoteadorOutbox roteador() {
         Publicador consumidorDocs = m -> docs.add(m.chaveIdempotencia());
         Publicador processadorPush = m -> push.add(m.chaveIdempotencia());
-        return new RoteadorOutbox(consumidorDocs, processadorPush);
+        Publicador sequenciador = m -> feed.add(m.chaveIdempotencia());
+        return new RoteadorOutbox(consumidorDocs, processadorPush, sequenciador);
     }
 
     private static MensagemOutbox mensagem(String topico, String chave, String idempotencia) {
@@ -56,13 +59,24 @@ class RoteadorOutboxTest {
     }
 
     @Test
+    void catalogoMudancasVaiParaOSequenciadorDoFeed() {
+        roteador().publicar(mensagem(MudancaCatalogo.TOPICO, "k", "c1"));
+
+        assertThat(MudancaCatalogo.TOPICO).isEqualTo("catalogo.mudancas");
+        assertThat(feed).containsExactly("c1");
+        assertThat(docs).isEmpty();
+        assertThat(push).isEmpty();
+    }
+
+    @Test
     void topicoDesconhecidoLancaSemEcoarOPayload() {
-        assertThatThrownBy(() -> roteador().publicar(mensagem("catalogo.mudancas", "k", "x1")))
+        assertThatThrownBy(() -> roteador().publicar(mensagem("topico.estranho", "k", "x1")))
                 .isInstanceOf(TopicoDesconhecidoException.class)
-                .hasMessageContaining("catalogo.mudancas")
+                .hasMessageContaining("topico.estranho")
                 .hasMessageNotContaining("nao-pode-vazar-123");
         assertThat(docs).isEmpty();
         assertThat(push).isEmpty();
+        assertThat(feed).isEmpty();
     }
 
     @Test

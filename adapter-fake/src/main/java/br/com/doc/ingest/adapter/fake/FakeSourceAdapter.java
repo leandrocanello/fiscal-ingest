@@ -45,6 +45,7 @@ public class FakeSourceAdapter implements SourceAdapter {
     private final Map<Cnpj, Long> maiorServido = new ConcurrentHashMap<>();
     private final Map<Cnpj, List<Nsu>> pontuaisPorCnpj = new ConcurrentHashMap<>();
     private final Map<Cnpj, Deque<Instant>> pontuaisAceitos = new ConcurrentHashMap<>();
+    private final Map<Cnpj, java.util.Set<Nsu>> ocultosNoLote = new ConcurrentHashMap<>();
     private volatile boolean estrito;
     private volatile Clock clock = Clock.systemUTC();
 
@@ -82,6 +83,14 @@ public class FakeSourceAdapter implements SourceAdapter {
     /** NSUs pedidos por buscarUm para o CNPJ, na ordem das chamadas (inclusive os recusados). */
     public List<Nsu> nsusPontuaisPedidos(Cnpj cnpj) {
         return List.copyOf(pontuaisPorCnpj.getOrDefault(cnpj, List.of()));
+    }
+
+    /**
+     * Buraco programado: o NSU deixa de ser servido por buscarLote (o lote "pula" o numero) e so e
+     * devolvido por buscarUm. Serve para testar a recuperacao de buracos por consulta pontual.
+     */
+    public void ocultarNoLote(Cnpj cnpj, Nsu nsu) {
+        ocultosNoLote.computeIfAbsent(cnpj, k -> ConcurrentHashMap.newKeySet()).add(nsu);
     }
 
     /** Cursores recebidos por buscarLote para o CNPJ, na ordem das chamadas. */
@@ -159,6 +168,7 @@ public class FakeSourceAdapter implements SourceAdapter {
         }
         List<Documento> novos = documentosPorCnpj.getOrDefault(contexto.cnpj(), List.of()).stream()
                 .filter(d -> d.nsu().valor() > entrada)
+                .filter(d -> !ocultosNoLote.getOrDefault(contexto.cnpj(), java.util.Set.of()).contains(d.nsu()))
                 .sorted(Comparator.comparing(Documento::nsu))
                 .toList();
         boolean temMais = novos.size() > tamanhoPagina;

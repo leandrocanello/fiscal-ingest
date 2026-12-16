@@ -335,6 +335,23 @@ class FakeSourceAdapterTest {
         }
 
         @Test
+        @DisplayName("NSU oculto no lote some do buscarLote e só é servido pelo buscarUm (buraco programado)")
+        void ocultarNoLoteSoServePorPontual() {
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
+            adapter.modoEstrito(true);
+            adapter.preCarregar(cnpj, List.of(documento(nsu(1), "X"), documento(nsu(2), "X"), documento(nsu(3), "X")));
+            adapter.ocultarNoLote(cnpj, nsu(2));
+
+            BuscarLoteResultado lote = adapter.buscarLote(new ContextoConsulta(fonte, cnpj), Cursor.inicial());
+
+            assertThat(lote.documentos()).extracting(Documento::nsu).containsExactly(nsu(1), nsu(3));
+            assertThat(lote.ultNsu()).isEqualTo(nsu(3));
+            BuscarUmResultado um = adapter.buscarUm(fonte, cnpj, nsu(2));
+            assertThat(um.desfecho()).isInstanceOf(Desfecho.Ok.class);
+            assertThat(um.documento()).map(Documento::nsu).hasValue(nsu(2));
+        }
+
+        @Test
         @DisplayName("pré-carregar com BlobStore grava os bytes antes de devolver, com blobRef e schema bruto")
         void preCarregarComBlobGravaAntesDeDevolver() {
             BlobStoreEmMemoria blobs = new BlobStoreEmMemoria();

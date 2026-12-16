@@ -31,7 +31,7 @@ Se a norma mudar, mude **o teste primeiro**.
 | 6 | Manifestação: códigos, prazos, efeito no `procNFe`, quem assina | FONTE LOCALIZADA (parcial) | E2-S09/E2-S11 (`manifestar`); ADR-004 |
 | 7 | Assinatura: SHA-1 × SHA-256, C14N, formato do `Id` do evento | FONTE PRIMÁRIA LOCALIZADA (MOC 7.0 Tab. 4-2; p. 100) | E2-S11 (XML-DSig); validador de assinatura da porta push |
 | 8 | Qual certificado consulta qual CNPJ (raiz, filiais, procurador) | FONTE PRIMÁRIA LOCALIZADA (parcial; MOC 7.0 H04/H05) | E2D (carregador `.pfx`); cofre (§7); `estado_coleta` |
-| 9 | URLs e versões de WSDL/XSD (produção e homologação); política de versão das NTs | PENDENTE | Adapter 2B–2E; E2-S12; vendorização de XSD |
+| 9 | URLs e versões de WSDL/XSD (produção e homologação); política de versão das NTs | URLs INFORMADAS PELO AUTOR (2026-12-16); WSDL/`PL_*` pendentes | Adapter 2B–2E; E2-S12; E4-S07/E4-S08 (configuração); vendorização de XSD |
 | 10 | Janela real de retenção do AN | FONTE PRIMÁRIA LOCALIZADA (MOC 7.0 H15) | Backfill; prioridade da Fase 2→3 |
 | 11 | Limites por IP ou volume global | PENDENTE | Backoff global por endpoint; dimensionamento (§6.2); Fase 10 |
 | 12 | Serviço de consulta de situação/protocolo por chave (limites) | PENDENTE | `CONFIRMADO_SEFAZ` (§4); Fase 5 |
@@ -142,6 +142,13 @@ Se a norma mudar, mude **o teste primeiro**.
 - **Leitura proposta:** Só há uma URL de homologação, de fonte secundária de 2014: confirmar no portal antes de usar. Pacote de schemas vigente (`PL_*`), versão do WSDL e política de versionamento das NTs: **NÃO LOCALIZADO**. Neste doc nenhuma URL de webservice foi aberta (invariante 14).
 - **Status:** PENDENTE (URL de homologação só como pista secundária; produção, pacote `PL_*` e política de versão NÃO LOCALIZADO)
 - **Afeta:** Adapter 2B–2E; E2-S12; vendorização de XSD
+
+- **Atualização 2026-12-16 (autor, que usa estes endpoints no trabalho):**
+  - Homologação: `https://hom1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx`
+  - Produção: `https://www1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx`
+  - Os dois exigem mTLS com certificado A1 ICP-Brasil. A URL de homologação do fórum de 2014 (`hom.nfe...`) está **desatualizada**: vale a `hom1`.
+  - **Onde entram:** só na **configuração** do `app-worker` (`fiscal.nfe.ambientes.<ambiente>.distribuicao-url`, em variável de ambiente ou `.env`), **nunca no código nem em `application.yml`**: os testes `SemUrlDeSefazNoCodigoTest`, `SemUrlDeSefazNoWorkerTest` e `PropriedadesWorkerTest` garantem isso (invariante 14). Nenhum teste automatizado chama estas URLs; só o smoke manual E2-S12, com flag explícita.
+  - Ainda pendentes: versão do WSDL e pacote de schemas `PL_*` vigente.
 
 ### Item 10 — Janela real de retenção do AN
 - **Pergunta:** Janela real de retenção do AN.

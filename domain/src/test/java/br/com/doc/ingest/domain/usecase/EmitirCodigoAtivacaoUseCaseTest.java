@@ -122,6 +122,12 @@ class EmitirCodigoAtivacaoUseCaseTest {
         }
 
         @Override
+        public java.util.Optional<br.com.doc.ingest.domain.push.AtivacaoRegistrada> ativar(String codigoHash,
+                String credencialHash, br.com.doc.ingest.domain.push.DadosAgente dados, Instant agora) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public boolean revogar(long tenantId, long agenteId, AtorAgente ator, Instant agora) {
             throw new UnsupportedOperationException();
         }

@@ -49,10 +49,10 @@
 - [x] E3-S06 | AUTO+    | deps: E3-S01 | catálogo: documento/arquivo/proveniência/documento_empresa
 - [x] E3-S07 | AUTO+    | deps: E3-S06,E2-S05 | processor de parse + ROTEAMENTO PELO CONTEÚDO + quarentena
 - [x] E3-S08 | AUTO     | deps: E3-S02..07 | ponta a ponta local: 1 CNPJ empresa + 1 CNPJ escritório (fake)
-- [r] E4-S07 | AUTO+    | deps: E3-S08,E4-S03,E4-S06 | app-worker EXECUTÁVEL (Spring Boot só nos app-*, ADR-027): liga scheduler/claim + ColetorDeCnpj com o NfeNacionalAdapter real + cofre + S3 + Postgres + processador da outbox, tudo por configuração (URLs do AN por ambiente fora do código), health check e logs JSON (ADR-028); teste de subida com Testcontainers e adapter WireMock
+- [x] E4-S07 | AUTO+    | deps: E3-S08,E4-S03,E4-S06 | app-worker EXECUTÁVEL (Spring Boot só nos app-*, ADR-027): liga scheduler/claim + ColetorDeCnpj com o NfeNacionalAdapter real + cofre + S3 + Postgres + processador da outbox, tudo por configuração (URLs do AN por ambiente fora do código), health check e logs JSON (ADR-028); teste de subida com Testcontainers e adapter WireMock
 - [~] E4-S08 | AUTO     | deps: E4-S07 | docker-compose (Postgres + SeaweedFS + app-worker) + CLI para cadastrar tenant, empresa, consentimento e certificado (sem front) + guia "subir local e coletar em homologação" (prepara o smoke E2-S12)
 - [~] E3-S11 | AUTO+    | deps: E3-S08 | auditoria de NSU: recuperação automática de buracos no loop (GapCalculator + RecuperarGapUseCase via consNSU, respeitando o limite ~20/h e a inv. 1) + relatório de NSU por CNPJ consultado (faixa coletada, buracos abertos/recuperados, tentativas com erro, sem XML)
-- [r] E3-S12 | AUTO+    | deps: E3-S07 | catálogo: nota de SAÍDA conhecida só pela chave (vem nos eventos de saída do AN, sem XML) vira documento SO_CHAVE da empresa emitente; quando o XML chegar (agente/upload) o MESMO documento ganha o arquivo (inv. 8); relatório "chaves de saída sem XML" por empresa
+- [x] E3-S12 | AUTO+    | deps: E3-S07 | catálogo: nota de SAÍDA conhecida só pela chave (vem nos eventos de saída do AN, sem XML) vira documento SO_CHAVE da empresa emitente; quando o XML chegar (agente/upload) o MESMO documento ganha o arquivo (inv. 8); relatório "chaves de saída sem XML" por empresa
 
 ## Etapa 4 — Scheduler, cofre, consentimento (Fase 4)
 - [x] E4-S01 | AUTO     | deps: E3-S02 | claim SKIP LOCKED + lease + due_at + fairness por tenant
@@ -66,7 +66,7 @@
 - [x] E5-S01 | DECISAO  | deps: -      | framework HTTP dos app-*: Spring Boot só nos app-* (ADR-027)
 - [x] E5-S02 | AUTO+    | deps: E3-S06,E5-S01 | POST /v1/ingestao/arquivos + parser seguro (XXE, zip bomb)
 - [~] E5-S03 | AUTO+    | deps: E5-S02 | validação de assinatura + confiança + CNPJ do agente
-- [r] E5-S04 | AUTO+    | deps: E3-S04 | sequenciador do feed + teste de propriedade "sem buracos"
+- [x] E5-S04 | AUTO+    | deps: E3-S04 | sequenciador do feed + teste de propriedade "sem buracos"
 - [~] E5-S05 | AUTO     | deps: E5-S04 | GET /v1/feed, /documentos, /xml + OpenAPI
 - [ ] E5-S06 | AUTO+    | deps: E5-S05 | OAuth do integrador + autorização por empresa/escopo
 - [ ] E5-S07 | AUTO+    | deps: E5-S06 | webhooks: HMAC, retentativa, reenvio, log de entregas

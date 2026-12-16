@@ -1204,3 +1204,9 @@
 - 2026-12-15 14:10 · E7-S01: preparado para você (PARA-VOCE.md)
 - 2026-12-15 21:40 · decisões do autor registradas (E3-S11, E4-S05, E5-S03, E5-S05, E5-S09: recomendações; E7-S01: opção a, depois) → [~]
 - 2026-12-15 21:45 · E4-S08: plugin docker compose instalado pelo autor; testCompose falhou (1/1) → volta a [~] para o agente corrigir
+- 2026-12-16 08:00 · E4-S07: mergeado por você ✔
+- 2026-12-16 08:00 · E3-S12: mergeado por você ✔
+- 2026-12-16 08:00 · E5-S04: mergeado por você ✔
+- 2026-12-16 08:00 · E4-S08: rebase para main após merge de E4-S07
+- 2026-12-16 08:00 · E5-S05: rebase para main após merge de E5-S04
+- 2026-12-16 08:00 · E5-S09: rebase para main após merge de E3-S12

@@ -60,4 +60,18 @@ class ArquiteturaApiTest {
                 .orShould().haveRawParameterTypes(byte[].class)
                 .check(PRODUCAO);
     }
+
+    @Test
+    void controllersDoAgenteSoFalamComOsCasosDeUso() {
+        noClasses()
+                .that().resideInAPackage("br.com.doc.ingest.api.agente..")
+                .and().haveSimpleNameEndingWith("Controller")
+                .should().dependOnClassesThat().belongToAnyOf(Recebimentos.class, BlobStore.class,
+                        AutenticadorIngestao.class, br.com.doc.ingest.domain.push.AtivacoesAgente.class,
+                        br.com.doc.ingest.domain.push.EmpresasDoAgente.class,
+                        br.com.doc.ingest.domain.catalogo.ConsultaChavesSaidaSemXml.class)
+                .orShould().dependOnClassesThat().resideInAnyPackage("br.com.doc.ingest.infra..",
+                        "br.com.doc.ingest.adapter..")
+                .check(PRODUCAO);
+    }
 }

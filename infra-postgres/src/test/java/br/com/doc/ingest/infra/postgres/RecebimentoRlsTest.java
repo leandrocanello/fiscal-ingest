@@ -43,8 +43,8 @@ class RecebimentoRlsTest extends PostgresTestBase {
         return admin.inTransaction(h -> {
             long tenant = h.createUpdate("insert into tenant (nome) values ('t')")
                     .executeAndReturnGeneratedKeys("id").mapTo(Long.class).one();
-            long agente = h.createUpdate("insert into agente (tenant_id, nome, status, credencial_hash) "
-                            + "values (:t, 'agente', 'ATIVO', :h)")
+            long agente = h.createUpdate("insert into agente (tenant_id, nome, status, credencial_hash, ativado_em) "
+                            + "values (:t, 'agente', 'ATIVO', :h, now())")
                     .bind("t", tenant).bind("h", sha.repeat(64))
                     .executeAndReturnGeneratedKeys("id").mapTo(Long.class).one();
             long recebimento = h.createUpdate("insert into recebimento "

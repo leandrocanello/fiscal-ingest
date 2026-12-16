@@ -56,8 +56,9 @@ class JdbiAutenticadorIngestaoTest extends PostgresTestBase {
     /** Provisão por SQL (a ativação por código é da Fase 7): só o hash vai para o banco. */
     private long agente(long tenant, CredencialAgente credencial, String status, boolean revogado) {
         return admin.withHandle(h -> h.createUpdate("insert into agente (tenant_id, nome, status, credencial_hash, "
-                        + "ativado_em, revogado_em) values (:t, 'agente', :s, :h, now(), "
-                        + (revogado ? "now()" : "null") + ")")
+                        + "ativado_em, revogado_em, codigo_expira_em) values (:t, 'agente', :s, :h, now(), "
+                        + (revogado || status.equals("REVOGADO") ? "now()" : "null")
+                        + ", now() + interval '1 day')")
                 .bind("t", tenant).bind("s", status).bind("h", credencial.hash())
                 .executeAndReturnGeneratedKeys("id").mapTo(Long.class).one());
     }

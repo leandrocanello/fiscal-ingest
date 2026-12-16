@@ -109,7 +109,7 @@ class RecebimentoEsquemaTest extends PostgresTestBase {
     }
 
     @Test
-    void papelDaAplicacaoSoLeEInsereRecebimentoEResultadoESoLeAgente() {
+    void papelDaAplicacaoSoLeEInsereRecebimentoEResultadoEAgente() {
         for (String tabela : new String[] {"recebimento", "recebimento_resultado"}) {
             assertThat(papelTem(tabela, "SELECT")).as(tabela).isTrue();
             assertThat(papelTem(tabela, "INSERT")).as(tabela).isTrue();
@@ -117,8 +117,10 @@ class RecebimentoEsquemaTest extends PostgresTestBase {
             assertThat(papelTem(tabela, "DELETE")).as(tabela).isFalse();
             assertThat(papelTem(tabela, "TRUNCATE")).as(tabela).isFalse();
         }
+        // V28 (E5-S09): a emissão do código insere agente; o update é só por coluna (AgenteAtivacaoEsquemaTest).
         assertThat(papelTem("agente", "SELECT")).isTrue();
-        for (String privilegio : new String[] {"INSERT", "UPDATE", "DELETE", "TRUNCATE"}) {
+        assertThat(papelTem("agente", "INSERT")).isTrue();
+        for (String privilegio : new String[] {"UPDATE", "DELETE", "TRUNCATE"}) {
             assertThat(papelTem("agente", privilegio)).as(privilegio).isFalse();
         }
     }

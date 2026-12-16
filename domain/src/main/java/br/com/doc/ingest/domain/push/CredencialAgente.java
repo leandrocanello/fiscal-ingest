@@ -68,6 +68,11 @@ public final class CredencialAgente {
         return token.clone();
     }
 
+    /** Zera o token em memória (ex.: ativação recusada); o {@link #hash()} continua disponível. */
+    public void zerar() {
+        Arrays.fill(token, '\0');
+    }
+
     public String hash() {
         return hash;
     }

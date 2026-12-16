@@ -38,6 +38,7 @@ Se a norma mudar, mude **o teste primeiro**.
 | 13 | NFCom/NF3e; cronograma IBS/CBS na NF-e; adesão ao ADN da NFS-e | FONTE LOCALIZADA (parcial) | Parser versionado; Fase 11+ |
 | 14 | Prazo legal de guarda dos XML (validar com jurídico) | FONTE LOCALIZADA (parcial) ⚠ | Política de retenção/expurgo (§14) |
 | 15 | CNPJ alfanumérico: formato, DV, letras, chave de acesso (E1-S07) | FONTE LOCALIZADA (cópia de terceiros da NT + FAQ da Receita) | `Cnpj`, `ChaveAcesso`, `ChaveAcessoNfe`, `IdEvento`, extrator, V13; E4-S02 (certificado) |
+| 16 | Distribuição de DF-e do ADN (NFS-e nacional): endpoints, autenticação, NSU, formato, erros, limites (E6-S01) | URLs INFORMADAS PELO AUTOR + FONTE LOCALIZADA (manual oficial citado; detalhes de fontes secundárias) | E6-S02 (adapter ADN), E6-S03 (extrator), E6-S04 (smoke) |
 
 ## Rastreio: [VALIDAR] de origem → item
 | Origem | Item(ns) |
@@ -276,3 +277,39 @@ Leituras e limites registrados nos testes:
 - **[VALIDAR]** se as posições 7–20 da chave podem trazer CPF (emitente pessoa física): por isso não são validadas como `Cnpj`.
 - **Para o autor conferir:** versão da NT Conjunta 2025.001 posterior à v1.00 no portal (letras vedadas → preencher `LETRAS_VEDADAS`)
   e as URLs oficiais da NT e da FAQ.
+
+## Item 16 — Distribuição de DF-e do ADN / NFS-e nacional (E6-S01, 2026-12-16)
+
+**Endpoints (informados pelo autor, 2026-12-16; só por configuração, nunca no código, invariante 14):**
+- Produção: `https://adn.nfse.gov.br/contribuintes/DFe`
+- Produção restrita (homologação): `https://adn.producaorestrita.nfse.gov.br/contribuintes/DFe`
+- Documentação (Swagger; pede o certificado para abrir): `https://adn.producaorestrita.nfse.gov.br/contribuintes/docs/index.html`
+
+**Fonte oficial localizada (não lida por inteiro aqui):** *Manual dos Contribuintes — Guia para utilização das APIs do ADN*,
+v1.1 de 03/11/2026, Portal da NFS-e → Biblioteca → Documentação técnica → Documentação Atual (Produção):
+`https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-contribuintes-api-adn-snnfse-v1-1-20261103.pdf`.
+Pelo trecho indexado: a v1.1 **atualiza o `GET /DFe/{NSU}`** ("alternância de perfis e procurações") e **inclui o item 1.1.2 —
+mensagens de erro**; a consulta pode usar um CNPJ diferente do CNPJ do certificado, com **validação do CNPJ raiz** entre o
+parâmetro e o certificado. Há também API de **eventos por chave de acesso**. **Pendente:** o autor anexar o PDF para conferência
+literal (como foi feito com o MOC 7.0).
+
+**Detalhes de fontes secundárias (clientes da comunidade, 2026; [VALIDAR] contra o manual e o Swagger):**
+- `GET {base}/DFe/{NSU}?lote=true&cnpjConsulta=<CNPJ>` devolve um **lote de até 50** documentos; sem `lote`, o documento daquele NSU.
+  Para CPF, `cpfConsulta`. **Desde 03/11/2026 o `cnpjConsulta` é obrigatório**: sem ele, `400` com `StatusProcessamento: REJEICAO`.
+- Resposta **JSON** com campos em PascalCase: `StatusProcessamento`, `LoteDFe[]` (`NSU`, `ChaveAcesso`, `TipoDocumento`,
+  `TipoEvento`, `ArquivoXml` em **gzip + base64**, `DataHoraGeracao`) e `Erros[]`.
+- Tipos de documento vistos: `NFSE`, `EVENTO`, `DPS`, `CNC`, `PEDIDO_REGISTRO_EVENTO`.
+- Quem recebe: os documentos em que o CNPJ figura como **emitente/prestador, tomador ou intermediário** (o mesmo lote traz
+  emitidas e recebidas; direção decidida pelo conteúdo, ex.: `<prest><CNPJ>`, como na inv. 10).
+- **Não há `maxNSU`**: a drenagem termina em `NENHUM_DOCUMENTO_LOCALIZADO` (ou erro tipo `E2215`). Um cliente relata que o
+  NSU de partida pode voltar repetido no lote seguinte (descartar).
+- `GET {base}/NFSe/{chave}/Eventos` lista os eventos de uma NFS-e (chave de 50 posições).
+- Fontes: github.com/iurijw/download-nfse-nacional · github.com/t3wv/nfse/issues/50 · github.com/omartelo/nfse4j/pull/4 ·
+  github.com/iApura/iApura (Swagger baixado da produção restrita em 2026-09-10) · tabnews.com.br (relatos).
+
+**Não localizado:** limites de taxa (por CNPJ, IP ou global), janela de espera após "nenhum documento" (equivalente ao 1h do
+`137`), bloqueio por releitura (equivalente ao `656`) e prazo de retenção no ADN. **A E6-S02 deve ser conservadora** (ritmo
+baixo, espera configurável após "nenhum documento", nunca retroceder NSU) até o smoke E6-S04 medir.
+
+- **Status:** URLs INFORMADAS PELO AUTOR; manual oficial LOCALIZADO (conferência literal pendente); detalhes [VALIDAR].
+

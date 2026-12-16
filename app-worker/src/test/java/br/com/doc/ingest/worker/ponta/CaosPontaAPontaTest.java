@@ -176,7 +176,7 @@ class CaosPontaAPontaTest {
         // simula a queda entre publicar e marcar (o trigger não deixa desmarcar): a mesma mensagem é entregue de novo
         List<MensagemOutbox> mensagens = m.admin.withHandle(h -> h.createQuery("""
                 select topico, chave, versao_schema, chave_idempotencia, cast(payload as text) as payload
-                from outbox order by id""")
+                from outbox where topico = 'docs.coletados' order by id""") // catalogo.mudancas fica de fora (DA-87)
                 .map((rs, ctx) -> new MensagemOutbox(rs.getString("topico"), rs.getString("chave"),
                         rs.getInt("versao_schema"), rs.getString("chave_idempotencia"), rs.getString("payload")))
                 .list());

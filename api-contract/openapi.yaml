@@ -1,6 +1,6 @@
 # Contrato da plataforma Fiscal-Ingest (CLAUDE.md §11.2, §19). Fonte para o agente Go (cópia versionada em
 # fiscal-agent/api/openapi.yaml) e para integradores. Conferido pelo IngestaoContratoTest do app-api.
-# Por ora só a porta push (E5-S02); a API de entrega entra na Fase 6.
+# Por ora a porta push (E5-S02) e a API do agente (E5-S09, AgenteContratoTest); a entrega entra na Fase 6.
 openapi: 3.1.0
 info:
   title: Fiscal-Ingest
@@ -78,8 +78,113 @@ paths:
           description: Armazenamento indisponível; nada foi registrado. Reenvie o mesmo arquivo depois.
           headers:
             Retry-After:
-              description: Segundos até a próxima tentativa sugerida.
-              schema: { type: integer, minimum: 1 }
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+  /v1/agente/ativacao:
+    post:
+      operationId: ativarAgente
+      summary: Troca o código de ativação de uso único por um token próprio do agente.
+      description: >-
+        Sem Bearer: o código (emitido pelo tenant, válido por 24h, já vinculado às empresas que o agente pode
+        enviar) é a credencial. O token aparece só nesta resposta; o servidor guarda apenas o hash. Código
+        inválido, expirado ou já usado dá sempre o mesmo 401. Falha temporária (503) não consome o código.
+      requestBody:
+        required: true
+        description: JSON de no máximo 4 KiB.
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoAtivacao' }
+      responses:
+        '201':
+          description: Agente ativado. Guarde o token; ele não é mostrado de novo.
+          headers:
+            Cache-Control:
+              description: Sempre `no-store`.
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaAtivacao' }
+        '400':
+          description: JSON malformado, campo faltando ou longo demais, ou corpo acima de 4 KiB.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '401':
+          description: Código inválido, expirado ou já usado (mesmo corpo nos três casos; sem WWW-Authenticate).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '415':
+          description: Content-Type diferente de application/json.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '503':
+          description: Indisponibilidade temporária; o código não foi consumido. Tente de novo com o mesmo código.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+  /v1/agente/empresas/{cnpj}/chaves-saida-pendentes:
+    get:
+      operationId: listarChavesSaidaPendentes
+      summary: Chaves de saída da empresa ainda sem XML confiável, para a busca dirigida no ERP.
+      description: >-
+        Só metadado da chave (sem XML, destinatário ou referência de armazenamento). Paginação por cursor:
+        repita com `apos = proximo_apos` até a resposta vir sem `proximo_apos`. CNPJ fora das empresas do
+        agente, inexistente ou inválido dá o mesmo 404.
+      security:
+        - tokenAgente: []
+      parameters:
+        - name: cnpj
+          in: path
+          required: true
+          description: CNPJ da empresa (14 caracteres; aceita o formato alfanumérico).
+          schema: { type: string }
+        - name: apos
+          in: query
+          required: false
+          description: Cursor opaco devolvido em `proximo_apos` na página anterior.
+          schema: { type: integer, format: int64, minimum: 1 }
+        - name: limite
+          in: query
+          required: false
+          description: Tamanho da página.
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        '200':
+          description: Uma página de chaves pendentes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaChavesPendentes' }
+        '400':
+          description: '`apos` ou `limite` não numérico ou fora da faixa.'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '401':
+          description: Credencial ausente, inválida, revogada ou que não é de agente.
+          headers:
+            WWW-Authenticate:
+              description: Sempre `Bearer`.
+              schema: { type: string, const: Bearer }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '404':
+          description: Empresa não encontrada para este agente (o CNPJ pedido não é ecoado).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '503':
+          description: Indisponibilidade temporária ao autenticar ou consultar. Tente de novo.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problema' }
@@ -112,7 +217,67 @@ components:
     Location:
       description: /v1/ingestao/arquivos/{recebimento_id}
       schema: { type: string }
+    RetryAfter:
+      description: Segundos até a próxima tentativa sugerida.
+      schema: { type: integer, minimum: 1 }
   schemas:
+    PedidoAtivacao:
+      type: object
+      required: [codigo, nome, so, versao]
+      properties:
+        codigo:
+          type: string
+          maxLength: 64
+          description: >-
+            Código de 16 caracteres (Crockford base32, `XXXX-XXXX-XXXX-XXXX`); aceita minúsculas, sem hífen
+            ou com espaços.
+        nome: { type: string, minLength: 1, maxLength: 100, description: Nome da instalação. }
+        so: { type: string, maxLength: 64, description: Sistema operacional. }
+        versao: { type: string, maxLength: 64, description: Versão do agente. }
+    RespostaAtivacao:
+      type: object
+      additionalProperties: false
+      required: [agente_id, token, empresas]
+      properties:
+        agente_id: { type: integer, format: int64 }
+        token:
+          type: string
+          description: Token do agente (prefixo `fia_`) para o esquema `tokenAgente`. Mostrado uma única vez.
+        empresas:
+          type: array
+          description: Empresas que o agente pode enviar.
+          items:
+            type: object
+            additionalProperties: false
+            required: [cnpj]
+            properties:
+              cnpj: { type: string }
+    PaginaChavesPendentes:
+      type: object
+      additionalProperties: false
+      required: [itens]
+      properties:
+        itens:
+          type: array
+          items: { $ref: '#/components/schemas/ChavePendente' }
+        proximo_apos:
+          type: integer
+          format: int64
+          description: Cursor da próxima página; ausente na última.
+    ChavePendente:
+      type: object
+      additionalProperties: false
+      required: [chave, modelo, serie, numero, situacao, conhecida_desde, xml_so_declarado]
+      properties:
+        chave: { type: string, pattern: '^[0-9]{6}[A-Z0-9]{12}[0-9]{26}$' }
+        modelo: { type: string }
+        serie: { type: integer }
+        numero: { type: integer, format: int64 }
+        situacao: { type: string, description: Situação no catálogo (ex. SO_CHAVE). }
+        conhecida_desde: { type: string, format: date-time }
+        xml_so_declarado:
+          type: boolean
+          description: Já existe XML, mas só com confiança DECLARADO; o agente pode reenviar o arquivo do ERP.
     RespostaRecebimento:
       type: object
       additionalProperties: false

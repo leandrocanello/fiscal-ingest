@@ -38,6 +38,7 @@ Se a norma mudar, mude **o teste primeiro**.
 | 13 | NFCom/NF3e; cronograma IBS/CBS na NF-e; adesão ao ADN da NFS-e | FONTE LOCALIZADA (parcial) | Parser versionado; Fase 11+ |
 | 14 | Prazo legal de guarda dos XML (validar com jurídico) | FONTE LOCALIZADA (parcial) ⚠ | Política de retenção/expurgo (§14) |
 | 15 | CNPJ alfanumérico: formato, DV, letras, chave de acesso (E1-S07) | FONTE LOCALIZADA (cópia de terceiros da NT + FAQ da Receita) | `Cnpj`, `ChaveAcesso`, `ChaveAcessoNfe`, `IdEvento`, extrator, V13; E4-S02 (certificado) |
+| 16 | Distribuição de DF-e do ADN (NFS-e nacional): endpoints, autenticação, NSU, formato, erros, limites (E6-S01) | URLs DO AUTOR + manual oficial v1.1 CONFERIDO (erros, tipos de consulta); formato do lote [VALIDAR] | E6-S02 (adapter ADN), E6-S03 (extrator), E6-S04 (smoke) |
 
 ## Rastreio: [VALIDAR] de origem → item
 | Origem | Item(ns) |
@@ -283,3 +284,56 @@ Leituras e limites registrados nos testes:
 - **[VALIDAR]** se as posições 7–20 da chave podem trazer CPF (emitente pessoa física): por isso não são validadas como `Cnpj`.
 - **Para o autor conferir:** versão da NT Conjunta 2025.001 posterior à v1.00 no portal (letras vedadas → preencher `LETRAS_VEDADAS`)
   e as URLs oficiais da NT e da FAQ.
+
+## Item 16 — Distribuição de DF-e do ADN / NFS-e nacional (E6-S01, 2026-12-16)
+
+**Endpoints (informados pelo autor, 2026-12-16; só por configuração, nunca no código, invariante 14):**
+- Produção: `https://adn.nfse.gov.br/contribuintes/DFe`
+- Produção restrita (homologação): `https://adn.producaorestrita.nfse.gov.br/contribuintes/DFe`
+- Swagger (produção restrita; pede o certificado): `https://adn.producaorestrita.nfse.gov.br/contribuintes/docs/index.html`
+
+### 16.1 Conferido no manual oficial (PDF anexado pelo autor, lido em 2026-12-16)
+*Manual dos Contribuintes — Guia para utilização das APIs do ADN*, **v1.1 de 03/11/2026** (5 páginas), Portal da NFS-e →
+Documentação Atual (Produção), `manual-contribuintes-api-adn-snnfse-v1-1-20261103.pdf`.
+
+- **Quem recebe:** documentos em que o contribuinte figura como **emitente, tomador ou intermediário** (§1.1).
+- **`GET /DFe/{NSU}`** (§1.1.1 a): devolve os DF-e a partir do NSU. Três tipos de consulta:
+  - **sem `cnpjConsulta`/`cpfConsulta`:** documentos do titular do certificado;
+  - **`cnpjConsulta` (14 dígitos, DV válido) com o mesmo CNPJ base (8 primeiros) do certificado:** autorizada sem procuração;
+  - **CNPJ base diferente, ou `cpfConsulta` diferente do CPF do certificado:** exige procuração cadastrada no portal da RFB, senão `E2245`.
+  - `cnpjConsulta` e `cpfConsulta` juntos → `E2244`.
+  - A resposta traz `TipoConsulta`: `InscricaoCertificado` | `CnpjBase` | `Procuracao` (rejeições vêm com `InscricaoCertificado`).
+- **`GET /NFSe/{ChaveAcesso}/Eventos`** (§1.1.1 b): todos os eventos vinculados à chave.
+- **Erros e alertas** (§1.1.2) vêm nas propriedades `Erros` e `Alertas`, formato `Codigo` + `Descricao`:
+
+| Código | HTTP | Significado | Tratamento sugerido |
+|---|---|---|---|
+| E2210–E2214 | 400 | Certificado inválido, revogado, cadeia, expirado, erro de LCR | Falha de credencial: parar o CNPJ e alertar (não é transitório, exceto talvez E2214) |
+| **E2220** | **404** | Nenhum documento **a partir do NSU** informado | **Fim da drenagem** (equivale ao "Vazio" da NF-e) |
+| E2230 | 404 | Nenhum documento **com o NSU** informado (consulta sem lote) | Fim / NSU inexistente |
+| E2240 | 404 | Nenhum documento para a chave (eventos) | Vazio |
+| E2241 | 404 | Chave não referencia o solicitante | Rejeição definitiva da chave |
+| E2243 | 400 | CNPJ consultado com base diferente | Erro de configuração |
+| E2244 | 400 | `cnpjConsulta` e `cpfConsulta` juntos | Bug nosso |
+| E2245 | 400 | Sem procuração | Erro de configuração |
+| E2246 / E2247 | 400 | CNPJ / CPF com DV inválido | Bug nosso / cadastro |
+| E999 | 400 | Falha não tratada (descrição traz id para suporte) | Transitório com backoff; registrar o id |
+
+- **Atenção: 404 aqui é resultado de negócio, não erro de rota.** O adapter precisa ler o corpo antes de classificar o HTTP.
+
+### 16.2 O manual NÃO informa (continua [VALIDAR], de fontes secundárias ou do Swagger)
+- Parâmetro **`lote=true`** e o **tamanho do lote (50)**: só em clientes da comunidade.
+- Estrutura do corpo de sucesso: `StatusProcessamento`, `LoteDFe[]` (`NSU`, `ChaveAcesso`, `TipoDocumento`, `TipoEvento`,
+  `ArquivoXml` gzip+base64, `DataHoraGeracao`), PascalCase. O manual confirma só `Erros`, `Alertas` e `TipoConsulta`.
+- Tipos de documento (`NFSE`, `EVENTO`, `DPS`, `CNC`, `PEDIDO_REGISTRO_EVENTO`).
+- **Divergência:** um cliente da comunidade relata que, desde 03/11/2026, a consulta **sem** `cnpjConsulta` volta 400 `REJEICAO`.
+  O manual diz que sem o parâmetro vêm os documentos do titular. **Decisão segura: sempre enviar `cnpjConsulta`**, que o manual permite
+  nos dois casos.
+- O código `E2215`, citado por um cliente, **não está** na tabela oficial.
+- **Limites de taxa, espera após E2220, bloqueio por consumo indevido (análogo ao 656) e retenção: não constam.** E6-S02 conservadora
+  e configurável até o smoke E6-S04 medir.
+- Fontes secundárias: github.com/iurijw/download-nfse-nacional · github.com/t3wv/nfse/issues/50 · github.com/omartelo/nfse4j/pull/4 ·
+  github.com/iApura/iApura.
+
+- **Status:** endpoints INFORMADOS PELO AUTOR; §16.1 CONFERIDO contra o manual oficial v1.1 (pelo Claude; o autor pode marcar
+  CONFERIDO); §16.2 [VALIDAR] no Swagger/smoke.

@@ -26,7 +26,8 @@ class TodaTabelaComTenantIdTemRlsTest extends PostgresTestBase {
     // - flyway_schema_history: controle das migrations, fora do negócio.
     private static final Set<String> TABELAS_SEM_TENANT =
             Set.of("tenant", "estado_coleta", "estado_coleta_transicao", "ledger_nsu", "ledger_tentativa", "flyway_schema_history",
-                    "outbox", "outbox_consumo"); // fila técnica sem tenant (CLAUDE.md §8); payload só com metadados
+                    "outbox", "outbox_consumo", // fila técnica sem tenant (CLAUDE.md §8); payload só com metadados
+                    "feed_sequencia"); // contador técnico de linha única do feed (DA-77), sem dado de negócio
 
     private static Jdbi admin;
 

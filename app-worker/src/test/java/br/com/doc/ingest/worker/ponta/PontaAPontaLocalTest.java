@@ -131,7 +131,8 @@ class PontaAPontaLocalTest {
     void outboxTodoPublicado() {
         primeiroCiclo();
 
-        assertThat(m.contar("outbox")).isEqualTo(4);
+        // só docs.coletados: desde a E5-S04 o catálogo também grava catalogo.mudancas no outbox (DA-87)
+        assertThat(m.escalar("select count(*) from outbox where topico = 'docs.coletados'")).isEqualTo(4);
         assertThat(m.escalar("select count(*) from outbox where publicado_em is null")).isZero();
     }
 

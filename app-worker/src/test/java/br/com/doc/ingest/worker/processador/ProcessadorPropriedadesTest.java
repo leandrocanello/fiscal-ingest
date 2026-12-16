@@ -160,7 +160,7 @@ class ProcessadorPropriedadesTest extends PostgresTestBase {
 
     /** Só o catálogo e a quarentena: tenants, empresas e ledger ficam, para os ids se manterem. */
     private static void limparCatalogo() {
-        admin.useHandle(h -> h.execute("truncate quarentena, proveniencia, arquivo, documento_empresa, documento"));
+        admin.useHandle(h -> h.execute("truncate feed, quarentena, proveniencia, arquivo, documento_empresa, documento"));
     }
 
     @BeforeTry

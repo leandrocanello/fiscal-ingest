@@ -6,6 +6,7 @@ import br.com.doc.ingest.domain.adapter.Cursor;
 import br.com.doc.ingest.domain.coleta.ChaveColeta;
 import br.com.doc.ingest.domain.coleta.ColetaReivindicada;
 import br.com.doc.ingest.domain.coleta.ConfirmacaoLote;
+import br.com.doc.ingest.domain.coleta.EstadoColeta;
 import br.com.doc.ingest.domain.coleta.EstadoColetaRepositorio;
 import br.com.doc.ingest.domain.coleta.FilaColeta;
 import br.com.doc.ingest.domain.coleta.PedidoReivindicacao;
@@ -114,6 +115,9 @@ class ColetorPropriedadesTest {
 
         @Override public void criarSeAusente(ChaveColeta chave) { }
         @Override public Optional<PosicaoColeta> carregar(ChaveColeta chave) { return Optional.of(posicao); }
+        @Override public Optional<EstadoColeta> estadoAtual(ChaveColeta chave) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public ResultadoCas confirmarLote(ConfirmacaoLote c) {

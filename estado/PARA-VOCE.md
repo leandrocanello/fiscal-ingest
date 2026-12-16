@@ -487,6 +487,7 @@ Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU 
   3. Cole as anotações em **Resposta:** abaixo, ou num arquivo `estado/pesquisa-adn.md`, e marque a subetapa como respondida.
   4. Se o manual divergir da CLAUDE.md (§3.6, §16 ou ADR-032), diga. A CLAUDE.md quem edita é você.
 Resposta:
+- Resposta (2026-12-16, autor + Claude): URLs do autor — produção `https://adn.nfse.gov.br/contribuintes/DFe`, produção restrita `https://adn.producaorestrita.nfse.gov.br/contribuintes/DFe` (mTLS com A1). O Claude registrou o resto no **FONTES-OFICIAIS item 16 (PR #63)**: manual oficial v1.1 (03/11/2026) localizado, conferência literal pendente; `GET /DFe/{NSU}?lote=true&cnpjConsulta=…` (lote de até 50; `cnpjConsulta` obrigatório desde 03/11/2026; validação de CNPJ raiz), JSON PascalCase (`StatusProcessamento`, `LoteDFe[]` com `ArquivoXml` gzip+base64, `Erros[]`), sem `maxNSU` (fim em `NENHUM_DOCUMENTO_LOCALIZADO`), documentos de prestador/tomador/intermediário no mesmo lote — tudo [VALIDAR]. Limites, janela de espera e bloqueio NÃO localizados: adapter conservador e configurável até o smoke E6-S04.
 
 ### [HUMANO] E7-S01 — 2026-12-15 — criar o repositório fiscal-agent e decidir como o modo autônomo trabalha nele
 - **O que é preciso:**

@@ -75,7 +75,7 @@
 - [ ] E5-S10 | AUTO     | deps: E5-S08 | módulo OPCIONAL infra-messaging-rabbitmq (ADR-033): relay outbox → RabbitMQ (quorum queues, DLQ, retentativa com atraso, ordem por CNPJ com single active consumer), Testcontainers, ligado por configuração; Postgres segue fonte da verdade (ADR-010); desligado = comportamento atual
 
 ## Etapa 6 — NFS-e nacional (ADN) — escopo de 08/12 (ADR-032)
-- [h] E6-S01 | HUMANO   | deps: -      | autor entrega a pesquisa da distribuição do ADN (links oficiais: endpoints, autenticação, NSU, schemas, limites); o Claude registra em docs/FONTES-OFICIAIS.md
+- [x] E6-S01 | HUMANO   | deps: -      | autor entrega a pesquisa da distribuição do ADN (links oficiais: endpoints, autenticação, NSU, schemas, limites); o Claude registra em docs/FONTES-OFICIAIS.md
 - [ ] E6-S02 | AUTO+    | deps: E6-S01,E2-S08 | adapter NFS-e ADN (SourceAdapter): buscarLote por NSU com WireMock, mapeamento de retornos para Desfecho, contrato do SourceAdapter verde
 - [ ] E6-S03 | AUTO+    | deps: E6-S02,E3-S07 | extrator de metadados da NFS-e + roteamento pelo conteúdo (prestador = SAÍDA, tomador = ENTRADA) no catálogo
 - [ ] E6-S04 | HUMANO   | deps: E6-S02 | smoke da NFS-e ADN (fora do CI, flag explícita)

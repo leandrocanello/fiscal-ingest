@@ -1221,3 +1221,4 @@
 - 2026-12-16 · E3-S11 falha vista (antes da V26): `JdbiRegistroTentativasTest` → `UnsupportedOperationException: não implementado`; `AppendOnlyTest.tentativaPontualComColunasNovasTambemEhAppendOnly` / `MigracoesTest.ledgerTentativaGanhaTipoENsuPedido` → `PSQLException: ERROR: column "tipo" does not exist`
 - 2026-12-16 08:38 · E3-S11: V26 (tipo/nsu_pedido no ledger_tentativa) + Tentativa/TipoConsulta/RegistroTentativas + JdbiRegistroTentativas, commit a8a26ac; suíte verde exceto ColetaPontaAPontaWorkerTest pré-existente (E4-S08) · próximo: coletor registra cada consulta no ledger_tentativa
 - 2026-12-16 08:40 · E3-S11: revertido — suíte vermelha (ver logs/ultimo-teste.log)
+- 2026-12-16 09:10 · E6-S01: pesquisa do ADN entregue (URLs do autor + FONTES item 16, PR #63) → [x]; E6-S02 liberada

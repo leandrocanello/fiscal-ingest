@@ -104,4 +104,29 @@ class MigracoesTest extends PostgresTestBase {
 
         assertThat(aplicadas).isGreaterThanOrEqualTo(4);
     }
+
+    @Test
+    void ledgerTentativaGanhaTipoENsuPedido() {
+        DataSource ds = dataSourceNoSchema("mig_tentativa_tipo");
+
+        Migracoes.aplicar(ds);
+
+        Jdbi jdbi = Jdbi.create(ds);
+        List<String> colunas = jdbi.withHandle(h -> h.createQuery(
+                        "select column_name from information_schema.columns where table_schema = 'mig_tentativa_tipo' "
+                                + "and table_name = 'ledger_tentativa' and column_name in ('tipo', 'nsu_pedido') "
+                                + "order by column_name")
+                .mapTo(String.class).list());
+        String tipoPadrao = jdbi.withHandle(h -> {
+            h.execute("insert into ledger_tentativa (fonte, cnpj_consultado, ambiente, iniciada_em) "
+                    + "values ('f', '11222333000181', 'PRODUCAO', now())");
+            return h.createQuery("select tipo from ledger_tentativa").mapTo(String.class).one();
+        });
+        assertThat(colunas).containsExactly("nsu_pedido", "tipo");
+        assertThat(tipoPadrao).isEqualTo("DISTRIBUICAO");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbi.useHandle(h -> h.execute(
+                        "insert into ledger_tentativa (fonte, cnpj_consultado, ambiente, iniciada_em, tipo) "
+                                + "values ('f', '11222333000181', 'PRODUCAO', now(), 'OUTRO')")))
+                .hasMessageContaining("check");
+    }
 }

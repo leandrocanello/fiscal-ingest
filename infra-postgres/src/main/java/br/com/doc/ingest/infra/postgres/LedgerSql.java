@@ -20,11 +20,20 @@ final class LedgerSql {
 
     static void inserir(Handle h, FonteId fonte, Cnpj cnpj, Ambiente ambiente,
                         EntradaLedger entrada, Instant recebidoEm) {
-        h.createUpdate("""
+        inserir(h, fonte, cnpj, ambiente, entrada, recebidoEm, null);
+    }
+
+    /**
+     * Mesmo insert, ligando a linha à tentativa que a trouxe. Devolve {@code true} só se a linha for nova
+     * ({@code on conflict do nothing}): quem chama decide se publica a mensagem.
+     */
+    static boolean inserir(Handle h, FonteId fonte, Cnpj cnpj, Ambiente ambiente,
+                           EntradaLedger entrada, Instant recebidoEm, Long tentativaId) {
+        return h.createUpdate("""
                         insert into ledger_nsu (fonte, cnpj_consultado, ambiente, nsu, status, schema_doc,
-                                               blob_ref, sha256, recebido_em)
+                                               blob_ref, sha256, recebido_em, tentativa_id)
                         values (:fonte, :cnpj, :ambiente, :nsu, :status, :schema,
-                                :blobRef, :sha256, :recebidoEm)
+                                :blobRef, :sha256, :recebidoEm, :tentativaId)
                         on conflict (fonte, cnpj_consultado, ambiente, nsu) do nothing
                         """)
                 .bind("fonte", fonte.id())
@@ -36,6 +45,7 @@ final class LedgerSql {
                 .bind("blobRef", entrada.blob().map(b -> b.chave()).orElse(null))
                 .bind("sha256", entrada.blob().map(b -> b.sha256()).orElse(null))
                 .bind("recebidoEm", Timestamp.from(recebidoEm))
-                .execute();
+                .bind("tentativaId", tentativaId)
+                .execute() == 1;
     }
 }

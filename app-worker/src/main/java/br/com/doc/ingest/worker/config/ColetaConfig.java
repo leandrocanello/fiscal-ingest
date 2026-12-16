@@ -24,6 +24,7 @@ import br.com.doc.ingest.infra.postgres.FabricaJdbi;
 import br.com.doc.ingest.infra.postgres.JdbiCertificadoDaColeta;
 import br.com.doc.ingest.infra.postgres.JdbiEstadoColeta;
 import br.com.doc.ingest.infra.postgres.JdbiFilaColeta;
+import br.com.doc.ingest.infra.postgres.JdbiRegistroTentativas;
 import br.com.doc.ingest.infra.postgres.JdbiRepositorioCertificados;
 import br.com.doc.ingest.infra.postgres.PostgresConfig;
 import br.com.doc.ingest.infra.postgres.RelayOutbox;
@@ -154,11 +155,17 @@ public class ColetaConfig {
     }
 
     @Bean
+    JdbiRegistroTentativas registroTentativas(Jdbi jdbi) {
+        return new JdbiRegistroTentativas(jdbi);
+    }
+
+    @Bean
     ColetaAutenticada coletaAutenticada(CertificadoDaColeta certificados, CofreDeCertificados cofre,
                                         FabricaAdapterColeta fabrica, JdbiEstadoColeta estado,
-                                        JdbiFilaColeta fila, CodecDocsColetados codec, Clock relogio,
+                                        JdbiFilaColeta fila, CodecDocsColetados codec,
+                                        JdbiRegistroTentativas tentativas, Clock relogio,
                                         PropriedadesWorker worker) {
-        return new ColetaAutenticada(certificados, cofre, fabrica, estado, fila, codec, relogio,
+        return new ColetaAutenticada(certificados, cofre, fabrica, estado, fila, codec, tentativas, relogio,
                 worker.politicaColeta());
     }
 

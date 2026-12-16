@@ -7,6 +7,7 @@ import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
 import br.com.doc.ingest.domain.model.Nsu;
+import br.com.doc.ingest.domain.outbox.CodificadorColetado;
 import br.com.doc.ingest.domain.outbox.MensagemOutbox;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -20,13 +21,14 @@ import java.time.Instant;
  * Payload = metadado + chave/sha256 do blob; nunca o XML (inv. 3). Erros de leitura não ecoam o
  * payload (inv. 13).
  */
-public final class CodecDocsColetados {
+public final class CodecDocsColetados implements CodificadorColetado {
 
     public static final String TOPICO = "docs.coletados";
     public static final int VERSAO_SCHEMA = 1;
 
     private final ObjectMapper mapper = new ObjectMapper();
 
+    @Override
     public MensagemOutbox codificar(ChaveColeta chave, Documento doc) {
         BlobRef blob = doc.blobRef().orElseThrow(
                 () -> new IllegalArgumentException("documento sem blob não vira mensagem (inv. 5)"));

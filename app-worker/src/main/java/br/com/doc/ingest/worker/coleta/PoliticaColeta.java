@@ -1,5 +1,7 @@
 package br.com.doc.ingest.worker.coleta;
 
+import br.com.doc.ingest.domain.ledger.PoliticaRecuperacao;
+
 import java.time.Duration;
 import java.util.Objects;
 
@@ -11,11 +13,19 @@ import java.util.Objects;
  * @param lease        duração do lease a cada renovação
  * @param maxPaginas   páginas por coleta antes de devolver o CNPJ à fila (fairness)
  * @param pausaFalha   espera após falha de gravação ou de infraestrutura
+ * @param recuperacao  recuperação de buracos por consNSU antes da distribuição (E3-S11); desligada por padrão (D5)
  */
 public record PoliticaColeta(Duration pausaPadrao, Duration janelaVazio, Duration lease,
-                             int maxPaginas, Duration pausaFalha) {
+                             int maxPaginas, Duration pausaFalha, PoliticaRecuperacao recuperacao) {
+
+    /** Sem recuperação de buracos ({@link PoliticaRecuperacao#PADRAO}, desligada). */
+    public PoliticaColeta(Duration pausaPadrao, Duration janelaVazio, Duration lease,
+                          int maxPaginas, Duration pausaFalha) {
+        this(pausaPadrao, janelaVazio, lease, maxPaginas, pausaFalha, PoliticaRecuperacao.PADRAO);
+    }
 
     public PoliticaColeta {
+        Objects.requireNonNull(recuperacao, "recuperacao");
         exigirPositiva(pausaPadrao, "pausaPadrao");
         exigirPositiva(janelaVazio, "janelaVazio");
         exigirPositiva(lease, "lease");

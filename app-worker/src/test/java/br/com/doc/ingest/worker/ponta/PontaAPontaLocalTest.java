@@ -9,6 +9,7 @@ import br.com.doc.ingest.domain.catalogo.SituacaoDocumento;
 import br.com.doc.ingest.domain.catalogo.TipoArquivo;
 import br.com.doc.ingest.domain.catalogo.VinculoEmpresa;
 import br.com.doc.ingest.domain.coleta.ChaveColeta;
+import br.com.doc.ingest.domain.ledger.PoliticaRecuperacao;
 import br.com.doc.ingest.domain.model.ChaveAcesso;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Nsu;
@@ -47,7 +48,8 @@ class PontaAPontaLocalTest {
 
     @BeforeEach
     void prepara() {
-        m = new MontagemPontaAPonta(new BlobStoreEmMemoria());
+        // recuperação de buracos ligada (E3-S11); sem buraco no lote, ela não faz consulta pontual
+        m = new MontagemPontaAPonta(new BlobStoreEmMemoria(), null, PoliticaRecuperacao.PADRAO.comLigada(true), null);
         tenant = m.tenant();
         idEmpresa = m.empresa(tenant, EMPRESA, "EMPRESA");
         m.empresa(tenant, ESCRITORIO, "ESCRITORIO");
@@ -164,6 +166,42 @@ class PontaAPontaLocalTest {
             assertThat(cursores).isSorted();
             assertThat(cursores).hasSize(2);
         }
+    }
+
+    @Test
+    void buracoNoLoteViraDocumentoNoCatalogo() {
+        // E3-S11: o lote "pula" o NSU 3, que só é servido por consNSU no ciclo seguinte
+        String chaveN4 = chave(FORNECEDOR, 4);
+        String chaveN5 = chave(FORNECEDOR, 5);
+        m.fake.preCarregarXml(EMPRESA, new Nsu(3), "procNFe_v4.00.xsd", procNFe(chaveN4, FORNECEDOR, EMPRESA, List.of()));
+        m.fake.preCarregarXml(EMPRESA, new Nsu(4), "procNFe_v4.00.xsd", procNFe(chaveN5, FORNECEDOR, EMPRESA, List.of()));
+        m.fake.ocultarNoLote(EMPRESA, new Nsu(3));
+
+        primeiroCiclo();
+        assertThat(m.catalogo.consultar(tenant, new ChaveAcesso(chaveN4))).isEmpty();
+        var antes = m.estado.carregar(new ChaveColeta(FONTE, EMPRESA, AMBIENTE)).orElseThrow();
+        assertThat(antes.ultNsu()).isEqualTo(new Nsu(4));
+
+        m.clock.avancar(Duration.ofHours(2));
+        m.ciclo();
+        m.relay.publicarPendentes();
+
+        FichaDocumento ficha = ficha(chaveN4);
+        assertThat(ficha.estado().situacao()).isEqualTo(SituacaoDocumento.AUTORIZADA);
+        assertThat(ficha.vinculos()).containsExactly(new VinculoEmpresa(idEmpresa, Direcao.ENTRADA));
+        assertThat(m.fake.nsusPontuaisPedidos(EMPRESA)).containsExactly(new Nsu(3));
+        assertThat(m.escalar("""
+                select count(*) from proveniencia p
+                join arquivo a on a.id = p.arquivo_id
+                join documento d on d.id = a.documento_id
+                join ledger_nsu l on l.id = p.ledger_nsu_id
+                join ledger_tentativa t on t.id = l.tentativa_id
+                where d.chave_acesso = '%s' and l.nsu = 3 and l.sha256 = a.sha256
+                  and t.tipo = 'CONS_NSU' and t.nsu_pedido = 3""".formatted(chaveN4))).isEqualTo(1);
+        // inv. 1: a recuperação não mexeu no cursor
+        assertThat(m.estado.carregar(new ChaveColeta(FONTE, EMPRESA, AMBIENTE)).orElseThrow().ultNsu())
+                .isEqualTo(new Nsu(4));
+        assertThat(m.escalar("select count(*) from outbox where publicado_em is null")).isZero();
     }
 
     private long[] contagens() {

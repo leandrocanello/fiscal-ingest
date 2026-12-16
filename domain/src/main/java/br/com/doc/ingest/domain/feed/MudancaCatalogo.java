@@ -17,6 +17,9 @@ import java.util.Objects;
 public record MudancaCatalogo(
         long tenantId, long empresaId, long documentoId, long arquivoId, TipoMudanca tipo, Instant ocorridoEm) {
 
+    /** Tópico do outbox consumido pelo sequenciador do feed (§8.2). */
+    public static final String TOPICO = "catalogo.mudancas";
+
     public MudancaCatalogo {
         positivo(tenantId, "tenantId");
         positivo(empresaId, "empresaId");

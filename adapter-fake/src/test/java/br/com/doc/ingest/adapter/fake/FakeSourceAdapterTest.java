@@ -279,6 +279,79 @@ class FakeSourceAdapterTest {
         }
 
         @Test
+        @DisplayName("modo estrito: o 21º pontual na mesma hora devolve LimiteAtingido(1h); passada a hora, volta a aceitar")
+        void modoEstritoRecusaPontualAlemDe20PorHora() {
+            RelogioAjustavel relogio = new RelogioAjustavel(Instant.parse("2026-12-16T10:00:00Z"));
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
+            adapter.usarRelogio(relogio);
+            adapter.modoEstrito(true);
+            adapter.preCarregar(cnpj, List.of(documento(nsu(1), "X"), documento(nsu(30), "X")));
+            adapter.buscarLote(new ContextoConsulta(fonte, cnpj), Cursor.inicial());
+
+            for (int i = 0; i < 20; i++) {
+                assertThat(adapter.buscarUm(fonte, cnpj, nsu(2 + i)).desfecho()).isInstanceOf(Desfecho.Vazio.class);
+                relogio.avancar(java.time.Duration.ofMinutes(1));
+            }
+            BuscarUmResultado vigesimoPrimeiro = adapter.buscarUm(fonte, cnpj, nsu(1));
+            assertThat(vigesimoPrimeiro.desfecho())
+                    .isEqualTo(new Desfecho.LimiteAtingido(java.time.Duration.ofHours(1)));
+            assertThat(vigesimoPrimeiro.documento()).isEmpty();
+            assertThat(adapter.buscarUm(fonte, new Cnpj("11222333000181"), nsu(1)).desfecho())
+                    .as("o limite é por CNPJ consultado").isNotInstanceOf(Desfecho.LimiteAtingido.class);
+
+            relogio.avancar(java.time.Duration.ofMinutes(41));
+            assertThat(adapter.buscarUm(fonte, cnpj, nsu(1)).desfecho()).isInstanceOf(Desfecho.Ok.class);
+        }
+
+        @Test
+        @DisplayName("modo estrito: pontual acima do maior NSU servido devolve IndisponivelDefinitivo (simula o 589)")
+        void modoEstritoPontualAcimaDoMaiorServidoEhDefinitivo() {
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
+            adapter.modoEstrito(true);
+            adapter.preCarregar(cnpj, List.of(documento(nsu(1), "X"), documento(nsu(5), "X")));
+            adapter.buscarLote(new ContextoConsulta(fonte, cnpj), new Cursor("0"));
+
+            assertThat(adapter.buscarUm(fonte, cnpj, nsu(6)).desfecho())
+                    .isInstanceOf(Desfecho.IndisponivelDefinitivo.class);
+            assertThat(adapter.buscarUm(fonte, cnpj, nsu(5)).desfecho()).isInstanceOf(Desfecho.Ok.class);
+
+            FakeSourceAdapter permissivo = new FakeSourceAdapter(fonte);
+            permissivo.preCarregar(cnpj, List.of(documento(nsu(5), "X")));
+            assertThat(permissivo.buscarUm(fonte, cnpj, nsu(5)).desfecho())
+                    .as("fora do modo estrito nada muda").isInstanceOf(Desfecho.Ok.class);
+        }
+
+        @Test
+        @DisplayName("registra os NSUs pedidos em buscarUm por CNPJ, em ordem, inclusive os recusados")
+        void registraNsusPontuaisPedidos() {
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
+            adapter.modoEstrito(true);
+
+            adapter.buscarUm(fonte, cnpj, nsu(3));
+            adapter.buscarUm(fonte, cnpj, nsu(1));
+
+            assertThat(adapter.nsusPontuaisPedidos(cnpj)).containsExactly(nsu(3), nsu(1));
+            assertThat(adapter.nsusPontuaisPedidos(new Cnpj("11222333000181"))).isEmpty();
+        }
+
+        @Test
+        @DisplayName("NSU oculto no lote some do buscarLote e só é servido pelo buscarUm (buraco programado)")
+        void ocultarNoLoteSoServePorPontual() {
+            FakeSourceAdapter adapter = new FakeSourceAdapter(fonte);
+            adapter.modoEstrito(true);
+            adapter.preCarregar(cnpj, List.of(documento(nsu(1), "X"), documento(nsu(2), "X"), documento(nsu(3), "X")));
+            adapter.ocultarNoLote(cnpj, nsu(2));
+
+            BuscarLoteResultado lote = adapter.buscarLote(new ContextoConsulta(fonte, cnpj), Cursor.inicial());
+
+            assertThat(lote.documentos()).extracting(Documento::nsu).containsExactly(nsu(1), nsu(3));
+            assertThat(lote.ultNsu()).isEqualTo(nsu(3));
+            BuscarUmResultado um = adapter.buscarUm(fonte, cnpj, nsu(2));
+            assertThat(um.desfecho()).isInstanceOf(Desfecho.Ok.class);
+            assertThat(um.documento()).map(Documento::nsu).hasValue(nsu(2));
+        }
+
+        @Test
         @DisplayName("pré-carregar com BlobStore grava os bytes antes de devolver, com blobRef e schema bruto")
         void preCarregarComBlobGravaAntesDeDevolver() {
             BlobStoreEmMemoria blobs = new BlobStoreEmMemoria();
@@ -291,6 +364,34 @@ class FakeSourceAdapterTest {
             assertThat(d.schema()).isEqualTo("procNFe_v4.00");
             assertThat(d.statusNsu()).isEqualTo(StatusNsu.BAIXADO);
             assertThat(blobs.ler(d.blobRef().orElseThrow())).hasValueSatisfying(b -> assertThat(b).isEqualTo(xml));
+        }
+    }
+
+    /** Clock que só anda quando o teste manda. */
+    private static final class RelogioAjustavel extends java.time.Clock {
+        private Instant agora;
+
+        RelogioAjustavel(Instant inicio) {
+            this.agora = inicio;
+        }
+
+        void avancar(java.time.Duration d) {
+            agora = agora.plus(d);
+        }
+
+        @Override
+        public java.time.ZoneId getZone() {
+            return java.time.ZoneOffset.UTC;
+        }
+
+        @Override
+        public java.time.Clock withZone(java.time.ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return agora;
         }
     }
 

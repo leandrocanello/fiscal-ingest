@@ -22,6 +22,8 @@ dependencies {
     // ArquiteturaApiTest: confere que os módulos de biblioteca não usam Spring.
     testImplementation(project(":ingest-push"))
     testImplementation(testFixtures(project(":infra-postgres")))
+    // AgenteIntegracaoTest: chave de acesso sintética com DV válido.
+    testImplementation(testFixtures(project(":domain")))
     testImplementation("org.postgresql:postgresql")
     // IngestaoIntegracaoTest: o processor do worker lê push.recebidos e rejeita o XXE.
     testImplementation(project(":app-worker"))

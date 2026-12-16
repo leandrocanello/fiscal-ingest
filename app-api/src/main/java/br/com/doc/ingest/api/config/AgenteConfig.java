@@ -3,8 +3,11 @@ package br.com.doc.ingest.api.config;
 import br.com.doc.ingest.domain.catalogo.ConsultaChavesSaidaSemXml;
 import br.com.doc.ingest.domain.push.AtivacoesAgente;
 import br.com.doc.ingest.domain.push.EmpresasDoAgente;
+import br.com.doc.ingest.api.agente.PropriedadesAgente;
 import br.com.doc.ingest.domain.usecase.AtivarAgenteUseCase;
+import br.com.doc.ingest.domain.usecase.EmitirCodigoAtivacaoUseCase;
 import br.com.doc.ingest.domain.usecase.ListarChavesPendentesUseCase;
+import br.com.doc.ingest.domain.usecase.RevogarAgenteUseCase;
 import br.com.doc.ingest.infra.postgres.JdbiAtivacoesAgente;
 import br.com.doc.ingest.infra.postgres.JdbiChavesSaidaSemXml;
 import br.com.doc.ingest.infra.postgres.JdbiEmpresasDoAgente;
@@ -16,8 +19,9 @@ import java.security.SecureRandom;
 import java.time.Clock;
 
 /**
- * Composição da API do agente (E5-S09; DA-112): ativação e consulta de chaves pendentes. A emissão, a
- * revogação e a validade configurável entram no passo seguinte do plano.
+ * Composição da API do agente (E5-S09; DA-112): ativação, consulta de chaves pendentes, e os casos de
+ * uso de emissão e revogação (DA-114: sem rota por ora; o tenant os usará pelo portal ou pela CLI do operador).
+ * A validade do código vem de {@code agente.validade-codigo} ({@link PropriedadesAgente}).
  */
 @Configuration(proxyBeanMethods = false)
 public class AgenteConfig {
@@ -52,5 +56,16 @@ public class AgenteConfig {
     ListarChavesPendentesUseCase listarChavesPendentesUseCase(EmpresasDoAgente empresas,
                                                               ConsultaChavesSaidaSemXml consulta) {
         return new ListarChavesPendentesUseCase(empresas, consulta);
+    }
+
+    @Bean
+    EmitirCodigoAtivacaoUseCase emitirCodigoAtivacaoUseCase(AtivacoesAgente ativacoes, SecureRandom aleatorioAgente,
+                                                            Clock relogio, PropriedadesAgente propriedades) {
+        return new EmitirCodigoAtivacaoUseCase(ativacoes, aleatorioAgente, relogio, propriedades.validadeCodigo());
+    }
+
+    @Bean
+    RevogarAgenteUseCase revogarAgenteUseCase(AtivacoesAgente ativacoes, Clock relogio) {
+        return new RevogarAgenteUseCase(ativacoes, relogio);
     }
 }

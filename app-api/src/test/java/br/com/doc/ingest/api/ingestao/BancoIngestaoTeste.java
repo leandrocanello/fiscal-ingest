@@ -17,15 +17,15 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Testcontainers, e um login sem superuser que herda de {@code fiscal_app} (a RLS vale, como em produção).
  * Senha fixa, sem valor fora do container.
  */
-final class BancoIngestaoTeste {
+public final class BancoIngestaoTeste {
 
     private static final AtomicInteger CONTADOR = new AtomicInteger();
     private static final String LOGIN = "api_ingestao_teste";
     private static final SecureRandom ALEATORIO = new SecureRandom();
 
-    final String schema;
-    final Jdbi admin;
-    final Jdbi app;
+    public final String schema;
+    public final Jdbi admin;
+    public final Jdbi app;
 
     private BancoIngestaoTeste(String schema, Jdbi admin, Jdbi app) {
         this.schema = schema;
@@ -33,7 +33,7 @@ final class BancoIngestaoTeste {
         this.app = app;
     }
 
-    static BancoIngestaoTeste novo(String prefixo) {
+    public static BancoIngestaoTeste novo(String prefixo) {
         String schema = prefixo + "_" + CONTADOR.incrementAndGet();
         UsuarioAppCatalogo.garantirPapeis();
         DataSource ds = PostgresTestBase.dataSourceNoSchema(schema);
@@ -58,14 +58,14 @@ final class BancoIngestaoTeste {
     }
 
     /** Aponta o app-api para o schema, com o login da aplicação. */
-    void registrar(DynamicPropertyRegistry registro) {
+    public void registrar(DynamicPropertyRegistry registro) {
         String url = url();
         registro.add("fiscal.postgres.url", () -> url + (url.contains("?") ? "&" : "?") + "currentSchema=" + schema);
         registro.add("fiscal.postgres.usuario", () -> LOGIN);
         registro.add("fiscal.postgres.senha", () -> LOGIN);
     }
 
-    long novoTenant() {
+    public long novoTenant() {
         return admin.withHandle(h -> h.createUpdate("insert into tenant (nome) values ('t')")
                 .executeAndReturnGeneratedKeys("id").mapTo(Long.class).one());
     }

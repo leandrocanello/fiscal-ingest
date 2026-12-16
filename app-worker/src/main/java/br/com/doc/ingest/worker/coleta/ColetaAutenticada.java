@@ -8,6 +8,7 @@ import br.com.doc.ingest.domain.coleta.EstadoColetaRepositorio;
 import br.com.doc.ingest.domain.coleta.FilaColeta;
 import br.com.doc.ingest.domain.cofre.CofreDeCertificados;
 import br.com.doc.ingest.domain.cofre.ResultadoAbertura;
+import br.com.doc.ingest.domain.ledger.RegistroTentativas;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,18 +31,21 @@ public final class ColetaAutenticada {
     private final EstadoColetaRepositorio repositorio;
     private final FilaColeta fila;
     private final CodecDocsColetados codec;
+    private final RegistroTentativas tentativas;
     private final Clock clock;
     private final PoliticaColeta politica;
 
     public ColetaAutenticada(CertificadoDaColeta certificados, CofreDeCertificados cofre,
                              FabricaAdapterColeta fabrica, EstadoColetaRepositorio repositorio,
-                             FilaColeta fila, CodecDocsColetados codec, Clock clock, PoliticaColeta politica) {
+                             FilaColeta fila, CodecDocsColetados codec, RegistroTentativas tentativas,
+                             Clock clock, PoliticaColeta politica) {
         this.certificados = Objects.requireNonNull(certificados, "certificados");
         this.cofre = Objects.requireNonNull(cofre, "cofre");
         this.fabrica = Objects.requireNonNull(fabrica, "fabrica");
         this.repositorio = Objects.requireNonNull(repositorio, "repositorio");
         this.fila = Objects.requireNonNull(fila, "fila");
         this.codec = Objects.requireNonNull(codec, "codec");
+        this.tentativas = Objects.requireNonNull(tentativas, "tentativas");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.politica = Objects.requireNonNull(politica, "politica");
     }
@@ -82,7 +86,7 @@ public final class ColetaAutenticada {
                 return semCredencial(reivindicada, ResultadoColeta.MotivoSemCredencial.INDISPONIVEL);
             }
         }
-        return new ColetorDeCnpj(adapter, repositorio, fila, codec, clock, politica).coletar(reivindicada);
+        return new ColetorDeCnpj(adapter, repositorio, fila, codec, tentativas, clock, politica).coletar(reivindicada);
     }
 
     private ResultadoColeta semCredencial(ColetaReivindicada reivindicada,

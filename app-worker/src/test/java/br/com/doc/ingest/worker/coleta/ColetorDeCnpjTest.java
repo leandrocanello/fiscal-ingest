@@ -21,6 +21,8 @@ import br.com.doc.ingest.domain.coleta.ResultadoCas;
 import br.com.doc.ingest.domain.coleta.ResultadoTroca;
 import br.com.doc.ingest.domain.coleta.VinculoCertificado;
 import br.com.doc.ingest.domain.ledger.StatusNsu;
+import br.com.doc.ingest.domain.ledger.Tentativa;
+import br.com.doc.ingest.domain.ledger.TipoConsulta;
 import br.com.doc.ingest.domain.model.Ambiente;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
@@ -55,8 +57,9 @@ class ColetorDeCnpjTest {
     private final AdapterRoteirizado adapter = new AdapterRoteirizado();
     private final RepositorioEmMemoria repo = new RepositorioEmMemoria();
     private final FilaEmMemoria fila = new FilaEmMemoria();
+    private final RegistroTentativasEmMemoria tentativas = new RegistroTentativasEmMemoria();
     private final ColetorDeCnpj coletor =
-            new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(), clock, POLITICA);
+            new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(), tentativas, clock, POLITICA);
 
     private static ColetaReivindicada reivindicada() {
         PosicaoColeta p = new PosicaoColeta(CHAVE, Cursor.inicial(), new Nsu(0), 0);
@@ -257,11 +260,105 @@ class ColetorDeCnpjTest {
         assertThat(adapter.cursoresRecebidos).hasSize(1);
     }
 
+    // ---- trilha de tentativas (ledger_tentativa) ----
+
+    @Test
+    void registraUmaTentativaPorConsultaDeLote() {
+        adapter.enfileirar(ok(1, true, "c1", doc(1, true)));
+        adapter.enfileirar(ok(2, false, "c2", doc(2, true)));
+
+        coletor.coletar(reivindicada());
+
+        assertThat(tentativas.tentativas).hasSize(2);
+        assertThat(tentativas.tentativas).allSatisfy(t -> {
+            assertThat(t.chave()).isEqualTo(CHAVE);
+            assertThat(t.tipo()).isEqualTo(TipoConsulta.DISTRIBUICAO);
+            assertThat(t.nsuPedido()).isEmpty();
+            assertThat(t.desfecho()).isEqualTo("Ok");
+            assertThat(t.workerId()).isEqualTo("worker-1");
+        });
+    }
+
+    @Test
+    void tentativaGuardaCursorEntradaESaidaEQtdDocs() {
+        var relogio = new RelogioQueAnda(AGORA);
+        adapter.aoBuscar = () -> relogio.avancar(Duration.ofMillis(250));
+        var comRelogio = new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(), tentativas,
+                relogio, POLITICA);
+        adapter.enfileirar(ok(1, true, "c1", doc(1, true)));
+        adapter.enfileirar(ok(3, false, "c3", doc(2, true), doc(3, true)));
+
+        comRelogio.coletar(reivindicada());
+
+        Tentativa primeira = tentativas.tentativas.get(0);
+        assertThat(primeira.cursorIn()).contains("");
+        assertThat(primeira.cursorOut()).contains("c1");
+        assertThat(primeira.qtdDocs()).isEqualTo(1);
+        assertThat(primeira.iniciadaEm()).isEqualTo(AGORA);
+        assertThat(primeira.duracaoMs()).isEqualTo(250);
+        Tentativa segunda = tentativas.tentativas.get(1);
+        assertThat(segunda.cursorIn()).contains("c1");
+        assertThat(segunda.cursorOut()).contains("c3");
+        assertThat(segunda.qtdDocs()).isEqualTo(2);
+        assertThat(segunda.iniciadaEm()).isEqualTo(AGORA.plusMillis(250));
+        assertThat(segunda.duracaoMs()).isEqualTo(250);
+    }
+
+    @Test
+    void tentativaDeFalhaTambemEhRegistrada() {
+        adapter.enfileirar(falha(new Desfecho.Vazio()));
+        adapter.enfileirar(falha(new Desfecho.LimiteAtingido(Duration.ofHours(1))));
+        adapter.enfileirar(falha(new Desfecho.IndisponivelTemporario(Duration.ofMinutes(3))));
+        adapter.enfileirar(falha(new Desfecho.ServicoFora("109")));
+        adapter.enfileirar(falha(new Desfecho.ErroAutenticacao("cert")));
+        adapter.enfileirar(falha(new Desfecho.IndisponivelDefinitivo("schema")));
+        adapter.enfileirar(ok(2, false, "c2", doc(1, true), doc(2, false)));
+
+        for (int i = 0; i < 7; i++) {
+            coletor.coletar(reivindicada());
+        }
+
+        assertThat(tentativas.tentativas).extracting(Tentativa::desfecho).containsExactly(
+                "Vazio", "LimiteAtingido", "IndisponivelTemporario", "ServicoFora", "ErroAutenticacao",
+                "IndisponivelDefinitivo", "Ok");
+        // a falha de gravação (inv. 5) vem depois da consulta: a trilha fica, a confirmação não
+        assertThat(tentativas.tentativas.get(6).qtdDocs()).isEqualTo(2);
+        assertThat(repo.confirmacoes).isEmpty();
+    }
+
+    @Test
+    void falhaDepoisDaConsultaNaoApagaATrilha() {
+        repo.explodir = true;
+        adapter.enfileirar(ok(1, false, "c1", doc(1, true)));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> coletor.coletar(reivindicada()))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(tentativas.tentativas).hasSize(1);
+    }
+
+    /** Relógio que só anda quando o teste manda. */
+    static final class RelogioQueAnda extends Clock {
+        private Instant agora;
+
+        RelogioQueAnda(Instant inicio) {
+            this.agora = inicio;
+        }
+
+        void avancar(Duration d) {
+            agora = agora.plus(d);
+        }
+
+        @Override public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+        @Override public Clock withZone(java.time.ZoneId zone) { return this; }
+        @Override public Instant instant() { return agora; }
+    }
+
     // ---- dublês ----
 
     static final class AdapterRoteirizado implements SourceAdapter {
         final Queue<BuscarLoteResultado> respostas = new ArrayDeque<>();
         final List<Cursor> cursoresRecebidos = new ArrayList<>();
+        Runnable aoBuscar = () -> { };
 
         void enfileirar(BuscarLoteResultado r) {
             respostas.add(r);
@@ -273,6 +370,7 @@ class ColetorDeCnpjTest {
         @Override
         public BuscarLoteResultado buscarLote(ContextoConsulta contexto, Cursor cursor) {
             cursoresRecebidos.add(cursor);
+            aoBuscar.run();
             return respostas.remove();
         }
 
@@ -286,6 +384,7 @@ class ColetorDeCnpjTest {
         final List<ConfirmacaoLote> confirmacoes = new ArrayList<>();
         long versao = 0;
         ResultadoCas proximoResultado;
+        boolean explodir;
 
         @Override public void criarSeAusente(ChaveColeta chave) { }
         @Override public Optional<PosicaoColeta> carregar(ChaveColeta chave) { return Optional.empty(); }
@@ -295,6 +394,9 @@ class ColetorDeCnpjTest {
 
         @Override
         public ResultadoCas confirmarLote(ConfirmacaoLote confirmacao) {
+            if (explodir) {
+                throw new IllegalStateException("banco fora");
+            }
             if (proximoResultado != null) {
                 return proximoResultado;
             }

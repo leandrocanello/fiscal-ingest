@@ -57,7 +57,7 @@ class ColetorPropriedadesTest {
         var fila = new Fila();
         var politica = new PoliticaColeta(Duration.ofMinutes(5), Duration.ofHours(1), Duration.ofMinutes(2),
                 maxPaginas, Duration.ofMinutes(10));
-        var coletor = new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(),
+        var coletor = new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(), new RegistroTentativasEmMemoria(),
                 Clock.fixed(AGORA, ZoneOffset.UTC), politica);
         List<ResultadoColeta> resultados = new ArrayList<>();
         for (int ciclo = 0; ciclo < totalDocs + 5; ciclo++) {

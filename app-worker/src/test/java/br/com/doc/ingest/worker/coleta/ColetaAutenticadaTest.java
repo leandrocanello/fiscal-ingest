@@ -60,7 +60,7 @@ class ColetaAutenticadaTest {
 
     private ColetaAutenticada coleta() {
         return new ColetaAutenticada(certificados, cofre, fabrica, repo, fila,
-                new CodecDocsColetados(), clock, POLITICA);
+                new CodecDocsColetados(), new RegistroTentativasEmMemoria(), clock, POLITICA);
     }
 
     private static ColetaReivindicada reivindicada() {

@@ -16,6 +16,7 @@ import br.com.doc.ingest.infra.postgres.JdbiEstadoColeta;
 import br.com.doc.ingest.infra.postgres.JdbiFilaColeta;
 import br.com.doc.ingest.infra.postgres.JdbiNsuLedger;
 import br.com.doc.ingest.infra.postgres.JdbiQuarentena;
+import br.com.doc.ingest.infra.postgres.JdbiRegistroTentativas;
 import br.com.doc.ingest.infra.postgres.Migracoes;
 import br.com.doc.ingest.infra.postgres.PostgresTestBase;
 import br.com.doc.ingest.infra.postgres.RelayOutbox;
@@ -101,7 +102,8 @@ final class MontagemPontaAPonta {
         catalogo = new JdbiCatalogo(app, clock);
         var codec = new CodecDocsColetados();
         var repositorio = decoradorEstado == null ? estado : decoradorEstado.apply(estado);
-        coletor = new ColetorDeCnpj(fake, repositorio, fila, codec, clock, POLITICA);
+        coletor = new ColetorDeCnpj(fake, repositorio, fila, codec, new JdbiRegistroTentativas(admin), clock,
+                POLITICA);
         var processador = new ProcessadorColetado(blobs, new ParserDfeNfe(), catalogo,
                 new JdbiCadastroEmpresas(app), new JdbiQuarentena(app, clock));
         consumidor = new ConsumidorDocsColetados(codec, new JdbiNsuLedger(admin, AMBIENTE, clock), processador);

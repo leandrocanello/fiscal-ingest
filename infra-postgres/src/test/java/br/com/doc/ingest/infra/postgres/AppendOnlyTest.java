@@ -52,4 +52,23 @@ class AppendOnlyTest extends PostgresTestBase {
             assertThat(contar(h, "select count(*) from ledger_tentativa where desfecho = 'Ok'")).isEqualTo(1);
         });
     }
+
+    @Test
+    void tentativaPontualComColunasNovasTambemEhAppendOnly() {
+        jdbi.useHandle(h -> {
+            h.execute("insert into ledger_tentativa (fonte, cnpj_consultado, ambiente, iniciada_em, desfecho, "
+                    + "tipo, nsu_pedido) values ('f', ?, 'PRODUCAO', now(), 'Vazio', 'CONS_NSU', 7)", CNPJ);
+
+            assertThatThrownBy(() -> h.execute("update ledger_tentativa set nsu_pedido = 8 where tipo = 'CONS_NSU'"))
+                    .hasMessageContaining("append-only");
+            assertThatThrownBy(() -> h.execute("update ledger_tentativa set tipo = 'DISTRIBUICAO' "
+                    + "where tipo = 'CONS_NSU'"))
+                    .hasMessageContaining("append-only");
+            assertThatThrownBy(() -> h.execute("delete from ledger_tentativa where tipo = 'CONS_NSU'"))
+                    .hasMessageContaining("append-only");
+
+            assertThat(contar(h, "select count(*) from ledger_tentativa where tipo = 'CONS_NSU' and nsu_pedido = 7"))
+                    .isEqualTo(1);
+        });
+    }
 }

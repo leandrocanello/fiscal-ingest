@@ -6,16 +6,21 @@ import br.com.doc.ingest.domain.blob.BlobStore;
 import br.com.doc.ingest.domain.catalogo.Catalogo;
 import br.com.doc.ingest.domain.coleta.ChaveColeta;
 import br.com.doc.ingest.domain.coleta.ColetaReivindicada;
+import br.com.doc.ingest.domain.coleta.EstadoColetaRepositorio;
 import br.com.doc.ingest.domain.coleta.PedidoReivindicacao;
+import br.com.doc.ingest.domain.ledger.PoliticaRecuperacao;
+import br.com.doc.ingest.domain.ledger.RegistroRecuperacao;
 import br.com.doc.ingest.domain.model.Ambiente;
 import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.FonteId;
+import br.com.doc.ingest.domain.usecase.RecuperarGapUseCase;
 import br.com.doc.ingest.infra.postgres.JdbiCadastroEmpresas;
 import br.com.doc.ingest.infra.postgres.JdbiCatalogo;
 import br.com.doc.ingest.infra.postgres.JdbiEstadoColeta;
 import br.com.doc.ingest.infra.postgres.JdbiFilaColeta;
 import br.com.doc.ingest.infra.postgres.JdbiNsuLedger;
 import br.com.doc.ingest.infra.postgres.JdbiQuarentena;
+import br.com.doc.ingest.infra.postgres.JdbiRegistroRecuperacao;
 import br.com.doc.ingest.infra.postgres.JdbiRegistroTentativas;
 import br.com.doc.ingest.infra.postgres.Migracoes;
 import br.com.doc.ingest.infra.postgres.PostgresTestBase;
@@ -37,6 +42,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.UnaryOperator;
 
 /**
  * Composição de teste do ponta a ponta (a de produção ainda não existe, DA-32): Postgres real, catálogo como
@@ -85,7 +91,17 @@ final class MontagemPontaAPonta {
     }
 
     /** @param decoradorEstado permite o teste de caos interpor falhas no repositório de estado. */
-    MontagemPontaAPonta(BlobStore blobs, java.util.function.UnaryOperator<br.com.doc.ingest.domain.coleta.EstadoColetaRepositorio> decoradorEstado) {
+    MontagemPontaAPonta(BlobStore blobs, UnaryOperator<EstadoColetaRepositorio> decoradorEstado) {
+        this(blobs, decoradorEstado, PoliticaRecuperacao.PADRAO, null);
+    }
+
+    /**
+     * @param recuperacao          política da recuperação de buracos (E3-S11); ligada, o coletor faz consNSU
+     *                             antes da distribuição
+     * @param decoradorRecuperacao permite o teste de caos interpor falhas no registro da recuperação
+     */
+    MontagemPontaAPonta(BlobStore blobs, UnaryOperator<EstadoColetaRepositorio> decoradorEstado,
+                        PoliticaRecuperacao recuperacao, UnaryOperator<RegistroRecuperacao> decoradorRecuperacao) {
         this.blobs = blobs;
         String schema = "ponta_" + CONTADOR.incrementAndGet();
         UsuarioAppCatalogo.garantirPapeis();
@@ -97,16 +113,26 @@ final class MontagemPontaAPonta {
 
         fake = new FakeSourceAdapter(FONTE, blobs, 10);
         fake.modoEstrito(true);
+        fake.usarRelogio(clock);
         fila = new JdbiFilaColeta(admin, clock);
         estado = new JdbiEstadoColeta(admin, clock);
         catalogo = new JdbiCatalogo(app, clock);
         var codec = new CodecDocsColetados();
         var repositorio = decoradorEstado == null ? estado : decoradorEstado.apply(estado);
-        coletor = new ColetorDeCnpj(fake, repositorio, fila, codec, new JdbiRegistroTentativas(admin), clock,
-                POLITICA);
+        var tentativas = new JdbiRegistroTentativas(admin);
+        var ledger = new JdbiNsuLedger(admin, AMBIENTE, clock);
+        RegistroRecuperacao registro = new JdbiRegistroRecuperacao(admin, clock);
+        if (decoradorRecuperacao != null) {
+            registro = decoradorRecuperacao.apply(registro);
+        }
+        var recuperar = new RecuperarGapUseCase(ledger, fake, tentativas, registro, codec, clock, recuperacao);
+        coletor = new ColetorDeCnpj(fake, repositorio, fila, codec, tentativas, clock,
+                new PoliticaColeta(POLITICA.pausaPadrao(), POLITICA.janelaVazio(), POLITICA.lease(),
+                        POLITICA.maxPaginas(), POLITICA.pausaFalha(), recuperacao),
+                recuperar);
         var processador = new ProcessadorColetado(blobs, new ParserDfeNfe(), catalogo,
                 new JdbiCadastroEmpresas(app), new JdbiQuarentena(app, clock));
-        consumidor = new ConsumidorDocsColetados(codec, new JdbiNsuLedger(admin, AMBIENTE, clock), processador);
+        consumidor = new ConsumidorDocsColetados(codec, ledger, processador);
         relay = new RelayOutbox(admin, clock, consumidor, 100);
     }
 

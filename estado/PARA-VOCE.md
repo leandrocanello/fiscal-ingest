@@ -409,8 +409,7 @@ Inv. 5 manda reler o lote se cair antes de confirmar; a §3.2 diz que pedir NSU 
 - **D4. consNSU responde Vazio/137 (A5).** (a) Manter o comportamento atual: grava `DESCARTADO`, e o buraco fica fechado para sempre, porque o ledger é append-only e o primeiro status prevalece. (b) Não gravar nada no ledger e só registrar a tentativa. Retentar no máximo 1x a cada 24h, até 3 tentativas. Depois disso o buraco aparece no relatório como "aberto, esgotado" para um humano decidir. (c) Gravar `FORA_PRAZO`. **Rec.: (b).** Ela não perde informação (objetivo 1) e não insiste (objetivo 2). A (a) e a (c) fecham de vez um buraco que pode ter documento.
 - **D5. Chave liga/desliga.** A recuperação automática fica na `PoliticaColeta`, **desligada por padrão** até o smoke de homologação (E2-S12) mostrar como o AN responde ao consNSU. Nos testes ela fica ligada. **Rec.: sim.**
 - **Como responder:** "ok às recomendações" ou indique a opção de cada D. O plano `planos/E3-S11.md` já está escrito supondo as recomendações. Se alguma mudar, ajusto os passos 3, 4 e 6.
-Resposta:
-
+- Resposta (2026-12-15, autor): ok às recomendações — D1 (a), D2 sim (10/h por CNPJ + 20/h global por ambiente), D3 sim, D4 (b), D5 sim (desligada por padrão até o smoke).
 ### [DUVIDA] E3-S12 — 2026-12-11 — `ParserDfeNfe` recusa emitente com CNPJ alfanumérico (não bloqueia)
 - O que é: `ParserDfeNfe.cnpj` exige `\d{14}`; no evento, o emitente é lido da chave, que desde a E1-S07 aceita letras. Uma nota de emitente alfanumérico viraria `DocZipInvalidoException`.
 - Opções: (a) subetapa curta para trocar a checagem pelo construtor de `Cnpj` (que já valida o alfanumérico) com teste × (b) esperar o smoke.
@@ -433,8 +432,7 @@ Resposta:
   - (c) Simulação serve a releitura normalmente, mas a registra numa categoria própria (`RELEITURA_APOS_QUEDA`), separada de 656. O teste exige zero 656 e "releituras ≤ quedas injetadas", e a releitura aparece no relatório da simulação.
   - **Rec.: (c).** Não inventa regra da SEFAZ, não esconde o risco, e a DUVIDA E3-S08 segue aberta até o smoke.
 - **Como responder:** "ok às recomendações" ou a opção de cada D. Se D1 = (b), o passo 4 do plano sai e a regra `JANELA_MAXNSU` do simulador fica desligada.
-Resposta:
-
+- Resposta (2026-12-15, autor): ok às recomendações — D1 (a) (Ok sem temMais = espera da janela da fonte; corrigir §6.7 do CLAUDE.md num PR de docs), D2 (c) (RELEITURA_APOS_QUEDA separada de 656).
 ### [DECISAO] E5-S03 — 2026-12-15 — quando um XML do agente vale `VALIDADO_ASSINATURA`
 - **O que é preciso:** a E5-S03 dá a cada arquivo vindo do agente uma `Confianca` (§4) e decide o que é **recusado**. Isso pesa no crédito futuro (§14) e no que o integrador recebe. A §4 diz "assinaturas da nota **e do protocolo** válidas", mas o MOC 7.0 Tab. 4-2 (FONTES item 7) só descreve a assinatura do emitente (RSA-SHA1, C14N, *EndCertOnly*), e a assinatura do `protNFe`/`retEvento` pela SEFAZ é opcional no leiaute [VALIDAR: na prática, muitas autorizadoras não assinam]. O plano `planos/E5-S03.md` está escrito supondo as recomendações abaixo.
 - **D1. Protocolo sem assinatura.** (a) Nota com assinatura válida + protocolo **coerente** (`chNFe` igual à chave do `infNFe`, `digVal` igual ao `DigestValue` da nota, `cStat` de autorização/denegação) → `VALIDADO_ASSINATURA`; se o protocolo vier assinado, a assinatura dele também tem de bater. (b) Literal da §4: sem assinatura do protocolo → `DECLARADO`. **Rec.: (a).** A ligação `digVal` amarra o protocolo à nota; com (b), quase todo XML de ERP viraria `DECLARADO`. O `CONFIRMADO_SEFAZ` (consulta de protocolo) continua sendo o nível acima. Exige ajustar a frase da §4 do CLAUDE.md.
@@ -443,8 +441,7 @@ Resposta:
 - **D4. `procInutNFe` pelo agente.** O catálogo ainda não trata inutilização (tabela `inutilizacao` é da Fase 8, §10.7). (a) Recusar com `INUTILIZACAO_NAO_SUPORTADA` (o bruto fica no blob, reprocessável quando a Fase 8 chegar) e, num ZIP, recusar o pacote (DA-84). (b) Aceitar o recebimento sem registrar nada. **Rec.: (a)** — (b) daria um `ACEITO` falso.
 - **Já decidido pelos docs (sem pergunta):** emitente fora do `agente_empresa` → recusa (§10.4, inv. 9). Consequência: XML de **entrada** que esteja na pasta do ERP é recusado; as entradas vêm pelo canal A. Se quiser outro comportamento, diga.
 - **Como responder:** "ok às recomendações" ou a opção de cada D. Depois, troque o `[!]` do 1º passo do plano por `[x]`.
-Resposta:
-
+- Resposta (2026-12-15, autor): ok às recomendações — D1 (a), D2 sim, D3 (a), D4 (a); entrada vinda do agente recusada, como dizem os docs.
 ### [HUMANO] E5-S05 — 2026-12-15 — mesclar a E5-S04 na main antes de desenvolver
 - **O que é preciso:** a E5-S05 tem como base a `auto/E5-S04`, que saiu da `main` **antes** do merge da E5-S02 (PR #57). Por isso a branch não tem o `app-api` nem o `api-contract/openapi.yaml`, e é neles que os endpoints entram. A `main` tem os dois, mas continua com `V14`/`V15` duplicadas, e o conserto (DA-86) está na E5-S04.
 - **Opções:**
@@ -453,8 +450,7 @@ Resposta:
   - (c) Você mescla a `main` na `auto/E5-S04` (o hook proíbe o merge para o agente).
 - **Recomendação:** (a). Vale lembrar o alerta do `[HUMANO] E5-S04`: conferir a ordem V22 × V23 no seu banco local, que não tem `outOfOrder`. Depois do merge, troque o `[!]` do 1º passo de `planos/E5-S05.md` por `[x]`.
 - **O plano já assume DA-110** (a API de entrega nega tudo em produção até a E5-S06) **e DA-111** (formatos e escolha do XML). Se discordar de alguma, diga antes do desenvolvimento.
-Resposta:
-
+- Resposta (2026-12-15, autor): (a) feito: a E5-S04 foi mergeada (PR #58, 15/12); o script refaz a auto/E5-S05 sobre a main.
 ### [DECISAO] E5-S09 — 2026-12-15 — formato da credencial do agente na ativação
 - **O que é preciso:** a E5-S09 cria a ativação do agente (§10.4): o tenant gera um código de uso único e o agente o troca por uma **credencial própria**. A §10.4 deixa em aberto "par de chaves **ou** token rotacionável". A DA-70 (E5-S02) escolheu o token opaco de forma provisória, e a `[DUVIDA] E5-S02` pedia para confirmar isso antes da Fase 7. É aqui que o contrato com o agente Go fica fixo. Trocar depois exige atualizar todos os agentes já instalados.
 - **Opções:**
@@ -464,8 +460,7 @@ Resposta:
 - **Recomendação:** (a), e deixar a (c) registrada como caminho de evolução. O público é PME, a implantação é self-host e só sai tráfego HTTPS, então o token com hash no banco e revogação imediata é suficiente agora. A porta `AutenticadorIngestao` permite a (c) sem mexer nos casos de uso.
 - **Já decidido como reversível no plano (diga se discordar):** DA-112 (rotas e respostas da API do agente), DA-113 (o código e o modelo de dados da ativação), DA-114 (emissão e revogação só como casos de uso, sem HTTP, porque ainda não existe login do tenant) e DA-115 (a `agente_empresa` nasce nesta subetapa, e a E5-S03 passa a reutilizá-la; **quem mesclar por último** remove a criação duplicada).
 - **Como responder:** "ok (a)" ou a letra escolhida. Depois troque o `[!]` do 1º passo de `planos/E5-S09.md` por `[x]`. Com (b) ou (c), o plano precisa ser reescrito (os passos 4, 6 e 7 mudam).
-Resposta:
-
+- Resposta (2026-12-15, autor): ok (a) — token opaco (DA-70); (c) registrada como evolução; DA-112..115 aceitas.
 ### [HUMANO] E6-S01 — 2026-12-15 — pesquisa da distribuição de DF-e do ADN (NFS-e nacional)
 - **O que é preciso:** a E6-S02 (adapter NFS-e ADN, AUTO+) só pode ser planejada quando houver **fonte oficial** sobre a distribuição do ADN. Hoje o `docs/FONTES-OFICIAIS.md` só cita o ADN no item 13, e por fontes secundárias. Pela regra do arquivo, o agente não inventa link nem acessa URL de webservice. Por isso a pesquisa é sua: abra as páginas, anote o que elas dizem e me entregue. Eu registro tudo num **item 16** do FONTES-OFICIAIS (status `FONTE LOCALIZADA`; quem marca `CONFERIDO` é você).
 - **O que responder (o mínimo para a E6-S02):**
@@ -550,4 +545,4 @@ Resposta:
 - **Se escolher (c) ou (d):**
   - (c): os passos 4 e 7 encolhem, mas antes é preciso editar §1.1/§19 do CLAUDE.md e criar um ADR.
   - (d): bastam os passos 1 a 6. Marque a E7-S02 em diante como `HUMANO`.
-Resposta:
+- Resposta (2026-12-15, autor): (a) mesmo motor com vários repositórios — a implementar depois (Claude faz o PR dos scripts); por ora não criar o repositório.

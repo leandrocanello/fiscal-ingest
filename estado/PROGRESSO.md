@@ -1202,3 +1202,4 @@
 - 2026-12-15 14:12 · E7-S01: [HUMANO] E7-S01 aberto em PARA-VOCE (opções a/b/c/d; rec. (a) mesmo motor com vários projetos; roteiro Go + repositório + ajustes do motor; 4 perguntas) · próximo: autor cria o fiscal-agent e escolhe a opção; E7-S02 pode seguir como rascunho no fiscal-ingest
 - 2026-12-15 14:10 · E7-S01: PREPARAR ok
 - 2026-12-15 14:10 · E7-S01: preparado para você (PARA-VOCE.md)
+- 2026-12-15 21:40 · decisões do autor registradas (E3-S11, E4-S05, E5-S03, E5-S05, E5-S09: recomendações; E7-S01: opção a, depois) → [~]

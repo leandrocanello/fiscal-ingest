@@ -20,6 +20,10 @@ import br.com.doc.ingest.domain.coleta.PosicaoColeta;
 import br.com.doc.ingest.domain.coleta.ResultadoCas;
 import br.com.doc.ingest.domain.coleta.ResultadoTroca;
 import br.com.doc.ingest.domain.coleta.VinculoCertificado;
+import br.com.doc.ingest.domain.ledger.EntradaLedger;
+import br.com.doc.ingest.domain.ledger.FaixaNsu;
+import br.com.doc.ingest.domain.ledger.NsuLedger;
+import br.com.doc.ingest.domain.ledger.PoliticaRecuperacao;
 import br.com.doc.ingest.domain.ledger.StatusNsu;
 import br.com.doc.ingest.domain.ledger.Tentativa;
 import br.com.doc.ingest.domain.ledger.TipoConsulta;
@@ -28,6 +32,7 @@ import br.com.doc.ingest.domain.model.Cnpj;
 import br.com.doc.ingest.domain.model.Documento;
 import br.com.doc.ingest.domain.model.FonteId;
 import br.com.doc.ingest.domain.model.Nsu;
+import br.com.doc.ingest.domain.usecase.RecuperarGapUseCase;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -58,6 +63,10 @@ class ColetorDeCnpjTest {
     private final RepositorioEmMemoria repo = new RepositorioEmMemoria();
     private final FilaEmMemoria fila = new FilaEmMemoria();
     private final RegistroTentativasEmMemoria tentativas = new RegistroTentativasEmMemoria();
+    {
+        fila.chamadas = adapter.chamadas;
+    }
+
     private final ColetorDeCnpj coletor =
             new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(), tentativas, clock, POLITICA);
 
@@ -336,6 +345,101 @@ class ColetorDeCnpjTest {
         assertThat(tentativas.tentativas).hasSize(1);
     }
 
+    // ---- recuperação de buracos antes da distribuição (E3-S11, D3/D5) ----
+
+    private static final PoliticaColeta POLITICA_COM_RECUPERACAO = new PoliticaColeta(
+            Duration.ofMinutes(5), Duration.ofHours(1), Duration.ofMinutes(2), 2, Duration.ofMinutes(10),
+            PoliticaRecuperacao.PADRAO.comLigada(true));
+
+    /** Ledger com o buraco 3..4 abaixo do ultNsu 10. */
+    private static final NsuLedger LEDGER_COM_BURACO = new NsuLedger() {
+        @Override public void registrar(FonteId fonte, Cnpj cnpj, EntradaLedger entrada) { }
+        @Override public List<EntradaLedger> listarEntradas(FonteId fonte, Cnpj cnpj) { return List.of(); }
+        @Override public List<FaixaNsu> buracos(ChaveColeta chave, Nsu teto, int limite) {
+            return List.of(new FaixaNsu(new Nsu(3), new Nsu(4)));
+        }
+    };
+
+    private ColetorDeCnpj coletorComRecuperacao(PoliticaColeta politica) {
+        var recuperar = new RecuperarGapUseCase(LEDGER_COM_BURACO, adapter, tentativas,
+                (t, e, m) -> tentativas.registrar(t), new CodecDocsColetados(), clock,
+                PoliticaRecuperacao.PADRAO.comLigada(true));
+        return new ColetorDeCnpj(adapter, repo, fila, new CodecDocsColetados(), tentativas, clock, politica,
+                recuperar);
+    }
+
+    private static ColetaReivindicada reivindicadaComUltNsu10() {
+        PosicaoColeta p = new PosicaoColeta(CHAVE, new Cursor("c10"), new Nsu(10), 3);
+        return new ColetaReivindicada(p, "worker-1", AGORA.plusSeconds(120));
+    }
+
+    @Test
+    void recuperacaoRodaAntesDoLoteQuandoLigada() {
+        adapter.enfileirarUm(new BuscarUmResultado(Optional.of(doc(3, true)), new Desfecho.Ok()));
+        adapter.enfileirarUm(new BuscarUmResultado(Optional.of(doc(4, true)), new Desfecho.Ok()));
+        adapter.enfileirar(ok(11, false, "c11", doc(11, true)));
+
+        ResultadoColeta r = coletorComRecuperacao(POLITICA_COM_RECUPERACAO).coletar(reivindicadaComUltNsu10());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.Concluida(1, 1));
+        assertThat(adapter.chamadas).containsExactly("renovar?", "buscarUm:3", "buscarUm:4", "buscarLote:c10");
+        assertThat(tentativas.tentativas).extracting(Tentativa::tipo).containsExactly(
+                TipoConsulta.CONS_NSU, TipoConsulta.CONS_NSU, TipoConsulta.DISTRIBUICAO);
+        // a recuperação não mexe no cursor: o lote parte da posição reivindicada
+        assertThat(repo.confirmacoes.get(0).lida().versao()).isEqualTo(3);
+    }
+
+    @Test
+    void recuperacaoDesligadaNaoConsulta() {
+        adapter.enfileirar(ok(11, false, "c11", doc(11, true)));
+
+        ResultadoColeta r = coletorComRecuperacao(POLITICA).coletar(reivindicadaComUltNsu10());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.Concluida(1, 1));
+        assertThat(adapter.chamadas).containsExactly("renovar?", "buscarLote:c10");
+        assertThat(POLITICA.recuperacao().ligada()).isFalse();
+    }
+
+    @Test
+    void limiteNaRecuperacaoBloqueiaENaoBuscaLote() {
+        adapter.enfileirarUm(new BuscarUmResultado(Optional.empty(), new Desfecho.LimiteAtingido(Duration.ofHours(1))));
+
+        ResultadoColeta r = coletorComRecuperacao(POLITICA_COM_RECUPERACAO).coletar(reivindicadaComUltNsu10());
+
+        Instant fim = AGORA.plus(Duration.ofHours(1));
+        assertThat(r).isEqualTo(new ResultadoColeta.LimiteAtingido(fim));
+        assertThat(adapter.chamadas).containsExactly("renovar?", "buscarUm:3");
+        assertThat(fila.bloqueios).containsExactly(fim);
+        assertThat(fila.liberacoes).containsExactly(fim);
+        assertThat(repo.confirmacoes).isEmpty();
+    }
+
+    @Test
+    void recuperacaoSoRodaComLeaseRenovado() {
+        fila.renovarRetorna = false;
+
+        ResultadoColeta r = coletorComRecuperacao(POLITICA_COM_RECUPERACAO).coletar(reivindicadaComUltNsu10());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.PerdeuLease());
+        assertThat(adapter.chamadas).containsExactly("renovar?");
+        assertThat(tentativas.tentativas).isEmpty();
+    }
+
+    @Test
+    void falhaTemporariaNaRecuperacaoSegueParaOLote() {
+        adapter.enfileirarUm(new BuscarUmResultado(Optional.empty(),
+                new Desfecho.IndisponivelTemporario(Duration.ofMinutes(3))));
+        adapter.enfileirar(ok(11, true, "c11", doc(11, true)));
+        adapter.enfileirar(ok(12, false, "c12", doc(12, true)));
+
+        ResultadoColeta r = coletorComRecuperacao(POLITICA_COM_RECUPERACAO).coletar(reivindicadaComUltNsu10());
+
+        assertThat(r).isEqualTo(new ResultadoColeta.Concluida(2, 2));
+        // só uma rodada de recuperação por ciclo: a segunda página não consulta buracos de novo
+        assertThat(adapter.chamadas).containsExactly(
+                "renovar?", "buscarUm:3", "buscarLote:c10", "renovar?", "buscarLote:c11");
+    }
+
     /** Relógio que só anda quando o teste manda. */
     static final class RelogioQueAnda extends Clock {
         private Instant agora;
@@ -357,8 +461,14 @@ class ColetorDeCnpjTest {
 
     static final class AdapterRoteirizado implements SourceAdapter {
         final Queue<BuscarLoteResultado> respostas = new ArrayDeque<>();
+        final Queue<BuscarUmResultado> respostasUm = new ArrayDeque<>();
         final List<Cursor> cursoresRecebidos = new ArrayList<>();
+        final List<String> chamadas = new ArrayList<>();
         Runnable aoBuscar = () -> { };
+
+        void enfileirarUm(BuscarUmResultado r) {
+            respostasUm.add(r);
+        }
 
         void enfileirar(BuscarLoteResultado r) {
             respostas.add(r);
@@ -370,13 +480,15 @@ class ColetorDeCnpjTest {
         @Override
         public BuscarLoteResultado buscarLote(ContextoConsulta contexto, Cursor cursor) {
             cursoresRecebidos.add(cursor);
+            chamadas.add("buscarLote:" + cursor.token());
             aoBuscar.run();
             return respostas.remove();
         }
 
         @Override
         public BuscarUmResultado buscarUm(FonteId fonte, Cnpj cnpj, Nsu nsu) {
-            throw new UnsupportedOperationException();
+            chamadas.add("buscarUm:" + nsu.valor());
+            return respostasUm.remove();
         }
     }
 
@@ -419,6 +531,7 @@ class ColetorDeCnpjTest {
     static final class FilaEmMemoria implements FilaColeta {
         int renovacoes = 0;
         boolean renovarRetorna = true;
+        List<String> chamadas;
         final List<Instant> liberacoes = new ArrayList<>();
         final List<Instant> bloqueios = new ArrayList<>();
 
@@ -430,6 +543,9 @@ class ColetorDeCnpjTest {
         @Override
         public boolean renovar(ChaveColeta chave, String dono, Duration lease) {
             renovacoes++;
+            if (chamadas != null) {
+                chamadas.add("renovar?");
+            }
             return renovarRetorna;
         }
 

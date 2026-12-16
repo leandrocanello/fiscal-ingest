@@ -549,3 +549,8 @@ Resposta:
 - Resposta (2026-12-15, autor): (a) mesmo motor com vários repositórios — a implementar depois (Claude faz o PR dos scripts); por ora não criar o repositório.
 ### [DECISAO] E4-S08 — 2026-12-16 — `ColetaPontaAPontaWorkerTest` falha após o merge de E3-S12 (outbox `catalogo.mudancas` não publicado)
 Com E3-S12/E5-S04 em main, o catálogo grava `catalogo.mudancas` no outbox, mas o worker não liga o `SequenciadorFeed`; a linha 227 do teste (`outbox where publicado_em is null` = 0) vê 2. Falha igual sem as minhas mudanças (conferido com stash). O plano proíbe alterar esse teste. Opções: (a) ligar o sequenciador/relay no worker (passo próprio); (b) o teste filtrar `topico = 'docs.coletados'`. Recomendo (a) se a E6 já previa isso, senão (b) como paliativo.
+
+### [BLOQUEIO] E4-S08 — 2026-12-16 — 3 falhas seguidas
+Último motivo: suíte vermelha (ver logs/ultimo-teste.log)
+Logs: `estado/logs/` (arquivos *-E4-S08-*.json). Para destravar: ajuste o plano `estado/planos/E4-S08.md`
+ou responda aqui, e troque o status no ROADMAP de `[!]` para `[~]`.

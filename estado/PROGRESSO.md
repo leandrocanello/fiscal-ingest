@@ -1214,3 +1214,6 @@
 - 2026-12-16 08:11 · E4-S08: revertido — suíte vermelha (ver logs/ultimo-teste.log)
 - 2026-12-16 08:25 · E4-S08: testCompose verde (41s) com healthcheck em 127.0.0.1 no SeaweedFS/worker; suíte tem a falha pré-existente do ColetaPontaAPontaWorkerTest (PARA-VOCE) · próximo: GuiaSubirLocalTest
 - 2026-12-16 08:21 · E4-S08: revertido — suíte vermelha (ver logs/ultimo-teste.log)
+- 2026-12-16 08:40 · E4-S08: testCompose verde (41s; healthcheck do SeaweedFS em 127.0.0.1, pois localhost resolvia ::1); suíte segue com a falha pré-existente do ColetaPontaAPontaWorkerTest (ver PARA-VOCE) · próximo: GuiaSubirLocalTest
+- 2026-12-16 08:31 · E4-S08: revertido — suíte vermelha (ver logs/ultimo-teste.log)
+- 2026-12-16 08:31 · E4-S08: [!] bloqueado após 3 falhas

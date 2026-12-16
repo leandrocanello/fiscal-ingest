@@ -47,8 +47,8 @@ class JdbiRecebimentosTest extends PostgresTestBase {
         recebimentos = new JdbiRecebimentos(new TransacaoPorTenant(UsuarioAppCatalogo.jdbi(admin, schema)));
         tenant = admin.withHandle(h -> h.createUpdate("insert into tenant (nome) values ('t')")
                 .executeAndReturnGeneratedKeys("id").mapTo(Long.class).one());
-        agente = admin.withHandle(h -> h.createUpdate("insert into agente (tenant_id, nome, status, credencial_hash) "
-                        + "values (:t, 'agente', 'ATIVO', :h)")
+        agente = admin.withHandle(h -> h.createUpdate("insert into agente (tenant_id, nome, status, credencial_hash, ativado_em) "
+                        + "values (:t, 'agente', 'ATIVO', :h, now())")
                 .bind("t", tenant).bind("h", "f".repeat(64))
                 .executeAndReturnGeneratedKeys("id").mapTo(Long.class).one());
     }

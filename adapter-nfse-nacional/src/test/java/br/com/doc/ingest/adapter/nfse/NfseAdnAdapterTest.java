@@ -77,13 +77,38 @@ class NfseAdnAdapterTest {
     }
 
     private NfseAdnAdapter adapterCom(BlobStore store, Ambiente ambiente) {
-        NfseAdnAdapter novo = new NfseAdnAdapter(FonteAdn.NFSE_ADN, ambiente,
-                URI.create("http://localhost:" + servidor.port() + BASE), store,
-                Clock.fixed(AGORA, ZoneOffset.UTC),
-                credencial -> new TransporteRestHttpJdk(HttpClient.newHttpClient(), Duration.ofSeconds(5), 1024 * 1024),
-                1024 * 1024);
+        NfseAdnAdapter novo = adapterSemAutenticar(store, ambiente, Duration.ofSeconds(5));
         novo.autenticar(new Credencial(new byte[] {1}, new char[0]));
         return novo;
+    }
+
+    private NfseAdnAdapter adapterSemAutenticar(BlobStore store, Ambiente ambiente, Duration timeout) {
+        return new NfseAdnAdapter(FonteAdn.NFSE_ADN, ambiente,
+                URI.create("http://localhost:" + servidor.port() + BASE), store,
+                Clock.fixed(AGORA, ZoneOffset.UTC),
+                credencial -> new TransporteRestHttpJdk(HttpClient.newHttpClient(), timeout, 1024 * 1024),
+                1024 * 1024);
+    }
+
+    private static String recurso(String nome) {
+        try (var in = NfseAdnAdapterTest.class.getResourceAsStream("/adn/" + nome)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Sem avanço (inv. 1 e 5): nenhum documento, cursor e ultNSU de entrada, temMais=false. */
+    private static void semAvanco(BuscarLoteResultado r, Cursor entrada) {
+        assertThat(r.documentos()).isEmpty();
+        assertThat(r.proximoCursor()).isEqualTo(entrada);
+        assertThat(r.ultNsu()).isEqualTo(new Nsu(Long.parseLong(entrada.token())));
+        assertThat(r.temMais()).isFalse();
+    }
+
+    private String envelopeEsperado(String corpo) {
+        String sha = Sha256.hex(corpo.getBytes(StandardCharsets.UTF_8));
+        return "raw/pull/NFSE_ADN/PRODUCAO/11111111000191/2026/12/01/" + sha + ".envelope.json";
     }
 
     private static String caminho(long nsu) {
@@ -252,6 +277,182 @@ class NfseAdnAdapterTest {
             assertThat(d.blobRef()).isPresent();
             assertThat(d.toString()).doesNotContain("sintetica").doesNotContain("<NFSe>");
         });
+    }
+
+    // ===== caminhos sem avanço =====
+
+    @Test
+    @DisplayName("HTTP 404 com E2220 → Vazio, sem documentos, temMais=false, cursor de entrada, envelope gravado")
+    void http404ComE2220EhVazio() {
+        String corpo = recurso("erro-e2220.json");
+        responder(100, 404, corpo);
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = adapter.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.Vazio.class);
+        semAvanco(r, entrada);
+        assertThat(r.envelope()).contains(new BlobRef(envelopeEsperado(corpo),
+                Sha256.hex(corpo.getBytes(StandardCharsets.UTF_8))));
+        assertThat(blobs.chavesGravadas).containsExactly(envelopeEsperado(corpo));
+    }
+
+    @Test
+    @DisplayName("DA-124: itens com NSU ≤ cursor são ignorados; os maiores passam")
+    void descartaItensComNsuAteOCursor() {
+        responder(100, 200, lote(item(99, "NFSE", XML_NFSE_1), item(100, "NFSE", XML_NFSE_2),
+                item(101, "EVENTO", XML_EVT)));
+
+        BuscarLoteResultado r = adapter.buscarLote(CONTEXTO, new Cursor("100"));
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.Ok.class);
+        assertThat(r.documentos()).extracting(Documento::nsu).containsExactly(new Nsu(101));
+        assertThat(r.proximoCursor()).isEqualTo(new Cursor("101"));
+        assertThat(blobs.chavesGravadas).hasSize(2); // envelope + item 101
+    }
+
+    @Test
+    @DisplayName("DA-124: se todos os itens têm NSU ≤ cursor → Vazio com o cursor de entrada")
+    void todosItensAteOCursorEhVazio() {
+        String corpo = lote(item(99, "NFSE", XML_NFSE_1), item(100, "NFSE", XML_NFSE_2));
+        responder(100, 200, corpo);
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = adapter.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.Vazio.class);
+        semAvanco(r, entrada);
+        assertThat(blobs.chavesGravadas).containsExactly(envelopeEsperado(corpo));
+    }
+
+    @Test
+    @DisplayName("ArquivoXml corrompido em um item → lote inteiro IndisponivelTemporario, sem documentos (DA-14)")
+    void arquivoCorrompidoDerrubaOLote() {
+        String corpo = lote(item(101, "NFSE", XML_NFSE_1),
+                "{\"NSU\":102,\"TipoDocumento\":\"NFSE\",\"ArquivoXml\":\"bmFvLWVoLWd6aXA=\"}");
+        responder(100, 200, corpo);
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = adapter.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.IndisponivelTemporario.class);
+        semAvanco(r, entrada);
+        assertThat(r.envelope()).isPresent();
+    }
+
+    @Test
+    @DisplayName("falha do BlobStore ao gravar o envelope → IndisponivelTemporario sem avanço")
+    void falhaDoBlobStoreNoEnvelopeNaoAvanca() {
+        responder(100, 200, loteDeTres());
+        NfseAdnAdapter comFalha = adapterCom(new BlobStoreQueFalha(new BlobStoreEmMemoria(), ".envelope.json"),
+                Ambiente.PRODUCAO);
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = comFalha.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.IndisponivelTemporario.class);
+        semAvanco(r, entrada);
+        assertThat(r.envelope()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("falhaDoBlobStoreNaoAvanca: falha ao gravar um item → IndisponivelTemporario sem avanço")
+    void falhaDoBlobStoreNaoAvanca() {
+        responder(100, 200, loteDeTres());
+        NfseAdnAdapter comFalha = adapterCom(new BlobStoreQueFalha(new BlobStoreEmMemoria(), "/nsu/000000000000102-"),
+                Ambiente.PRODUCAO);
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = comFalha.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.IndisponivelTemporario.class);
+        semAvanco(r, entrada);
+        assertThat(r.envelope()).isPresent();
+    }
+
+    @Test
+    @DisplayName("sem autenticar → ErroAutenticacao, sem chamar o servidor")
+    void semAutenticarEhErroAutenticacaoSemRede() {
+        responder(100, 200, loteDeTres());
+        NfseAdnAdapter naoAutenticado = adapterSemAutenticar(blobs, Ambiente.PRODUCAO, Duration.ofSeconds(5));
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = naoAutenticado.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.ErroAutenticacao.class);
+        semAvanco(r, entrada);
+        assertThat(servidor.getAllServeEvents()).isEmpty();
+        assertThat(blobs.chavesGravadas).isEmpty();
+    }
+
+    @Test
+    @DisplayName("E2245 → IndisponivelDefinitivo sem avanço, envelope gravado; a Descricao não vaza no motivo")
+    void e2245EhDefinitivo() {
+        String corpo = recurso("erro-e2245.json");
+        responder(100, 400, corpo);
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = adapter.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOfSatisfying(Desfecho.IndisponivelDefinitivo.class,
+                d -> assertThat(d.motivo()).doesNotContain("DESCRICAO-SECRETA-DO-SERVIDOR"));
+        semAvanco(r, entrada);
+        assertThat(blobs.chavesGravadas).containsExactly(envelopeEsperado(corpo));
+    }
+
+    @Test
+    @DisplayName("timeout → IndisponivelTemporario sem avanço e sem envelope (não houve corpo)")
+    void timeoutEhTemporario() {
+        servidor.stubFor(get(urlEqualTo(caminho(100))).willReturn(aResponse().withStatus(200)
+                .withFixedDelay(1500).withBody(loteDeTres())));
+        NfseAdnAdapter lento = adapterSemAutenticar(blobs, Ambiente.PRODUCAO, Duration.ofMillis(200));
+        lento.autenticar(new Credencial(new byte[] {1}, new char[0]));
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = lento.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.IndisponivelTemporario.class);
+        semAvanco(r, entrada);
+        assertThat(r.envelope()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("JSON malformado → IndisponivelTemporario sem avanço, com o envelope gravado")
+    void jsonMalformadoEhTemporarioComEnvelope() {
+        String corpo = recurso("malformado.json");
+        responder(100, 200, corpo);
+        Cursor entrada = new Cursor("100");
+
+        BuscarLoteResultado r = adapter.buscarLote(CONTEXTO, entrada);
+
+        assertThat(r.desfecho()).isInstanceOf(Desfecho.IndisponivelTemporario.class);
+        semAvanco(r, entrada);
+        assertThat(r.envelope()).isPresent();
+        assertThat(blobs.chavesGravadas).containsExactly(envelopeEsperado(corpo));
+    }
+
+    /** BlobStore que lança ao gravar qualquer chave que contenha o trecho dado. */
+    static final class BlobStoreQueFalha implements BlobStore {
+        private final BlobStore alvo;
+        private final String trecho;
+
+        BlobStoreQueFalha(BlobStore alvo, String trecho) {
+            this.alvo = alvo;
+            this.trecho = trecho;
+        }
+
+        @Override
+        public BlobRef gravar(String chave, byte[] conteudo, String sha256) {
+            if (chave.contains(trecho)) {
+                throw new IllegalStateException("falha simulada do blob store");
+            }
+            return alvo.gravar(chave, conteudo, sha256);
+        }
+
+        @Override
+        public Optional<byte[]> ler(BlobRef ref) {
+            return alvo.ler(ref);
+        }
     }
 
     /** BlobStore espião: registra a ordem das chaves gravadas e delega. */

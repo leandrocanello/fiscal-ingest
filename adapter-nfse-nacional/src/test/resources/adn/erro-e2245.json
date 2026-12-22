@@ -1,0 +1,7 @@
+{
+  "StatusProcessamento": "REJEICAO",
+  "TipoConsulta": "InscricaoCertificado",
+  "Erros": [
+    {"Codigo": "E2245", "Descricao": "DESCRICAO-SECRETA-DO-SERVIDOR sem procuracao (texto sintetico)."}
+  ]
+}

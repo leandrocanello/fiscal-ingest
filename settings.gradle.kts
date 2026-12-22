@@ -4,6 +4,7 @@ include(
     "domain",
     "adapter-fake",
     "adapter-nfe-nacional",
+    "adapter-nfse-nacional",
     "infra-postgres",
     "cert-vault",
     "infra-blob-s3",

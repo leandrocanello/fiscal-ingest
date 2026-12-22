@@ -10,7 +10,7 @@ import br.com.doc.ingest.domain.outbox.MensagemOutbox;
  */
 final class CodecMudancaCatalogo {
 
-    static final String TOPICO = "catalogo.mudancas";
+    static final String TOPICO = MudancaCatalogo.TOPICO;
     static final int VERSAO_SCHEMA = 1;
 
     private CodecMudancaCatalogo() {

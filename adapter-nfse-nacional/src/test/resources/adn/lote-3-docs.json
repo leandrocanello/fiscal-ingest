@@ -1,0 +1,33 @@
+{
+  "StatusProcessamento": "DOCUMENTOS_LOCALIZADOS",
+  "TipoConsulta": "InscricaoCertificado",
+  "CampoNovoQueOAdapterNaoConhece": {"qualquer": [1, 2, 3]},
+  "Alertas": [],
+  "Erros": [],
+  "LoteDFe": [
+    {
+      "NSU": 101,
+      "ChaveAcesso": "00000000000000000000000000000000000000000000000001",
+      "TipoDocumento": "NFSE",
+      "TipoEvento": null,
+      "ArquivoXml": "H4sIAAAAAAAAA7PxcwtOVfBMsVUCMgwMDJX07QCVtWRcEwAAAA==",
+      "DataHoraGeracao": "2026-12-01T10:00:00"
+    },
+    {
+      "NSU": 102,
+      "ChaveAcesso": "00000000000000000000000000000000000000000000000002",
+      "TipoDocumento": "NFSE",
+      "TipoEvento": null,
+      "ArquivoXml": "H4sIAAAAAAAAA7PxcwtOVfBMsVUCMgwMjJT07QB7GtFOEwAAAA==",
+      "DataHoraGeracao": "2026-12-01T10:05:00"
+    },
+    {
+      "NSU": 103,
+      "ChaveAcesso": "00000000000000000000000000000000000000000000000002",
+      "TipoDocumento": "EVENTO",
+      "TipoEvento": "CANCELAMENTO",
+      "ArquivoXml": "H4sIAAAAAAAAA7NxLUvNK8lX8EyxVXINCzEwMFbStwMAChWLdhUAAAA=",
+      "DataHoraGeracao": "2026-12-01T11:00:00"
+    }
+  ]
+}

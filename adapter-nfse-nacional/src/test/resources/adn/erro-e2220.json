@@ -1,0 +1,9 @@
+{
+  "StatusProcessamento": "NENHUM_DOCUMENTO_LOCALIZADO",
+  "TipoConsulta": "InscricaoCertificado",
+  "LoteDFe": [],
+  "Alertas": [],
+  "Erros": [
+    {"Codigo": "E2220", "Descricao": "Nenhum documento localizado a partir do NSU informado (texto sintetico)."}
+  ]
+}

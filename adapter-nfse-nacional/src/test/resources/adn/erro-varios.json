@@ -1,0 +1,8 @@
+{
+  "StatusProcessamento": "REJEICAO",
+  "TipoConsulta": "InscricaoCertificado",
+  "Erros": [
+    {"Codigo": "E2246", "Descricao": "CNPJ com DV invalido (texto sintetico)."},
+    {"Codigo": "E999", "Descricao": "Falha nao tratada. Id para suporte: 00000000-sintetico.", "Complemento": "ignorado"}
+  ]
+}
